@@ -1,0 +1,28 @@
+@import url('./fonts/roboto.css');
+
+/* Cores dos botões e barra inferior, preservando o layout das aplicações. */
+@media screen {
+  /* Mesmo azul do botão Explorar aplicações. Mantém os estados desabilitados. */
+  body :is(.btn-primary, .sapger-btn-primary, .btn-next, .btn-calcular,
+    .btn-pdf, .help-fab, .btn-alcance.active, .photo-upload-label):not(:disabled):not([aria-disabled="true"]):not(.disabled) {
+    background: linear-gradient(105deg, #0875B3, #0091D6) !important;
+    border-color: #007CC5;
+    color: #FFFFFF !important;
+  }
+
+  /* Verde mais claro com texto escuro para manter boa leitura. */
+  body :is(.btn-ok, .btn-export, .btn-green):not(:disabled):not([aria-disabled="true"]) {
+    background: linear-gradient(105deg, #48B98A, #79D5AC) !important;
+    color: #103D2B !important;
+    border-color: #48B98A;
+  }
+  body :is(.btn-ok, .btn-export, .btn-green):not(:disabled):not([aria-disabled="true"]):hover {
+    background: linear-gradient(105deg, #40B582, #65CAA0) !important;
+  }
+
+  .rodape {
+    font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(180deg, #2C2C36, #202027);
+    color: #C5D0DE;
+  }
+}

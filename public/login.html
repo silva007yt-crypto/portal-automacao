@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Portal Automação | Acesso</title>
+  <link rel="stylesheet" href="/static/login/login.css">
+</head>
+<body>
+  <main class="login-page">
+    <svg
+      class="blue-backdrop"
+      viewBox="0 0 1915 957"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="blueField" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#0079c1"></stop>
+          <stop offset="0.55" stop-color="#078dcd"></stop>
+          <stop offset="1" stop-color="#0098d8"></stop>
+        </linearGradient>
+      </defs>
+      <path
+        d="M0 463C0 446 12 433 32 423L901 29C938 12 971 12 1007 29L1883 424C1903 433 1915 447 1915 464V957H0V463Z"
+        fill="url(#blueField)"
+      ></path>
+    </svg>
+
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="prix-logo" aria-label="Prix">
+        <span class="prix-logo__asset"></span>
+        <span class="prix-logo__color"></span>
+      </div>
+
+      <h1 id="login-title">
+        Quem põe na balança,
+        <br>
+        escolhe Prix.
+      </h1>
+
+      <form class="login-form" id="loginForm">
+        <label for="username">Usuário</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          placeholder="Digite seu usuário"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          maxlength="64"
+          required
+        >
+
+        <label for="password">Senha</label>
+        <div class="password-field">
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+          <button
+            class="password-toggle"
+            id="passwordToggle"
+            type="button"
+            aria-label="Mostrar senha"
+            aria-pressed="false"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.4 12s3.5-5 9.6-5 9.6 5 9.6 5-3.5 5-9.6 5-9.6-5-9.6-5Z"></path>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path d="m5 4 14 16"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="login-options">
+          <label class="remember-option" for="remember">
+            <input id="remember" name="remember" type="checkbox">
+            <span>Manter conectado</span>
+          </label>
+          <a class="forgot-password" id="forgotPassword" href="#recuperar-senha">
+            esqueceu sua senha?
+          </a>
+        </div>
+
+        <button class="login-button" id="loginButton" type="submit">
+          Entrar
+        </button>
+
+        <p class="login-error" id="loginError" role="alert" hidden></p>
+      </form>
+    </section>
+  </main>
+
+  <dialog class="password-help-dialog" id="passwordHelpDialog">
+    <form method="dialog">
+      <h2>Esqueceu sua senha?</h2>
+      <p>Contate o administrador do sistema na sua planta para redefinir sua senha.</p>
+      <button class="login-button" value="ok">Entendi</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/login-init.js"></script>
+</body>
+</html>

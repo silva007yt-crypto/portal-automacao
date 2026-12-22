@@ -1,0 +1,96 @@
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.map"
+    ],
+    "rewrites": [
+      {
+        "source": "/login",
+        "destination": "/login.html"
+      },
+      {
+        "source": "/sap",
+        "destination": "/sap.html"
+      },
+      {
+        "source": "/omp",
+        "destination": "/omp.html"
+      },
+      {
+        "source": "/tsr",
+        "destination": "/tsr.html"
+      },
+      {
+        "source": "/comparador",
+        "destination": "/comparador.html"
+      },
+      {
+        "source": "/eletrodutos",
+        "destination": "/eletrodutos.html"
+      },
+      {
+        "source": "/admin/usuarios",
+        "destination": "/admin.html"
+      },
+      {
+        "source": "/logout",
+        "destination": "/logout.html"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/firebase-config.js",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-store"
+          }
+        ]
+      },
+      {
+        "source": "/**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/omp",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      },
+      {
+        "source": "/eletrodutos",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "site": "portalautomacao"
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  }
+}

@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#272731">
+  <link rel="icon" href="data:,">
+  <title>Portal Automação</title>
+  <link rel="stylesheet" href="/static/fonts/roboto.css">
+  <link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+
+  <style>
+    :root {
+      --sapger-content-width: 1180px;
+      --navy: #272731;
+      --brand: #0091D6;
+      --brand-600: #007CC5;
+      --brand-700: #0064A8;
+      --brand-800: #0B4E86;
+      --brand-050: #E8F4FB;
+      --brand-100: #D3E9F7;
+      --grid-ink: #202027;
+      --ink: #292932;
+      --muted: #62626E;
+      --faint: #8995A8;
+      --line: #E4EAF1;
+      --line-strong: #CFD9E6;
+      --surface: #FFFFFF;
+      --surface-2: #F8F8FA;
+      --bg: #F3F3F6;
+      --ring: 0 0 0 3px rgba(0, 145, 214, .22);
+      --shadow-sm: 0 8px 24px rgba(14, 23, 38, .08);
+      --shadow-md: 0 18px 50px rgba(14, 23, 38, .12);
+      --footer-height: 48px;
+      --page-width: min(1180px, calc(100% - 48px));
+    }
+
+    * { box-sizing: border-box; }
+    html { min-height: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding-bottom: var(--footer-height);
+      color: var(--ink);
+      background: var(--bg);
+      font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    button, input, select, textarea { font-family: inherit; }
+    a:focus-visible,
+    button:focus-visible {
+      outline: none;
+      box-shadow: var(--ring);
+    }
+
+    /* Topo exclusivo do portal. As demais aplicações continuam usando a topbar padrão. */
+    #sapger-topbar.portal-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      color: var(--surface);
+      font-family: 'Roboto', 'Segoe UI', Arial, sans-serif;
+      background: rgba(39, 39, 49, .98);
+      border: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .09);
+      box-shadow: 0 10px 30px rgba(7, 12, 21, .18);
+      backdrop-filter: blur(14px);
+    }
+    #sapger-topbar.portal-topbar .sapger-topbar-inner {
+      width: var(--page-width);
+      max-width: none;
+      min-height: 76px;
+      padding: 10px 0;
+      justify-content: space-between;
+    }
+    #sapger-topbar.portal-topbar .sapger-topbar-inner::before { display: none; }
+
+    .portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      text-decoration: none;
+    }
+    .portal-brand img {
+      display: block;
+      width: 50px;
+      height: 50px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+    .portal-brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .portal-brand-copy strong {
+      color: var(--surface);
+      font-size: 13px;
+      line-height: 1;
+      letter-spacing: 1.25px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .portal-brand-copy span {
+      color: rgba(255, 255, 255, .62);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.55px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    #sapger-topbar.portal-topbar .sapger-topbar-actions { margin-left: 18px; }
+    #sapger-topbar.portal-topbar .sapger-userchip {
+      color: var(--ink);
+      background: var(--surface);
+      border-color: rgba(255, 255, 255, .88);
+      box-shadow: 0 8px 24px rgba(4, 12, 24, .20);
+    }
+    #sapger-topbar.portal-topbar .sapger-avatar {
+      color: var(--brand-800);
+      background: var(--brand-050);
+      box-shadow: inset 0 0 0 1px var(--brand-100);
+    }
+    #sapger-topbar.portal-topbar .sapger-userchip-name { color: var(--navy); }
+    #sapger-topbar.portal-topbar .sapger-userchip-role,
+    #sapger-topbar.portal-topbar .sapger-role-admin,
+    #sapger-topbar.portal-topbar .sapger-role-user { color: var(--brand-700); }
+    #sapger-topbar.portal-topbar .sapger-btn-ghost {
+      color: var(--surface);
+      background: transparent;
+      border-color: rgba(255, 255, 255, .25);
+    }
+    #sapger-topbar.portal-topbar .sapger-btn-ghost:hover {
+      color: var(--surface);
+      background: var(--brand-700);
+      border-color: var(--brand-600);
+    }
+
+    /* Hero inspirado na linguagem institucional: fundo escuro, tipografia ampla e foco azul. */
+    .portal-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 490px;
+      color: var(--surface);
+      background:
+        radial-gradient(ellipse at 84% 78%, rgba(0, 145, 214, .18), transparent 34%),
+        radial-gradient(ellipse at 73% 62%, rgba(106, 67, 142, .16), transparent 31%),
+        linear-gradient(110deg, #292933 0%, #24242E 55%, #1C1C22 100%);
+    }
+    .portal-hero::before {
+      content: none;
+      position: absolute;
+      z-index: -2;
+      inset: 0 0 0 48%;
+      opacity: .26;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, .12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, .12) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, #000 8%, transparent 70%);
+    }
+    .portal-hero::after {
+      content: none;
+      position: absolute;
+      z-index: -1;
+      right: -145px;
+      top: -105px;
+      width: 590px;
+      height: 590px;
+      border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 74px rgba(0, 145, 214, .035),
+        0 0 0 148px rgba(255, 255, 255, .018);
+    }
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      width: var(--page-width);
+      min-height: 490px;
+      margin: 0 auto;
+      padding: 54px 0 120px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(390px, .92fr);
+      gap: clamp(44px, 7vw, 92px);
+      align-items: center;
+    }
+    .hero-copy { max-width: 680px; }
+    /* Curva original, apenas no canto esquerdo. */
+    .hero-curve {
+      position: absolute;
+      z-index: 0;
+      left: 0;
+      bottom: -1px;
+      width: 100%;
+      height: clamp(64px, 11vw, 150px);
+      display: block;
+      fill: var(--bg);
+      pointer-events: none;
+    }
+    .hero-greeting {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 18px;
+      color: rgba(255, 255, 255, .76);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: .1px;
+      text-transform: none;
+    }
+    .hero-greeting::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--brand);
+      box-shadow: 0 0 0 5px rgba(0, 145, 214, .16);
+    }
+    .hero-copy h1 {
+      max-width: 620px;
+      margin: 0;
+      color: var(--surface);
+      font-size: clamp(44px, 4.7vw, 68px);
+      font-weight: 300;
+      line-height: 1.08;
+      letter-spacing: -1.6px;
+    }
+    .hero-copy h1 strong {
+      display: block;
+      color: var(--surface);
+      font-weight: 700;
+      font-style: italic;
+    }
+    .hero-copy h1 em {
+      color: var(--surface);
+      font-style: inherit;
+    }
+    .hero-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 38px;
+      padding: 18px 24px;
+      border: 1px solid var(--brand-600);
+      border-radius: 4px;
+      color: var(--surface);
+      background: linear-gradient(105deg, #0875B3, #0091D6);
+      box-shadow: none;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .hero-action:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(0, 100, 168, .40);
+    }
+    .hero-action svg { width: 17px; height: 17px; }
+
+    .launchpad {
+      position: relative;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .035);
+      box-shadow: none;
+    }
+    .launchpad::before {
+      content: "";
+      position: absolute;
+      inset: 10px auto 10px 0;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(180deg, #56C2EE, var(--brand-700));
+    }
+    .launchpad-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      padding: 0 2px;
+    }
+    .launchpad-head strong {
+      font-size: 13px;
+      letter-spacing: .2px;
+    }
+    .shortcut-config {
+      min-height: 32px;
+      padding: 7px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(255, 255, 255, .18);
+      border-radius: 9px;
+      color: rgba(255, 255, 255, .82);
+      background: rgba(255, 255, 255, .07);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: .25px;
+      cursor: pointer;
+      transition: background .16s ease, border-color .16s ease, color .16s ease;
+    }
+    .shortcut-config:hover {
+      color: #FFFFFF;
+      background: rgba(0, 145, 214, .22);
+      border-color: rgba(86, 194, 238, .48);
+    }
+    .shortcut-config svg { width: 14px; height: 14px; }
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .quick-link {
+      min-height: 98px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, .11);
+      border-radius: 14px;
+      color: var(--surface);
+      background: rgba(29, 29, 38, .66);
+      text-decoration: none;
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .quick-link:hover {
+      transform: translateY(-2px);
+      background: rgba(0, 145, 214, .20);
+      border-color: rgba(86, 194, 238, .45);
+    }
+    .quick-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .quick-link svg {
+      width: 22px;
+      height: 22px;
+      color: #56C2EE;
+    }
+    .quick-link strong { font-size: 12px; line-height: 1.25; }
+    .quick-empty {
+      grid-column: 1 / -1;
+      min-height: 112px;
+      padding: 18px;
+      display: grid;
+      place-items: center;
+      border: 1px dashed rgba(86, 194, 238, .34);
+      border-radius: 14px;
+      color: rgba(255, 255, 255, .74);
+      background: rgba(14, 23, 38, .28);
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    /* Seletor pessoal de atalhos. */
+    .shortcut-dialog {
+      width: min(610px, calc(100vw - 32px));
+      max-height: calc(100vh - 32px);
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 30px 90px rgba(7, 12, 21, .42);
+      overflow: hidden;
+    }
+    .shortcut-dialog::backdrop {
+      background: rgba(7, 12, 21, .68);
+      backdrop-filter: blur(5px);
+    }
+    .shortcut-dialog-header {
+      position: relative;
+      padding: 22px 66px 18px 26px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .shortcut-dialog-header::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      background: linear-gradient(180deg, var(--brand), var(--brand-700));
+    }
+    .shortcut-dialog-header span {
+      color: var(--brand-700);
+      font-size: 10px;
+      font-weight: 850;
+      letter-spacing: 1.45px;
+      text-transform: uppercase;
+    }
+    .shortcut-dialog-header h2 {
+      margin: 5px 0 4px;
+      color: var(--navy);
+      font-size: 22px;
+      letter-spacing: -.45px;
+    }
+    .shortcut-dialog-header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .shortcut-dialog-close {
+      position: absolute;
+      top: 18px;
+      right: 20px;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+    .shortcut-dialog-body {
+      max-height: calc(100vh - 245px);
+      padding: 20px 24px;
+      overflow-y: auto;
+      background: var(--surface-2);
+    }
+    .shortcut-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .shortcut-option {
+      position: relative;
+      min-height: 82px;
+      padding: 13px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 11px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+    }
+    .shortcut-option:hover {
+      transform: translateY(-1px);
+      border-color: var(--brand-100);
+      box-shadow: var(--shadow-sm);
+    }
+    .shortcut-option:has(input:checked) {
+      border-color: var(--brand);
+      background: var(--brand-050);
+      box-shadow: 0 0 0 2px rgba(0, 145, 214, .10);
+    }
+    .shortcut-option:has(input:disabled) { opacity: .48; cursor: not-allowed; }
+    .shortcut-option-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--brand-100);
+      border-radius: 10px;
+      color: var(--brand-800);
+      background: var(--surface);
+    }
+    .shortcut-option-icon svg { width: 19px; height: 19px; }
+    .shortcut-option strong {
+      color: var(--navy);
+      font-size: 12px;
+      line-height: 1.3;
+    }
+    .shortcut-option input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--brand-700);
+    }
+    .shortcut-limit {
+      margin: 13px 2px 0;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .shortcut-dialog-actions {
+      padding: 14px 24px 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .shortcut-dialog-actions button {
+      min-height: 40px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .shortcut-cancel {
+      border: 1px solid var(--line-strong);
+      color: var(--navy);
+      background: var(--surface);
+    }
+    .shortcut-save {
+      border: 1px solid var(--brand-700);
+      color: #FFFFFF;
+      background: linear-gradient(180deg, var(--brand), var(--brand-700));
+      box-shadow: 0 8px 18px rgba(0, 100, 168, .22);
+    }
+    .portal-toast {
+      position: fixed;
+      z-index: 12000;
+      top: 92px;
+      left: 50%;
+      padding: 12px 18px;
+      border-left: 4px solid #15803D;
+      border-radius: 10px;
+      color: #166534;
+      background: #F0FDF4;
+      box-shadow: 0 14px 38px rgba(7, 12, 21, .24);
+      transform: translateX(-50%);
+      font-size: 12.5px;
+      font-weight: 750;
+    }
+
+    /* Catálogo de aplicações */
+    .portal-main {
+      position: relative;
+      z-index: 5;
+      width: var(--page-width);
+      margin: 32px auto 0;
+      padding: 0 0 56px;
+      scroll-margin-top: 96px;
+    }
+    .catalogue {
+      padding: clamp(24px, 3vw, 38px);
+      border: 1px solid rgba(207, 217, 230, .88);
+      border-radius: 24px;
+      background: var(--surface);
+      box-shadow: var(--shadow-md);
+    }
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 25px;
+    }
+    .section-eyebrow {
+      margin-bottom: 7px;
+      color: var(--brand-700);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.65px;
+      text-transform: uppercase;
+    }
+    .section-heading h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(25px, 3vw, 34px);
+      line-height: 1.1;
+      font-weight: 400;
+      letter-spacing: -.75px;
+    }
+    .section-heading p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .app-count {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border: 1px solid var(--brand-100);
+      border-radius: 999px;
+      color: var(--brand-800);
+      background: var(--brand-050);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .7px;
+      text-transform: uppercase;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .application-card {
+      position: relative;
+      min-height: 238px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      color: inherit;
+      background: var(--surface-2);
+      text-decoration: none;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+    }
+    .application-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 4px;
+      background: linear-gradient(90deg, var(--brand), var(--brand-700));
+      transform: scaleX(.24);
+      transform-origin: left;
+      transition: transform .25s ease;
+    }
+    .application-card::after {
+      content: "";
+      position: absolute;
+      right: -58px;
+      bottom: -73px;
+      width: 170px;
+      height: 170px;
+      border: 1px solid var(--brand-100);
+      border-radius: 50%;
+      opacity: .58;
+    }
+    .application-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--brand-100);
+      box-shadow: 0 16px 34px rgba(0, 100, 168, .13);
+    }
+    .application-card:hover::before { transform: scaleX(1); }
+    .card-top {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .app-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--brand-100);
+      border-radius: 13px;
+      color: var(--brand-800);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .app-icon svg { width: 24px; height: 24px; }
+    .app-number {
+      color: var(--faint);
+      font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+    }
+    .app-category {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 6px;
+      color: var(--brand-700);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+    .application-card h3 {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      color: var(--navy);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -.28px;
+    }
+    .application-card .desc {
+      position: relative;
+      z-index: 1;
+      max-width: 48ch;
+      margin: 7px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .card-cta {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: auto;
+      color: var(--brand-800);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .card-cta svg {
+      width: 16px;
+      height: 16px;
+      transition: transform .18s ease;
+    }
+    .application-card:hover .card-cta svg { transform: translateX(4px); }
+
+    .admin-zone {
+      margin-top: 20px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+    .admin-link {
+      min-height: 96px;
+      padding: 17px 19px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: inherit;
+      background: var(--surface-2);
+      text-decoration: none;
+      transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+    }
+    .admin-link:hover {
+      transform: translateY(-2px);
+      border-color: var(--brand-100);
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-icon {
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 13px;
+      color: var(--surface);
+      background: linear-gradient(180deg, var(--navy), var(--grid-ink));
+    }
+    .admin-icon svg { width: 23px; height: 23px; }
+    .admin-copy span {
+      color: var(--brand-700);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+    }
+    .admin-copy h3 {
+      margin: 4px 0 2px;
+      color: var(--navy);
+      font-size: 15px;
+    }
+    .admin-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .admin-arrow {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--brand-100);
+      border-radius: 50%;
+      color: var(--brand-800);
+      background: var(--brand-050);
+    }
+    .admin-arrow svg { width: 17px; height: 17px; }
+
+    .rodape {
+      position: fixed;
+      z-index: 1100;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      min-height: var(--footer-height);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #C5D0DE;
+      background: linear-gradient(180deg, #2C2C36, var(--grid-ink));
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      box-shadow: 0 -6px 18px rgba(15, 30, 55, .16);
+      text-align: center;
+      font-size: 12.5px;
+      letter-spacing: .2px;
+    }
+    .rodape p { margin: 0; line-height: 1.35; }
+    .rodape a {
+      color: #56C2EE;
+      font-weight: 700;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 900px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 38px;
+        padding-top: 44px;
+      }
+      .hero-copy { max-width: 720px; }
+      .hero-copy h1 { max-width: 620px; }
+      .launchpad { max-width: 650px; }
+      .portal-main { margin-top: 28px; }
+    }
+
+    @media (max-width: 680px) {
+      :root {
+        --page-width: calc(100% - 32px);
+        --footer-height: 62px;
+      }
+      #sapger-topbar.portal-topbar .sapger-topbar-inner { min-height: 66px; }
+      .portal-brand img { width: 43px; height: 43px; }
+      .portal-brand-copy strong { font-size: 11px; }
+      .portal-brand-copy span { display: none; }
+      #sapger-topbar.portal-topbar .sapger-userchip-info { display: none; }
+      #sapger-topbar.portal-topbar .sapger-userchip { padding-right: 4px; }
+      #sapger-topbar.portal-topbar .sapger-btn { width: 38px; height: 38px; padding: 0; justify-content: center; }
+      #sapger-topbar.portal-topbar .sapger-btn span { display: none; }
+      .portal-hero,
+      .hero-inner { min-height: auto; }
+      .hero-inner { padding: 44px 0 76px; }
+      .hero-copy h1 {
+        max-width: 100%;
+        font-size: clamp(38px, 10.5vw, 56px);
+        letter-spacing: -1px;
+      }
+      .apps-grid { grid-template-columns: 1fr; }
+      .section-heading { align-items: flex-start; }
+      .app-count { display: none; }
+      .catalogue { border-radius: 19px; }
+    }
+
+    @media (max-width: 450px) {
+      .portal-brand { gap: 9px; }
+      .portal-brand-copy strong { letter-spacing: .75px; }
+      #sapger-topbar.portal-topbar .sapger-topbar-actions { gap: 6px; margin-left: 8px; }
+      .quick-grid { grid-template-columns: 1fr; }
+      .quick-link { min-height: 84px; }
+      .shortcut-options { grid-template-columns: 1fr; }
+      .admin-link { grid-template-columns: auto 1fr; }
+      .admin-arrow { display: none; }
+      .admin-copy p { display: none; }
+      .rodape { font-size: 12.5px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+<script type="module" src="/js/portal-init.js?v=sap-admin-20261104"></script>
+<style>.admin-zone{display:none}.application-card[hidden]{display:none}</style>
+</head>
+<body>
+  <header id="sapger-topbar" class="portal-topbar">
+    <div class="sapger-topbar-inner">
+      <a class="portal-brand" href="/" aria-label="Portal Automação">
+        <img src="/omp-assets/logo-prix-branco.png" alt="" aria-hidden="true">
+        <span class="portal-brand-copy">
+          <strong>Portal Automação</strong>
+          <span>Toledo do Brasil · Prix</span>
+        </span>
+      </a>
+
+      <div class="sapger-topbar-actions">
+        <div class="sapger-userchip" title="Usuário">
+          <button type="button" class="sapger-avatar" data-avatar-view="/static/brand/toledo-favicon.jpg" aria-label="Minha foto de perfil">
+            <span class="sapger-avatar-initials">CO</span>
+            <img src="/static/brand/toledo-favicon.jpg" alt="Foto de perfil" loading="lazy" onerror="this.remove()">
+          </button>
+          <span class="sapger-userchip-info">
+            <span class="sapger-userchip-name">Usuário</span>
+            <span class="sapger-userchip-role sapger-role-admin">admin</span>
+          </span>
+        </div>
+        <a href="/logout" class="sapger-btn sapger-btn-ghost" title="Sair da sessão" aria-label="Sair da sessão">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <polyline points="16 17 21 12 16 7"></polyline>
+            <line x1="21" y1="12" x2="9" y2="12"></line>
+          </svg>
+          <span>Sair</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <section class="portal-hero" aria-labelledby="hero-title">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="hero-greeting">Olá.</div>
+        <h1 id="hero-title">Suas ferramentas. <strong>Um só <em>acesso.</em></strong></h1>
+        <a class="hero-action" href="#aplicacoes">
+          Explorar aplicações
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <nav class="launchpad" aria-label="Atalhos rápidos">
+        <div class="launchpad-head">
+          <strong>Atalhos rápidos</strong>
+          <button class="shortcut-config" id="openShortcutDialog" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path></svg>
+            Personalizar
+          </button>
+        </div>
+        <div class="quick-grid" id="quickGrid">
+          <div class="quick-empty">Carregando seus atalhos...</div>
+        </div>
+      </nav>
+    </div>
+    <svg class="hero-curve" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 0 C60 110 85 160 240 160 H1440 V161 H0 Z"></path>
+    </svg>
+  </section>
+
+  <main class="portal-main" id="aplicacoes">
+    <section class="catalogue" aria-labelledby="apps-title">
+      <header class="section-heading">
+        <div>
+          <div class="section-eyebrow">Ferramentas disponíveis</div>
+          <h2 id="apps-title">Escolha onde continuar</h2>
+          <p>Acesse a aplicação necessária sem sair do portal.</p>
+        </div>
+        <span class="app-count">5 aplicações</span>
+      </header>
+
+      <div class="apps-grid">
+        <a class="application-card" href="/omp?v=20261207-manual" data-app-id="omp">
+          <div class="card-top">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"></path>
+              </svg>
+            </span>
+            <span class="app-number">01</span>
+          </div>
+          <p class="app-category">Produção</p>
+          <h3>OMP</h3>
+          <p class="desc">Controle de Ordens de Movimentação de Produção em um fluxo centralizado.</p>
+          <span class="card-cta">
+            Acessar aplicação
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+
+        <a class="application-card" href="/tsr" data-app-id="tsr">
+          <div class="card-top">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M7 8h10M7 12h6M7 16h10"></path>
+              </svg>
+            </span>
+            <span class="app-number">02</span>
+          </div>
+          <p class="app-category">Engenharia</p>
+          <h3>Calculadora TSR</h3>
+          <p class="desc">Cálculo de barreiras, distâncias, cabos e seções para apoiar o desenvolvimento técnico.</p>
+          <span class="card-cta">
+            Acessar aplicação
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+
+        <a class="application-card" href="/sap" data-app-id="sap" hidden>
+          <div class="card-top">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h16v4H4zM4 10h10v4H4zM4 16h16v4H4z"></path>
+              </svg>
+            </span>
+            <span class="app-number">03</span>
+          </div>
+          <p class="app-category">Cadastro</p>
+          <h3>Gerador de Materiais SAP</h3>
+          <p class="desc">Geração padronizada de descrições, títulos e regras para produtos cadastrados no SAP.</p>
+          <span class="card-cta">
+            Acessar aplicação
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+
+        <a class="application-card" href="/comparador" data-app-id="comparador">
+          <div class="card-top">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h7M3 12h7M3 18h7M14 6h7M14 12h7M14 18h7"></path><path d="M10 4v16M14 4v16"></path>
+              </svg>
+            </span>
+            <span class="app-number">04</span>
+          </div>
+          <p class="app-category">Materiais</p>
+          <h3>Comparador de Lista de Material</h3>
+          <p class="desc">Compare planilhas e identifique com clareza os itens incluídos, removidos e alterados.</p>
+          <span class="card-cta">
+            Acessar aplicação
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+
+        <a class="application-card" href="/eletrodutos?v=20261119" data-app-id="eletrodutos">
+          <div class="card-top">
+            <span class="app-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 3v10a7 7 0 0 0 7 7h10M10 3v10a1 1 0 0 0 1 1h10M2 3h10M21 12v10"></path>
+              </svg>
+            </span>
+            <span class="app-number">05</span>
+          </div>
+          <p class="app-category">Engenharia</p>
+          <h3>Dimensionamento de Eletrodutos</h3>
+          <p class="desc">Dimensione a entrada de cabos, importe listas EPLAN e gere relatórios técnicos padronizados.</p>
+          <span class="card-cta">Acessar aplicação
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+      </div>
+
+      
+      <div class="admin-zone">
+        <a class="admin-link" href="/admin/usuarios">
+          <span class="admin-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21a8 8 0 1 0-16 0"></path><circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </span>
+          <span class="admin-copy">
+            <span>Acesso administrativo</span>
+            <h3>Gestão de usuários</h3>
+            <p>Gerencie permissões dos perfis cadastrados no Firebase.</p>
+          </span>
+          <span class="admin-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg>
+          </span>
+        </a>
+      </div>
+      
+    </section>
+  </main>
+
+  <dialog class="shortcut-dialog" id="shortcutDialog">
+    <form id="shortcutForm">
+      <header class="shortcut-dialog-header">
+        <span>Preferências do perfil</span>
+        <h2>Escolha seus atalhos</h2>
+        <p>Selecione até cinco aplicações para deixar sempre à mão.</p>
+        <button class="shortcut-dialog-close" id="closeShortcutDialog" type="button" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+        </button>
+      </header>
+      <div class="shortcut-dialog-body">
+        <div class="shortcut-options" id="shortcutOptions"></div>
+        <p class="shortcut-limit" id="shortcutLimit">0 de 4 selecionadas</p>
+      </div>
+      <footer class="shortcut-dialog-actions">
+        <button class="shortcut-cancel" id="cancelShortcutDialog" type="button">Cancelar</button>
+        <button class="shortcut-save" type="submit">Salvar atalhos</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div class="portal-toast" id="portalToast" role="status" aria-live="polite" hidden></div>
+
+  <footer class="rodape">
+    <p>Portal de Aplicações Toledo do Brasil · Prix | Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a></p>
+  </footer>
+  
+</body>
+</html>

@@ -1,0 +1,4691 @@
+<!DOCTYPE html>
+
+<html lang="pt-br">
+
+  <head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Calculadora TSR</title>
+
+
+
+    <style>
+
+      /* ===== DESIGN TOKENS — Identidade CloudPrix / Toledo do Brasil ===== */
+      /* Direção: "instrumento de precisão" — azul Toledo + leitura mono p/ dados */
+
+      :root{
+
+        --sapger-content-width:1800px;
+
+        --navy:#222A38;          /* slate institucional (alinhado ao diagrama) */
+
+        --brand:#0091D6;         /* azul prix vibrante (ações)   */
+
+        --brand-600:#007CC5;     /* hover / pressionado          */
+
+        --brand-700:#0064A8;     /* azul profundo (cabeçalhos)   */
+
+        --brand-800:#0B4E86;     /* azul mais profundo (títulos) */
+
+        --brand-050:#E8F4FB;     /* tom claro de apoio           */
+
+        --brand-100:#D3E9F7;     /* apoio médio-claro            */
+
+
+
+        --ink:#13202F;           /* texto principal (mais nítido) */
+
+        --muted:#54627A;         /* texto secundário             */
+
+        --faint:#8995A8;         /* placeholders / legendas      */
+
+        --line:#E4EAF1;          /* bordas / divisórias finas    */
+
+        --line-strong:#CFD9E6;   /* bordas de campos             */
+
+        --surface:#FFFFFF;       /* superfície de cards          */
+
+        --surface-2:#F6F9FC;     /* zonas internas / campos      */
+
+        --bg:#E9EEF4;            /* fundo da aplicação           */
+
+        --grid-ink:#0E1726;      /* faixas escuras               */
+
+
+
+        --ok:#15803D;   --ok-bg:#ECFDF3;   --ok-line:#A6F0C6;
+
+        --warn:#B45309; --warn-bg:#FEF6E7; --warn-line:#F6D38A;
+
+        --err:#DC2626;  --err-bg:#FEF2F2;  --err-line:#FCA5A5;
+
+
+
+        --shadow-sm:0 1px 2px rgba(15,30,55,.06), 0 1px 1px rgba(15,30,55,.04);
+
+        --shadow-md:0 8px 22px rgba(15,30,55,.07), 0 2px 6px rgba(15,30,55,.04);
+
+        --shadow-lg:0 20px 50px rgba(15,30,55,.16);
+
+        --ring:0 0 0 3px rgba(0,145,214,.20);
+
+
+
+        --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+
+        --footer-height:48px;
+
+
+
+        --font-sans:'Inter',system-ui,'Segoe UI',Roboto,-apple-system,Arial,sans-serif;
+
+        --font-mono:ui-monospace,'SF Mono','JetBrains Mono','Roboto Mono','Cascadia Code',Consolas,monospace;
+
+      }
+
+
+
+      *,*::before,*::after{
+
+      box-sizing:border-box;
+
+      }
+
+      *{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+
+
+
+      body{
+
+      margin:0;
+
+      min-height:100vh;
+
+      overflow-x:hidden;
+
+      font-family:var(--font-sans);
+
+      background:
+
+        radial-gradient(1200px 540px at 78% -8%, rgba(0,145,214,.07), transparent 60%),
+
+        var(--bg);
+
+      color:var(--ink);
+
+      padding:1px 1px 1px 1px;
+
+      }
+
+
+
+      .container{
+
+      margin-bottom: 5px;
+
+      width:95%;
+
+      max-width:1800px;
+
+      margin:auto;
+
+      padding-top:30px;
+
+      padding-bottom:calc(var(--footer-height) + 28px);
+
+      }
+
+
+
+      .cards-perguntas{
+
+      display:grid;
+
+      /* Mantém quatro colunas estáveis em telas largas. Quando a barreira é
+         ativada, seus três cartões ocupam uma nova linha sem comprimir os
+         campos nem depender de uma alteração de zoom para recalcular a grade. */
+
+      grid-template-columns:repeat(12, minmax(0, 1fr));
+
+      gap:20px;
+
+      align-items:stretch;
+
+      margin-top:20px;
+
+      margin-bottom:20px;
+
+      }
+
+
+
+      /* Os cards do grid já ficam com altura igual pelo align-items:stretch
+         (padrão do grid). NÃO usar height:100% aqui: combinado com o
+         margin-bottom dos cards, a margem transborda a célula e o card
+         seguinte (Dados do Contrato) acaba sobreposto. */
+
+
+
+      h2{
+
+      margin:0 0 16px;
+
+      font-size:15px;
+
+      font-weight:700;
+
+      letter-spacing:0.2px;
+
+      color:var(--navy);
+
+      border-bottom:1px solid var(--line);
+
+      padding-bottom:11px;
+
+      }
+
+      /* Títulos dos cards de configuração: barra de acento da marca */
+
+      .card > h2{
+
+      display:flex;
+
+      align-items:center;
+
+      gap:10px;
+
+      }
+
+      .card > h2::before{
+
+      content:"";
+
+      width:7px; height:17px;
+
+      border-radius:3px;
+
+      background:linear-gradient(180deg,var(--brand),var(--brand-700));
+
+      flex:0 0 auto;
+
+      }
+
+
+
+      .card{
+
+      background:var(--surface);
+
+      padding:22px 22px 24px;
+
+      border-radius:var(--r-lg);
+
+      box-shadow:var(--shadow-md);
+
+      margin-bottom:20px;
+
+      border:1px solid var(--line);
+
+      transition:box-shadow .2s ease, border-color .2s ease;
+
+      min-width:0;
+
+      }
+
+      .cards-perguntas > .card{
+
+      margin-bottom:0;
+
+      grid-column:span 3;
+
+      }
+
+      /* Os três cartões da barreira formam uma linha própria, centralizada e
+         dividida em três partes iguais. */
+
+      .cards-perguntas > .campo-barreira{
+
+      grid-column:span 4;
+
+      }
+
+      .cards-perguntas > .card:hover{
+
+      box-shadow:var(--shadow-lg);
+
+      border-color:var(--brand-100);
+
+      }
+
+
+
+      .grid{
+
+      display:grid;
+
+      grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+
+      gap:20px;
+
+      min-width:0;
+
+      }
+
+      /* Dentro dos cartões da configuração os campos formam uma única coluna.
+         Isso impede que a largura mínima da grade interna ultrapasse o cartão. */
+
+      .cards-perguntas .grid{
+
+      grid-template-columns:minmax(0,1fr);
+
+      }
+
+      .grid > *{
+
+      min-width:0;
+
+      }
+
+
+
+      .field{
+
+      display:flex;
+
+      flex-direction:column;
+
+      min-width:0;
+
+      }
+
+
+
+      label{
+
+      font-size:12.5px;
+
+      font-weight:600;
+
+      color:var(--muted);
+
+      margin-bottom:7px;
+
+      letter-spacing:0.1px;
+
+      }
+
+
+
+      input,select{
+
+      padding:11px 13px;
+
+      border-radius:10px;
+
+      border:1px solid var(--line-strong);
+
+      font-size:14px;
+
+      color:var(--ink);
+
+      background:var(--surface-2);
+
+      transition:border-color .15s, box-shadow .15s, background .15s;
+
+      }
+
+      input:not([type="checkbox"]):not([type="radio"]),select{
+
+      width:100%;
+
+      max-width:100%;
+
+      min-width:0;
+
+      }
+
+      select{
+
+      text-overflow:ellipsis;
+
+      }
+
+      /* Leitura numérica em fonte mono — identidade de instrumento */
+
+      input[type=number]{
+
+      font-family:var(--font-mono);
+
+      font-size:14px;
+
+      font-variant-numeric:tabular-nums;
+
+      letter-spacing:-0.2px;
+
+      }
+
+      ::placeholder{ color:var(--faint); opacity:1; }
+
+      input:hover:not(:focus):not(:disabled):not([readonly]),
+
+      select:hover:not(:focus){
+
+      border-color:#AFC3D8;
+
+      background:#FFFFFF;
+
+      }
+
+
+
+      input:focus,select:focus{
+
+      outline:none;
+
+      border-color:var(--brand);
+
+      background:#fff;
+
+      box-shadow:var(--ring);
+
+      }
+
+
+
+      button{
+
+      margin-top:25px;
+
+      padding:14px;
+
+      width:250px;
+
+      background:var(--brand);
+
+      color:white;
+
+      border:none;
+
+      border-radius:10px;
+
+      font-size:16px;
+
+      font-weight:600;
+
+      cursor:pointer;
+
+      transition:background .15s, transform .15s, box-shadow .15s;
+
+      box-shadow:0 4px 12px rgba(0,124,197,0.30);
+
+      }
+
+
+
+      button:hover{
+
+      background:var(--brand-600);
+
+      transform:translateY(-1px);
+
+      box-shadow:0 8px 18px rgba(0,124,197,0.38);
+
+      }
+
+
+
+      /* Botão principal "Calcular" — tátil, com ícone */
+
+      .btn-calcular{
+
+      display:inline-flex;
+
+      align-items:center;
+
+      justify-content:center;
+
+      gap:10px;
+
+      width:auto;
+
+      min-width:230px;
+
+      padding:15px 30px;
+
+      font-size:16px;
+
+      font-weight:700;
+
+      letter-spacing:0.2px;
+
+      border-radius:var(--r-md);
+
+      background:linear-gradient(180deg,var(--brand),var(--brand-700));
+
+      box-shadow:0 10px 22px rgba(0,100,168,.30), inset 0 1px 0 rgba(255,255,255,.18);
+
+      }
+
+      .btn-calcular svg{ opacity:.95; }
+
+      .btn-calcular:hover{
+
+      background:linear-gradient(180deg,var(--brand-600),var(--brand-700));
+
+      transform:translateY(-2px);
+
+      box-shadow:0 16px 30px rgba(0,100,168,.36), inset 0 1px 0 rgba(255,255,255,.18);
+
+      }
+
+      .btn-calcular:active{
+
+      transform:translateY(0);
+
+      box-shadow:0 6px 14px rgba(0,100,168,.30), inset 0 2px 5px rgba(0,40,80,.22);
+
+      }
+
+      .btn-calcular:focus-visible{
+
+      outline:none;
+
+      box-shadow:0 10px 22px rgba(0,100,168,.30), 0 0 0 4px rgba(0,145,214,.32);
+
+      }
+
+
+
+      .modal-solucao 
+
+      { position: fixed;
+
+        inset: 0;
+
+        background:
+          radial-gradient(circle at 82% 20%, rgba(0,145,214,0.12), transparent 29%),
+          var(--bg);
+
+        z-index: 9999;
+
+        overflow-y: auto; 
+
+        overflow-x: hidden;
+
+        scroll-padding-bottom:calc(var(--footer-height) + 24px);
+
+        display: none;            /* começa escondido */
+
+        flex-direction: column;
+
+      }
+
+
+
+      #modalConteudo{
+
+        width:100%;
+
+        min-width:0;
+
+        padding-bottom:calc(var(--footer-height) + 32px);
+
+        background:transparent;
+
+      }
+
+      .status-ok{
+
+      color:var(--ok);
+
+      font-weight:700;
+
+      }
+
+
+
+      .status-erro{
+
+      color:var(--err);
+
+      font-weight:700;
+
+      }
+
+
+
+      input[readonly]{
+
+      background:#EDF1F6;
+
+      color:var(--muted);
+
+      font-weight:500;
+
+      }
+
+      input:disabled{
+      background:#EDF1F6;
+      color:var(--muted);
+      font-weight:500;
+      cursor:not-allowed;
+      opacity:1;
+      }
+
+      .rodape
+
+      { position: fixed;
+
+        left: 0;
+
+        bottom: 0;
+
+        width: 100%;
+
+        height:var(--footer-height);
+
+        background: linear-gradient(180deg, #28313F, var(--grid-ink));
+
+        color: #C5D0DE;
+
+        font-size: 12.5px;
+
+        letter-spacing: 0.2px;
+
+        border-top: 1px solid rgba(255,255,255,.07);
+
+        box-shadow: 0 -6px 18px rgba(15,30,55,.16);
+
+        text-align: center;   /* centraliza horizontalmente */
+
+        padding:0 16px;
+
+        display: flex;        /* ativa flexbox */
+
+        align-items: center;  /* centraliza verticalmente */
+
+        justify-content: center; /* centraliza horizontalmente */
+
+        z-index:100;
+
+      }
+
+      .rodape p{
+
+        margin:0;
+
+        line-height:1.35;
+
+      }
+
+
+
+      .rodape a
+
+      { color: #56C2EE;         /* link em azul claro para destacar */
+
+        font-weight: 600;
+
+        text-decoration: none;
+
+      }
+
+
+
+      .rodape a:hover 
+
+      { text-decoration: underline;
+
+      }
+
+
+
+      .header{
+
+      display:flex;
+
+      flex-wrap:wrap;
+
+      gap:16px;
+
+      justify-content:space-between;
+
+      align-items:center;
+
+      width:100%;
+
+      box-sizing:border-box;
+
+      margin-bottom:22px;
+
+      background:
+
+        linear-gradient(180deg, #FFFFFF, #FCFDFF);
+
+      border:1px solid var(--line);
+
+      border-radius:var(--r-xl);
+
+      box-shadow:var(--shadow-md);
+
+      padding:26px 34px;
+
+      position:relative;
+
+      overflow:hidden;
+
+      }
+
+      .header::before{
+
+      content:"";
+
+      position:absolute;
+
+      left:0; top:0; bottom:0;
+
+      width:5px;
+
+      background:linear-gradient(180deg,var(--brand),var(--brand-700));
+
+      }
+
+      .header-id{ display:flex; flex-direction:column; gap:7px; min-width:0; }
+
+      .eyebrow{
+
+      font-size:11px;
+
+      font-weight:700;
+
+      letter-spacing:1.8px;
+
+      text-transform:uppercase;
+
+      color:var(--brand-700);
+
+      }
+
+
+
+      .header h1{
+
+      margin:0;
+
+      font-size:clamp(24px,3.2vw,32px);
+
+      font-weight:800;
+
+      letter-spacing:-0.6px;
+
+      line-height:1.04;
+
+      color:var(--navy);
+
+      }
+
+      .header h1 span{
+
+      font-family:var(--font-mono);
+
+      font-weight:700;
+
+      letter-spacing:-1px;
+
+      color:var(--brand);
+
+      }
+
+      .header-sub{
+
+      margin:0;
+
+      font-size:14px;
+
+      line-height:1.45;
+
+      color:var(--muted);
+
+      max-width:52ch;
+
+      }
+
+
+
+      .logo
+
+      { height: clamp(104px, 11vw, 138px);  /* tamanho intermediário, responsivo */
+
+        width: auto;         /* preserva a proporção original (sem distorção) */
+
+        max-width: 46%;      /* evita estourar o cabeçalho em telas estreitas */
+
+        object-fit: contain;
+
+        display: block;
+
+      }
+
+
+
+      .modal-header {
+
+        display: flex;
+
+        justify-content: space-between;
+
+        align-items: center;
+
+        min-height:76px;
+
+        padding: 16px max(24px, calc((100% - 1180px) / 2));
+
+        border-bottom: 1px solid rgba(255,255,255,0.09);
+
+        color:white;
+
+        background:#454550;
+
+        box-shadow:0 10px 30px rgba(7,12,21,0.18);
+
+        position: sticky;
+
+        top: 0;
+
+        z-index: 10;
+
+      }
+
+
+
+      .modal-header h1 {
+
+        margin: 0;
+
+        font-size: 22px;
+
+        color:white;
+
+        font-weight:800;
+
+        letter-spacing:0.3px;
+
+      }
+
+
+
+      .modal-header button {
+
+        width: auto;
+
+        min-width:0;
+
+        padding: 10px 16px;
+
+        margin: 0;
+
+        border:1px solid rgba(255,255,255,0.28);
+
+        border-radius:10px;
+
+        color:white;
+
+        background:rgba(255,255,255,0.12);
+
+        font-weight:700;
+
+        box-shadow:none;
+
+        backdrop-filter:blur(8px);
+
+      }
+
+      .modal-header button:hover{
+
+        color:white;
+
+        background:var(--brand-700);
+
+        border-color:var(--brand-600);
+
+        transform:translateY(-1px);
+
+      }
+
+
+
+      /* ===== RESULTADO TSR ===== */
+
+      .result-wrap{
+
+        max-width:1180px;
+
+        margin:30px auto 0;
+
+        padding:30px;
+
+        font-family:var(--font-sans);
+
+        color:var(--ink);
+
+        background:var(--surface);
+
+        border:1px solid rgba(207,217,230,0.9);
+
+        border-radius:24px;
+
+        box-shadow:var(--shadow-lg);
+
+      }
+
+      .result-hero{
+
+        display:grid;
+
+        grid-template-columns:1.4fr 1fr;
+
+        gap:20px;
+
+        margin-bottom:24px;
+
+        align-items:stretch;
+
+      }
+
+      .hero-projeto{
+
+        background:#454550;
+
+        color:white;
+
+        border-radius:16px;
+
+        padding:26px 30px;
+
+        box-shadow:var(--shadow-md);
+
+        position:relative;
+
+        overflow:hidden;
+
+      }
+
+      .hero-projeto::after{
+
+        content:"";
+
+        position:absolute;
+
+        left:0;top:0;bottom:0;
+
+        width:4px;
+
+        background:var(--brand);
+
+      }
+
+      .hero-projeto h3{
+
+        margin:0 0 16px;
+
+        font-size:13px;
+
+        font-weight:600;
+
+        letter-spacing:1.5px;
+
+        text-transform:uppercase;
+
+        opacity:0.85;
+
+      }
+
+      .hero-projeto .linha{
+
+        display:flex;
+
+        justify-content:space-between;
+
+        padding:8px 0;
+
+        border-bottom:1px solid rgba(255,255,255,0.15);
+
+        font-size:14px;
+
+      }
+
+      .hero-projeto .linha:last-child{ border:none; }
+
+      .hero-projeto .linha b{ font-weight:700; }
+
+
+
+      .hero-status{
+
+        display:flex;
+
+        flex-direction:column;
+
+        gap:14px;
+
+      }
+
+      .status-badge{
+
+        flex:1;
+
+        border-radius:16px;
+
+        padding:24px;
+
+        display:flex;
+
+        flex-direction:column;
+
+        align-items:center;
+
+        justify-content:center;
+
+        gap:8px;
+
+        font-family:var(--font-sans);
+
+        box-shadow:0 12px 30px rgba(0,0,0,0.08);
+
+      }
+
+      .status-badge .icon{ font-size:38px; line-height:1; }
+
+      .status-badge .txt{ font-size:20px; font-weight:800; letter-spacing:0.5px; text-align:center; }
+
+      .status-badge .sub{ font-size:13px; opacity:0.92; font-weight:500; text-align:center; line-height:1.45; max-width:90%; }
+
+      .status-ok-bg{
+
+        background:var(--ok-bg);
+
+        color:#065f46;
+
+        border:1px solid var(--ok-line);
+
+      }
+
+      .status-parcial-bg{
+
+        background:var(--warn-bg);
+
+        color:#92400e;
+
+        border:1px solid var(--warn-line);
+
+      }
+
+      .status-erro-bg{
+
+        background:var(--err-bg);
+
+        color:#991b1b;
+
+        border:1px solid var(--err-line);
+
+      }
+
+      .btn-pdf{
+
+        padding:16px;
+
+        background:var(--brand);
+
+        color:white;
+
+        border:none;
+
+        border-radius:14px;
+
+        font-size:15px;
+
+        font-weight:700;
+
+        cursor:pointer;
+
+        box-shadow:0 6px 16px rgba(0,124,197,0.30);
+
+        transition:background .15s, transform .15s, box-shadow .15s;
+
+        margin:0;
+
+        width:100%;
+
+        letter-spacing:0.3px;
+
+      }
+
+      .btn-pdf:hover{
+
+        background:var(--brand-600);
+
+        transform:translateY(-2px);
+
+        box-shadow:0 10px 22px rgba(0,124,197,0.38);
+
+      }
+
+
+
+      .alert-box{
+
+        background:var(--warn-bg);
+
+        border-left:5px solid var(--warn);
+
+        border-radius:12px;
+
+        padding:18px 22px;
+
+        margin-bottom:24px;
+
+        box-shadow:0 4px 14px rgba(217,119,6,0.12);
+
+      }
+
+      .alert-box .title{
+
+        font-size:14px;
+
+        font-weight:800;
+
+        color:#92400e;
+
+        margin-bottom:10px;
+
+        text-transform:uppercase;
+
+        letter-spacing:1px;
+
+      }
+
+      .alert-item{
+
+        background:white;
+
+        border:1px solid var(--warn-line);
+
+        border-radius:8px;
+
+        padding:12px 14px;
+
+        margin-top:8px;
+
+        color:#7c2d12;
+
+        font-size:13.5px;
+
+        line-height:1.5;
+
+      }
+
+      .alert-item:first-of-type{ margin-top:0; }
+
+      .alert-item b{ color:#991b1b; }
+
+      /* tema de ERRO para a caixa de avisos (ex.: comprimento acima do máximo) */
+      .alert-box.has-error{
+        background:var(--err-bg);
+        border-left-color:var(--err);
+        box-shadow:0 4px 14px rgba(220,38,38,0.12);
+      }
+      .alert-box.has-error .title{ color:#991b1b; }
+      .alert-item.error{
+        border-color:var(--err-line);
+        background:#fff;
+        color:#7f1d1d;
+      }
+      .alert-item.error b{ color:#991b1b; }
+
+      /* destaque do tile de resultado quando o limite é excedido */
+      .result-tile.danger{
+        border-color:var(--err-line);
+        background:var(--err-bg);
+      }
+      .result-tile.danger .valor{ color:var(--err); }
+      .result-tile.danger .titulo{ color:#991b1b; }
+
+
+
+      .info-grid{
+
+        display:grid;
+
+        grid-template-columns:repeat(2,1fr);
+
+        grid-auto-rows:1fr;          /* todas as linhas com a mesma altura */
+
+        gap:18px;
+
+        margin-bottom:30px;
+
+      }
+
+      .info-card{
+
+        background:
+          linear-gradient(135deg,rgba(232,244,251,0.56),transparent 46%),
+          var(--surface-2);
+
+        border:1px solid var(--line);
+
+        border-radius:14px;
+
+        padding:20px 22px;
+
+        box-shadow:var(--shadow-sm);
+
+        position:relative;
+
+        display:flex;                /* alinhamento vertical uniforme    */
+
+        flex-direction:column;
+
+        transition:box-shadow .15s;
+
+      }
+
+      .info-card.invalid{
+
+        border:1px solid var(--err-line);
+
+        box-shadow:0 6px 18px rgba(220,38,38,0.08);
+
+      }
+
+      .info-card .header-line{
+
+        display:flex;
+
+        align-items:center;
+
+        gap:10px;
+
+        margin-bottom:14px;
+
+        padding-bottom:10px;
+
+        border-bottom:2px solid #EEF2F7;
+
+      }
+
+      .info-card .header-line .icon{
+
+        font-size:20px;
+
+      }
+
+      .info-card .header-line h3{
+
+        margin:0;
+
+        font-size:14px;
+
+        font-weight:800;
+
+        color:var(--navy);
+
+        letter-spacing:1px;
+
+        text-transform:uppercase;
+
+      }
+
+      .info-card .row{
+
+        display:flex;
+
+        justify-content:space-between;
+
+        gap:12px;
+
+        padding:6px 0;
+
+        font-size:13.5px;
+
+        color:var(--muted);
+
+        border-bottom:1px dashed #EEF2F7;
+
+      }
+
+      .info-card .row:last-of-type{ border:none; }
+
+      .info-card .row .label{ font-weight:500; }
+
+      .info-card .row .value{ font-weight:700; color:var(--ink); text-align:right; }
+
+      .info-card .row .value.danger{ color:var(--err); }
+
+      .info-card .footer-note{
+
+        margin-top:auto;             /* nota fixa na base do card        */
+
+        padding:8px 12px;
+
+        background:var(--err-bg);
+
+        border-radius:8px;
+
+        color:#991b1b;
+
+        font-size:12px;
+
+        font-weight:600;
+
+        border-left:3px solid var(--err);
+
+      }
+
+
+
+      .section-title{
+
+        display:flex;
+
+        align-items:center;
+
+        gap:12px;
+
+        margin:10px 0 18px;
+
+      }
+
+      .section-title .bar{
+
+        width:5px;height:24px;
+
+        background:var(--brand);
+
+        border-radius:3px;
+
+      }
+
+      .section-title h2{
+
+        margin:0;
+
+        font-size:18px;
+
+        font-weight:800;
+
+        color:var(--navy);
+
+        letter-spacing:0.5px;
+
+        border:none;
+
+        padding:0;
+
+      }
+
+
+
+      .result-grid{
+
+        display:grid;
+
+        grid-template-columns:repeat(5,1fr);
+
+        gap:14px;
+
+      }
+
+      .result-tile{
+
+        background:
+          linear-gradient(135deg,rgba(232,244,251,0.66),transparent 52%),
+          var(--surface-2);
+
+        border:1px solid var(--line);
+
+        border-radius:12px;
+
+        padding:18px 16px;
+
+        text-align:center;
+
+        box-shadow:var(--shadow-sm);
+
+        display:flex;
+
+        flex-direction:column;
+
+        justify-content:center;
+
+        transition:transform .15s, box-shadow .15s;
+
+      }
+
+      .result-tile:hover{
+
+        transform:translateY(-2px);
+
+        box-shadow:0 10px 22px rgba(0,100,168,0.14);
+
+      }
+
+      .result-tile .titulo{
+
+        font-size:11px;
+
+        font-weight:700;
+
+        color:var(--muted);
+
+        text-transform:uppercase;
+
+        letter-spacing:1px;
+
+        margin-bottom:8px;
+
+        min-height:28px;            /* títulos de 1–2 linhas alinhados   */
+
+        display:flex;
+
+        align-items:center;
+
+        justify-content:center;
+
+      }
+
+      .result-tile .valor{
+
+        font-family:var(--font-mono);
+
+        font-size:19px;
+
+        font-weight:700;
+
+        letter-spacing:-0.5px;
+
+        font-variant-numeric:tabular-nums;
+
+        color:var(--brand-700);
+
+      }
+
+      .result-tile .unidade{
+
+        font-family:var(--font-sans);
+
+        font-size:12px;
+
+        color:var(--muted);
+
+        font-weight:600;
+
+        margin-left:3px;
+
+      }
+
+
+
+      /* ===== NOTIFICAÇÕES (TOAST) ===== */
+
+      .toast-container{
+
+        position:fixed;
+
+        top:20px;
+
+        left:50%;
+
+        transform:translateX(-50%);
+
+        z-index:10000;
+
+        display:flex;
+
+        flex-direction:column;
+
+        gap:10px;
+
+        width:min(440px, calc(100% - 32px));
+
+        pointer-events:none;
+
+      }
+
+      .toast{
+
+        display:flex;
+
+        align-items:flex-start;
+
+        gap:12px;
+
+        background:var(--surface);
+
+        border:1px solid var(--line);
+
+        border-left:5px solid var(--brand);
+
+        border-radius:10px;
+
+        padding:14px 16px;
+
+        box-shadow:0 12px 28px rgba(20,40,70,0.16);
+
+        pointer-events:auto;
+
+        opacity:0;
+
+        transform:translateY(-8px);
+
+        transition:opacity .2s ease, transform .2s ease;
+
+      }
+
+      .toast.show{ opacity:1; transform:translateY(0); }
+
+      .toast .toast-icon{ font-size:20px; line-height:1.2; flex-shrink:0; }
+
+      .toast .toast-body{ flex:1; }
+
+      .toast .toast-title{
+
+        font-size:13px;
+
+        font-weight:800;
+
+        letter-spacing:0.3px;
+
+        text-transform:uppercase;
+
+        margin-bottom:3px;
+
+      }
+
+      .toast .toast-msg{ font-size:13.5px; line-height:1.45; color:var(--ink); }
+
+      .toast .toast-close{
+
+        background:none; border:none; box-shadow:none; cursor:pointer;
+
+        color:var(--muted); font-size:16px; font-weight:700;
+
+        width:auto; margin:0; padding:0 2px; line-height:1;
+
+      }
+
+      .toast .toast-close:hover{ background:none; transform:none; color:var(--ink); }
+
+      .toast.toast-error{   border-left-color:var(--err);  }
+
+      .toast.toast-error   .toast-title{ color:var(--err); }
+
+      .toast.toast-warning{ border-left-color:var(--warn); }
+
+      .toast.toast-warning .toast-title{ color:#92400e; }
+
+      .toast.toast-success{ border-left-color:var(--ok);   }
+
+      .toast.toast-success .toast-title{ color:#065f46; }
+
+      .toast.toast-info{    border-left-color:var(--brand);}
+
+      .toast.toast-info    .toast-title{ color:var(--brand-700); }
+
+
+
+      /* ===== ÍCONES (SVG de linha, profissionais) ===== */
+
+      .ic{ flex-shrink:0; vertical-align:middle; }
+
+      .modal-header h1{ display:flex; align-items:center; gap:10px; }
+
+      .hero-projeto h3{ display:flex; align-items:center; gap:8px; }
+
+      .alert-box .title{ display:flex; align-items:center; gap:8px; }
+
+      .btn-pdf{ display:inline-flex; align-items:center; justify-content:center; gap:9px; }
+
+      .info-card .header-line .icon{ color:var(--brand); display:inline-flex; }
+
+      .status-badge .icon{ display:flex; align-items:center; justify-content:center; }
+
+      .alert-item .ic{ color:#b91c1c; vertical-align:-3px; margin-right:6px; }
+
+      .footer-note .ic{ vertical-align:-2px; margin-right:5px; }
+
+      .toast .toast-icon{ display:inline-flex; align-items:flex-start; }
+
+      .toast.toast-error   .toast-icon{ color:var(--err); }
+
+      .toast.toast-warning .toast-icon{ color:var(--warn); }
+
+      .toast.toast-success .toast-icon{ color:var(--ok); }
+
+      .toast.toast-info    .toast-icon{ color:var(--brand); }
+
+
+
+      @media (max-width: 1200px){
+
+        .cards-perguntas{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+        .cards-perguntas > .card,
+        .cards-perguntas > .campo-barreira{ grid-column:auto; }
+
+        .cards-perguntas > #cardBarreiraDepois{
+
+          grid-column:1 / -1;
+
+          width:calc(50% - 10px);
+
+          justify-self:center;
+
+        }
+
+      }
+
+      @media (max-width: 900px){
+
+        .result-hero{ grid-template-columns:1fr; }
+
+        .info-grid{ grid-template-columns:1fr; }
+
+        .result-grid{ grid-template-columns:repeat(2,1fr); }
+
+      }
+
+      @media (max-width: 620px){
+
+        :root{ --footer-height:64px; }
+
+        .container{ width:calc(100% - 24px); }
+
+        .cards-perguntas{ grid-template-columns:minmax(0,1fr); }
+
+        .cards-perguntas > #cardBarreiraDepois{
+
+          grid-column:auto;
+
+          width:100%;
+
+        }
+
+        .card{ padding:18px; }
+
+        .rodape{ padding:6px 12px; font-size:12.5px; }
+
+        .modal-header{
+          min-height:66px;
+          padding:12px 14px;
+          gap:12px;
+        }
+
+        .modal-header h1{ font-size:16px; line-height:1.25; }
+
+        .modal-header h1 .ic{ width:22px; height:22px; }
+
+        .modal-header button{ padding:8px 10px; font-size:12px; white-space:nowrap; }
+
+        .result-wrap{
+          margin:14px 12px 0;
+          padding:18px 14px;
+          border-radius:18px;
+        }
+
+        .hero-projeto{ padding:22px 18px; }
+
+        .result-grid{ grid-template-columns:1fr; }
+
+      }
+
+      /* ===== DIAGRAMA DA INSTALAÇÃO (horizontal, fundo branco) ===== */
+
+      .diagrama-box{
+        background:#FFFFFF;
+        border:1px solid var(--line);
+        border-radius:12px;
+        padding:8px 6px 4px;
+        overflow-x:auto;
+      }
+
+      .diagrama-svg{
+        display:block;
+        width:100%;
+        max-width:920px;
+        min-width:620px;
+        height:auto;
+        margin:0 auto;
+      }
+
+      .diagrama-legenda{
+        text-align:center;
+        font-size:13px;
+        line-height:1.4;
+        color:var(--muted);
+        margin:8px 4px 2px;
+      }
+
+      /* Destaque de campo obrigatório pendente */
+      .campo-invalido{
+        border-color:var(--err) !important;
+        background:var(--err-bg) !important;
+        box-shadow:0 0 0 3px rgba(220,38,38,0.15) !important;
+      }
+      /* Feedback positivo: campo obrigatório agora preenchido corretamente */
+      .campo-valido{
+        border-color:var(--ok) !important;
+        background:var(--ok-bg) !important;
+        box-shadow:0 0 0 3px rgba(21,128,61,0.15) !important;
+      }
+
+    
+  /* Campos de contrato: rótulos, caixas e alturas consistentes. */
+  .contrato-grid { align-items:start; }
+  .contrato-grid .field { margin:0; min-width:0; }
+  .contrato-grid .field label {
+    display:flex; align-items:flex-end; min-height:22px;
+    line-height:1.3; margin:0 0 7px;
+  }
+  .contrato-grid .field input { width:100%; height:43px; margin:0; }
+</style>
+
+  <link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/application-theme.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/application-help.css?v=20261207-manual">
+</head>
+
+    <body>
+<script type="module" src="/js/other-app-init.js?v=20261207-manual"></script>
+
+
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+    <div id="telaInicial">
+
+
+
+      <div class="container">
+
+        <div class="header">
+
+        <div class="header-id">
+          <span class="eyebrow">Toledo do Brasil - PRIX</span>
+          <h1>Calculadora <span>TSR</span></h1>
+          <p class="header-sub">Verificação técnica de resistência do cabo entre indicador e balança</p>
+        </div>
+
+              <img src="data:image/png;base64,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" 
+
+              alt="Logo Toledo do Brasil" class="logo">
+
+            </div>
+
+
+
+        <div class="cards-perguntas">  
+
+          <!-- CONFIGURAÇÃO DA BALANÇA -->
+
+          <div class="card">
+
+            <h2>Configuração da Balança</h2>
+
+            <div class="grid">
+
+              <div class="field">
+
+                <label>Capacidade da balança (kg)</label>
+
+                <input id="cap_balanca" type="number" min="0" oninput="calcularIncrementos()" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field">
+
+                <label>Divisão da balança (kg)</label>
+
+                <input id="divisao" type="number" min="0" oninput="calcularIncrementos()" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field">
+
+                <label>Número de incrementos</label>
+
+                <input id="incrementos" type="text" readonly>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+
+          <!-- CARD DA CÉLULA -->
+
+          <div class="card">
+
+            <h2>Célula de Carga</h2>
+
+            <div class="grid">
+
+            <div class="field">
+
+                <label>Modelo da célula</label>
+
+                <select id="modelo_celula" onchange="carregarCelula()">
+
+                <option value="">Selecione</option>
+
+                <!-- ===== MODELOS DE CÉLULAS DE CARGA CADASTRADOS ===== -->
+
+                <!-- ===== Adicione novos modelos aqui ===== -->
+
+
+
+                <!-- ===== ALBATROZ ===== -->
+
+                <option value="6090082">6090082 - Cél Carga 100kg "Albatroz"</option>
+
+                <option value="6090083">6090083 - Cél Carga 200kg "Albatroz"</option>
+
+
+
+                <!-- ===== ALBATROZ SISTEMAS ===== -->
+
+                <option value="6090109">6090109 - Cél Carga 30kg "Albatroz-Sistemas" 0,01%</option>
+
+                <option value="6090110">6090110 - Cél Carga 60kg "Albatroz-Sistemas" 0,01%</option>
+
+                <option value="6090111">6090111 - Cél Carga 100kg Albatroz-Sistemas 0,01%</option>
+
+                <option value="6090112">6090112 - Cél Carga 200kg "Albatroz-Sistemas"</option>
+
+                <option value="6090113">6090113 - Cél Carga 300kg "Albatroz-Sistemas"</option>
+
+                <option value="6090139">6090139 - Cél Carga 500kg "Albatroz-Sistemas"</option>
+
+
+
+                <!-- ===== CPT ===== -->
+
+                <option value="6091595">6091595 - Célula de Carga CPT - 4,7t p/ Tolflux</option>
+
+                <option value="6091505">6091505 - Célula de Carga CPT - 10t p/ Tolflux</option>
+
+                <option value="6091539">6091539 - Célula de Carga CPT - 15t p/ Tolflux</option>
+
+                <option value="6091540">6091540 - Célula de Carga CPT - 22t p/ Tolflux</option>
+
+
+
+                <!-- ===== CARCARÁ ===== -->
+
+                <option value="6090049">6090049 - Cél Carga 220kg "Carcara"</option>
+
+                <option value="6075232">6075232 - Cél Carga 550kg "Carcara"</option>
+
+                <option value="6075231">6075231 - Cél Carga 1100kg "Carcara"</option>
+
+                <option value="6091179">6091179 - Cél Carga Carcara RP 1100kg PE</option>
+
+                <option value="6090061">6090061 - Cél Carga 1100kg "Carcara" Rocker Pin</option>
+
+                <option value="6090048">6090048 - Cél Carga 220kg "Carcara" TCL</option>
+
+                <option value="6090060">6090060 - Cél Carga 550kg "Carcara" TCL</option>
+
+                <option value="6090544">6090544 - Cél Carga SUPER CARCARA 4400kg</option>
+
+
+
+                <!-- ===== OUTRAS ===== -->
+
+                <option value="6090246">6090246 - Cél Carga 2200kg "Rocker-Pin"</option>
+
+                <option value="5190047">5190047 - Cél Carga MOD SBTK-ASS 5t</option>
+
+                <option value="5283456">5283456 - Cél de Carga RTN C3/4,7t</option>
+
+
+
+                <!-- ===== KELI ===== -->
+
+                <option value="5190066">5190066 - CÉL CARGA MOD NHS-ASS 10TON - KELI</option>
+
+                <option value="5190076">5190076 - Cél Carga Mod NHS-SS 4,7ton - Keli</option>
+
+                <option value="5190067">5190067 - CÉL CARGA MOD NHS-SS 15TON - KELI</option>
+
+                <option value="5190049">5190049 - CÉLULA DE CARGA MODELO NHS-SS 22t - KELI</option>
+
+                <option value="5190068">5190068 - CÉLULA DE CARGA MODELO NHS-SS 33t - KELI</option>
+
+                <option value="5190050">5190050 - CÉLULA DE CARGA MODELO NHS-ASS 47t -KELI</option>
+
+                <option value="5190069">5190069 - CÉLULA DE CARGA MODELO NHS-ASS 68t -KELI</option>
+
+                <option value="5190070">5190070 - CÉLULA DE CARGA MODELO NHS-SS 100t -KELI</option>
+
+                <option value="5190157">5190157 - CÉLULA DE CARGA MODELO NHS-SS 150t -KELI</option>
+
+
+
+                <!-- ===== OUTROS ===== -->
+
+                <option value="OUTROS">Outros</option>
+
+                </select>
+
+              </div>
+
+              <div class="field">
+
+                <label>Quantidade de células</label>
+
+                <input id="ncelulas" type="number" min="0" step="1" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field dados_celula">
+
+                <label>Capacidade da célula (kg)</label>
+
+                <input id="cap_celula" type="number" min="0" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field dados_celula">
+
+                <label>Impedância de entrada (Ω)</label>
+
+                <input id="zcelula" type="number" min="0" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field dados_celula">
+
+                <label>Sensibilidade (mV/V)</label>
+
+                <input id="sensibilidade" type="number" min="0" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+
+
+            </div>
+
+          </div>
+
+          <!-- CARD EQUIPAMENTO -->
+
+          <div class="card">
+
+            <h2>Modelo do Indicador</h2>
+
+            <div class="grid">
+
+              <div class="field">
+
+                <label>Equipamento</label>
+
+                <select id="equipamento" onchange="calcularIncrementos(); verificarCompatibilidadeCaboIndicador()">
+
+                <option value="IND">Linha IND (IND560 / IND570 / IND780)</option>
+
+                <option value="ADM">Indicador com ADM</option>
+
+                <option value="ADC">Indicador com ADC</option>
+
+                </select>
+
+              </div> 
+
+              <div class="field">
+
+                <label>Utiliza Barreira de Proteção Intrínseca? </label>
+
+                <select id="bpi" onchange="atualizarDiagramaBPI()">
+
+                <option value="0">Não</option>
+
+                <option value="50">Sim</option>
+
+                </select>
+
+              </div>   
+
+              <!-- Os campos de distâncias (indicador→barreira e barreira→balança)
+                   foram movidos para o card "Barreira de Proteção Intrínseca",
+                   que aparece ao lado quando o usuário seleciona "Sim". -->
+
+            </div>
+
+          </div>
+
+          <!-- CARD DO CABO -->
+
+          <div class="card">
+
+            <h2>Cabo</h2>
+
+            <div class="grid">
+
+              <!-- Campo de cabo para modo SEM barreira -->
+              <div class="field" id="campo-cabo-normal">
+
+                <label>Modelo do cabo</label>
+
+                <select id="modelo_cabo" onchange="carregarCabo()">
+
+                  <option value="">Selecione</option>
+
+                <!-- ===== MODELOS DE CABOS CADASTRADOS ===== -->
+
+                <!-- ===== Adicione novos modelos aqui ===== -->
+
+                  <option value="3404741">3404741 - Cabo AF 4x22AWG + 2x16AWG</option>
+
+                  <option value="6207717">6207717 - Cabo blindado 3p x 26AWG - preto</option>
+
+                  <option value="6207718">6207718 - Cabo blindado 3p x 18AWG - azul claro</option>
+
+                  <option value="6207719">6207719 - Cabo blind. 1p x 18AWG + 2p x 26AWG</option>
+
+                  <option value="6090377">6090377 - Cabo Blindado Mult 105G 6x26AWG</option>
+
+                  <!-- ===== OUTROS ===== -->
+
+                  <option value="OUTROS">Outros</option>
+
+                </select>
+
+              </div>
+
+              <!-- Os campos "Cabo antes/depois da barreira" foram movidos
+                   para o card "Barreira de Proteção Intrínseca". -->
+
+              <div class="field">
+
+                <label>Comprimento do cabo (m)</label>
+
+                <input id="comprimento_cabo" type="number" min="0.01" step="0.01" oninput="atualizarDiagramaBPI(); validarCampoPositivo(this)" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field">
+
+                <label>Variação de temperatura (Δ°C)</label>
+
+                <div style="display:flex;gap:8px;align-items:center">
+
+                  <input id="delta_temp" type="number" value="40" readonly style="flex:1" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+                </div>
+
+                  <label style="font-size:12px">
+
+                    <input type="checkbox" onclick="liberarTemperatura()">
+
+                      Condição térmica diferente
+
+                  </label>
+
+              </div>
+
+              <div class="field" id="campo-awg-normal">
+
+                <label>Bitola do cabo (AWG)</label>
+
+                <input id="awg" type="number" min="1" oninput="validarCampoPositivo(this)" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field" id="campo-tol-normal">
+
+                <label>Tolerância da resistência do cabo (%)</label>
+
+                <input id="tolerancia_cabo" type="number" min="0.01" step="0.1" oninput="validarCampoPositivo(this)" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <!-- AWG antes/depois, Tolerância antes/depois e nota Franzbinder
+                   foram movidos para o card "Barreira de Proteção Intrínseca". -->
+
+            </div>  
+
+          </div>
+
+          <!-- ===== CARDS DE BARREIRA DE PROTEÇÃO INTRÍNSECA =====
+               Dividido em 3 sub-cards ("abas") para NÃO estourar a altura
+               dos demais cards do grid (referência visual: a última linha
+               "Sensibilidade (mV/V)" do card Célula de Carga).
+               Todos aparecem/somem em conjunto via classe "campo-barreira",
+               preservando a lógica de cálculo, IDs e integridade do sistema. -->
+
+          <!-- 1/3 · Distâncias -->
+          <div class="card campo-barreira" id="cardBarreira" style="display:none">
+
+            <h2>Barreira · Distâncias</h2>
+
+            <div class="grid">
+
+              <div class="field">
+
+                <label>Distância do indicador até a barreira? (m)</label>
+
+                <input id="dist_ind_barreira" type="number" min="0.01" step="0.01" placeholder="Maior que zero" oninput="atualizarDiagramaBPI(); validarCampoPositivo(this)" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+              <div class="field">
+
+                <label>Distância da barreira até a balança? (m)</label>
+
+                <input id="dist_barreira_balanca" type="number" min="0.01" step="0.01" placeholder="Maior que zero" oninput="atualizarDiagramaBPI(); validarCampoPositivo(this)" onkeydown="return !['e','E','+','-'].includes(event.key)">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- 2/3 · Cabo antes da barreira -->
+          <div class="card campo-barreira" id="cardBarreiraAntes" style="display:none">
+
+            <h2>Cabo Antes da Barreira</h2>
+
+            <div class="grid">
+
+              <div class="field" id="campo-cabo-antes">
+
+                <label>Cabo antes da barreira</label>
+
+                <select id="modelo_cabo_antes" onchange="carregarCaboAntes()">
+
+                  <option value="6207717">6207717 - Cabo blindado 3p x 26AWG - preto</option>
+
+                </select>
+
+              </div>
+
+              <div class="field" id="campo-awg-antes">
+
+                <label>Bitola do cabo antes (AWG)</label>
+
+                <input id="awg_antes" type="number" readonly style="background:#EDF1F6">
+
+              </div>
+
+              <div class="field" id="campo-tol-antes">
+
+                <label>Tolerância antes (%) </label>
+
+                <input id="tolerancia_antes" type="number" readonly style="background:#EDF1F6">
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- 3/3 · Cabo depois da barreira + nota Franzbinder -->
+          <div class="card campo-barreira" id="cardBarreiraDepois" style="display:none">
+
+            <h2>Cabo Depois da Barreira</h2>
+
+            <div class="grid">
+
+              <div class="field" id="campo-cabo-depois">
+
+                <label>Cabo depois da barreira</label>
+
+                <select id="modelo_cabo_depois" onchange="carregarCaboDepois()">
+
+                  <option value="">Selecione</option>
+
+                  <option value="6207718">6207718 - Cabo blindado 3p x 18AWG - azul claro</option>
+
+                  <option value="6207719">6207719 - Cabo blind. 1p x 18AWG + 2p x 26AWG</option>
+
+                </select>
+
+              </div>
+
+              <div class="field" id="campo-awg-depois">
+
+                <label>Bitola do cabo depois (AWG)</label>
+
+                <input id="awg_depois" type="number" readonly style="background:#EDF1F6">
+
+              </div>
+
+              <div class="field" id="campo-tol-depois">
+
+                <label>Tolerância depois (%)</label>
+
+                <input id="tolerancia_depois" type="number" readonly style="background:#EDF1F6">
+
+              </div>
+
+              <!-- NOTA SOBRE FRANZBINDER -->
+
+              <div style="grid-column: 1 / -1; background:#FEF6E7; border:1px solid #F6D38A; border-radius:8px; padding:10px; margin-top:8px">
+
+                <p style="margin:0; font-size:12px; font-weight:600; color:#B45309; display:flex; align-items:flex-start; gap:8px; line-height:1.35">
+
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0; margin-top:1px">
+
+                    <path d="M12 4.5l8.5 15a1 1 0 0 1-.9 1.5H4.4a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5"/><path d="M12 17.8h.01"/>
+
+                  </svg>
+
+                  <span><strong>Atenção:</strong> Não pode usar conector Franzbinder em área classificada.</span>
+
+                </p>
+
+              </div>
+
+            </div>  
+
+          </div>
+
+        </div>  
+
+          <!-- CARD: DIAGRAMA DA INSTALAÇÃO -->
+          <div class="card" id="cardDiagrama">
+            <h2>Diagrama da Instalação</h2>
+            <div id="diagramaInstalacao" class="diagrama-box"></div>
+          </div>
+
+          <!-- CARD: DADOS DO CONTRATO (abaixo do diagrama) -->
+          <div class="card">
+            <h2>Dados do Contrato</h2>
+            <div class="grid contrato-grid">
+              <div class="field">
+                <label>Número do Contrato</label>
+                <input id="contrato" type="text" value="-">
+              </div>
+              <div class="field">
+                <label>Cliente</label>
+                <input id="cliente" type="text" value="-">
+              </div>
+              <div class="field">
+                <label>Tag da Balança</label>
+                <input id="tag_balanca" type="text" value="-">
+              </div>
+            </div>
+          </div>
+
+          <!-- BOTÃO CALCULAR -->
+          <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+            <button class="btn-calcular" onclick="calcular()"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2.5"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8" y2="11"/><line x1="12" y1="11" x2="12" y2="11"/><line x1="16" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="8" y2="15"/><line x1="12" y1="15" x2="12" y2="15"/><line x1="8" y1="18.5" x2="16" y2="18.5"/></svg>Calcular</button>
+          </div>
+
+      </div>
+
+    </div>
+
+
+
+    <div id="modalSolucao" class="modal-solucao">
+
+      <div class="modal-header" id="modalHeader">
+
+        <h1><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 17v-3"/><path d="M12 17v-5"/><path d="M15 17v-2"/></svg> Resultado da Análise TSR</h1>
+
+        <button onclick="fecharModal()">✕ Fechar</button>
+
+      </div>
+
+      <div id="modalConteudo"></div>
+
+      <div class="rodape" id="modalRodape">
+
+        <p>Calculadora TSR V1.0 | Autores: Verificações de Projetos e Automação e Controle | 
+
+          Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a>
+
+        </p>
+
+      </div>
+
+    </div>
+
+
+
+    <footer class="rodape">
+
+      <p>Calculadora TSR V1.0 | Autores: Verificações de Projetos e Automação e Controle | 
+
+        Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a>
+
+      </p>
+
+    </footer>
+
+    <script src="/vendor/jspdf-2.5.1.min.js"></script>
+
+    <script>
+
+      document.addEventListener("DOMContentLoaded", function() {mostrarTelaInicial(); atualizarDiagramaBPI();});
+
+
+
+      // ===== ÍCONES (SVG de linha) =====
+
+      // Substituem os emojis por ícones profissionais e consistentes.
+
+      const ICONS = {
+
+        report:  '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 17v-3"/><path d="M12 17v-5"/><path d="M15 17v-2"/>',
+
+        file:    '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h2"/><path d="M9 13h6"/><path d="M9 17h6"/>',
+
+        scale:   '<path d="M12 5v15"/><path d="M7 20h10"/><path d="M4.5 8h15"/><path d="M4.5 8l-2.2 5a2.4 2.4 0 0 0 4.8 0z"/><path d="M19.5 8l-2.2 5a2.4 2.4 0 0 0 4.8 0z"/>',
+
+        weight:  '<path d="M9 7a3 3 0 0 1 6 0"/><path d="M8 7h8l1.6 11.5a1.5 1.5 0 0 1-1.5 1.7H7.9a1.5 1.5 0 0 1-1.5-1.7z"/>',
+
+        monitor: '<rect x="3" y="5" width="18" height="11" rx="1.5"/><path d="M9 20h6"/><path d="M12 16v4"/>',
+
+        plug:    '<path d="M9 3v4"/><path d="M15 3v4"/><path d="M7 7h10v3a5 5 0 0 1-10 0z"/><path d="M12 15v3a3 3 0 0 0 3 3h1"/>',
+
+        download:'<path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/>',
+
+        check:   '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
+
+        warn:    '<path d="M12 4.5l8.5 15a1 1 0 0 1-.9 1.5H4.4a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5"/><path d="M12 17.8h.01"/>',
+
+        ban:     '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M6.3 6.3l11.4 11.4"/>',
+
+        info:    '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 11.5v4.5"/><path d="M12 8h.01"/>'
+
+      };
+
+      function ic(name, size, sw){
+
+        size = size || 20; sw = sw || 1.8;
+
+        return '<svg class="ic" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" '
+
+          + 'stroke="currentColor" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" '
+
+          + 'aria-hidden="true">'+(ICONS[name]||'')+'</svg>';
+
+      }
+
+
+
+      // ===== SISTEMA DE NOTIFICAÇÕES =====
+
+      // Substitui os alert() nativos por avisos visuais padronizados.
+
+      // tipo: "error" | "warning" | "success" | "info"
+
+      function notificar(mensagem, tipo, titulo){
+
+        const cfg = {
+
+          error:   { icon: ic("ban", 22),   titulo: "Erro" },
+
+          warning: { icon: ic("warn", 22),  titulo: "Atenção" },
+
+          success: { icon: ic("check", 22), titulo: "Tudo certo" },
+
+          info:    { icon: ic("info", 22),  titulo: "Informação" }
+
+        };
+
+        const t = cfg[tipo] || cfg.info;
+
+        const container = document.getElementById("toastContainer");
+
+        if (!container) { alert(mensagem); return; }
+
+
+
+        const toast = document.createElement("div");
+
+        toast.className = "toast toast-" + (tipo || "info");
+
+        toast.setAttribute("role", tipo === "error" ? "alert" : "status");
+
+        toast.innerHTML =
+
+          '<span class="toast-icon" aria-hidden="true">' + t.icon + '</span>' +
+
+          '<div class="toast-body">' +
+
+            '<div class="toast-title">' + (titulo || t.titulo) + '</div>' +
+
+            '<div class="toast-msg"></div>' +
+
+          '</div>' +
+
+          '<button class="toast-close" aria-label="Fechar aviso">&times;</button>';
+
+        toast.querySelector(".toast-msg").textContent = mensagem;
+
+
+
+        const remover = () => {
+
+          toast.classList.remove("show");
+
+          setTimeout(() => toast.remove(), 200);
+
+        };
+
+        toast.querySelector(".toast-close").addEventListener("click", remover);
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => toast.classList.add("show"));
+
+        setTimeout(remover, tipo === "error" ? 7000 : 5500);
+
+      }
+
+
+
+      function mostrarTelaInicial(){ 
+
+        const telaInicial = document.getElementById("telaInicial");
+
+        const modalSolucao = document.getElementById("modalSolucao");
+
+        
+
+        if (telaInicial) telaInicial.style.display = "block";
+
+        if (modalSolucao) modalSolucao.style.display = "none";
+
+      }
+
+
+
+      // ===== DIAGRAMA DINÂMICO DA INSTALAÇÃO (horizontal) =====
+      // Diagrama tipo "instalação elétrica" (fluxo da esquerda para a direita),
+      // exibido em card próprio. Muda conforme "Utiliza Barreira de Proteção
+      // Intrínseca?". O display do indicador é animado (peso sobe e desce).
+      //  - "Não": Indicador ---- (comprimento do cabo) ---- Balança
+      //  - "Sim": Indicador -- (X) -- Barreira -- (Y) -- Balança
+
+      // Geometria base (coordenadas do viewBox 920 x 205)
+      const _DIAG_CY = 110;   // centro vertical dos equipamentos (linha do cabo)
+      const _DIAG_LY = 185;   // linha dos rótulos (texto, abaixo do ícone)
+      const _DIAG_BY = 56;    // linha das etiquetas de distância (acima do cabo)
+
+      // Rótulo de texto centralizado abaixo do ícone
+      function _diagRotulo(cx, txt, cor){
+        return '<text x="'+cx+'" y="'+_DIAG_LY+'" text-anchor="middle" font-size="13" font-weight="700" fill="'+cor+'" letter-spacing="0.5">'+txt+'</text>';
+      }
+
+      // Ícone: Indicador (display digital) — logo PRIX piscando via id="diagIndReadout"
+      // Depois do PRIX, simula o peso subindo de 0 até 10 kg (ver _startIndicadorAnim).
+      function _diagIndicador(cx){
+        // O retângulo do display é x∈[-43,43], y∈[-30,12] → centro (0,-9).
+        // "dominant-baseline=central" garante centralização vertical real do texto,
+        // independente do que estiver sendo exibido (PRIX ou "0,0 kg").
+        return '<g transform="translate('+cx+','+_DIAG_CY+')">'
+          +   '<rect x="-52" y="-40" width="104" height="70" rx="10" fill="#FFFFFF" stroke="#2C2C39" stroke-width="3"/>'
+          +   '<rect x="-43" y="-30" width="86" height="42" rx="5" fill="#0B2A3A"/>'
+          +   '<text id="diagIndReadout" x="0" y="-9" text-anchor="middle" dominant-baseline="central" font-family="Consolas, \'Courier New\', monospace" font-size="18" font-weight="900" fill="#39E6A8" letter-spacing="1.5" style="opacity:1">PRIX</text>'
+          +   '<rect x="-14" y="30" width="28" height="7" fill="#2C2C39"/>'
+          +   '<rect x="-27" y="37" width="54" height="7" rx="3.5" fill="#2C2C39"/>'
+          + '</g>'
+          + _diagRotulo(cx, 'INDICADOR', '#2C2C39');
+      }
+
+      // Ícone: Barreira de Proteção Intrínseca — módulo eletrônico industrial
+      // (estilo módulo de trilho DIN: conectores laterais, terminais, LED e
+      //  marcação "Ex i" de segurança intrínseca).
+      function _diagBarreira(cx){
+        return '<g transform="translate('+cx+','+_DIAG_CY+')">'
+          // conectores laterais (entrada/saída do cabo)
+          +   '<rect x="-50" y="-8" width="9" height="16" rx="2" fill="#2C2C39"/>'
+          +   '<rect x="41" y="-8" width="9" height="16" rx="2" fill="#2C2C39"/>'
+          // corpo do módulo
+          +   '<rect x="-44" y="-44" width="88" height="88" rx="8" fill="#EAF4FB" stroke="#0064A8" stroke-width="3"/>'
+          // cabeçalho
+          +   '<path d="M-44,-30 V-36 a8,8 0 0 1 8,-8 H36 a8,8 0 0 1 8,8 V-30 Z" fill="#0064A8"/>'
+          // LED de status
+          +   '<circle cx="0" cy="-37" r="3" fill="#39E6A8"/>'
+          // terminais/parafusos superiores
+          +   '<circle cx="-26" cy="-21" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<circle cx="0" cy="-21" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<circle cx="26" cy="-21" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<line x1="-29" y1="-21" x2="-23" y2="-21" stroke="#0064A8" stroke-width="1.4"/>'
+          +   '<line x1="-3" y1="-21" x2="3" y2="-21" stroke="#0064A8" stroke-width="1.4"/>'
+          +   '<line x1="23" y1="-21" x2="29" y2="-21" stroke="#0064A8" stroke-width="1.4"/>'
+          // etiqueta central com marcação de segurança intrínseca
+          +   '<rect x="-30" y="-8" width="60" height="20" rx="3" fill="#FFFFFF" stroke="#0091D6" stroke-width="1.4"/>'
+          +   '<text x="0" y="6" text-anchor="middle" font-size="12" font-weight="800" fill="#0064A8" letter-spacing="1">Ex i</text>'
+          // terminais/parafusos inferiores
+          +   '<circle cx="-26" cy="27" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<circle cx="0" cy="27" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<circle cx="26" cy="27" r="4.6" fill="#FFFFFF" stroke="#0064A8" stroke-width="1.6"/>'
+          +   '<line x1="-29" y1="27" x2="-23" y2="27" stroke="#0064A8" stroke-width="1.4"/>'
+          +   '<line x1="-3" y1="27" x2="3" y2="27" stroke="#0064A8" stroke-width="1.4"/>'
+          +   '<line x1="23" y1="27" x2="29" y2="27" stroke="#0064A8" stroke-width="1.4"/>'
+          + '</g>'
+          // rótulo completo em duas linhas
+          + '<text x="'+cx+'" y="'+_DIAG_LY+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0064A8" letter-spacing="0.3">BARREIRA DE PROTEÇÃO</text>'
+          + '<text x="'+cx+'" y="'+(_DIAG_LY+13)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0064A8" letter-spacing="0.3">INTRÍNSECA</text>';
+      }
+
+      // Ícone: Balança INDUSTRIAL (plataforma + células de carga + carga) — mantido
+      // Ancorado para a plataforma alinhar com a linha do cabo.
+      function _diagBalanca(cx){
+        return '<g transform="translate('+cx+','+_DIAG_CY+')">'
+          +   '<rect x="-22" y="-35" width="44" height="26" rx="2" fill="#0091D6" opacity="0.16" stroke="#0064A8" stroke-width="2"/>'
+          +   '<line x1="-22" y1="-21" x2="22" y2="-21" stroke="#0064A8" stroke-width="1.4" opacity="0.5"/>'
+          +   '<line x1="-7" y1="-35" x2="-7" y2="-9" stroke="#0064A8" stroke-width="1.4" opacity="0.5"/>'
+          +   '<line x1="8" y1="-35" x2="8" y2="-9" stroke="#0064A8" stroke-width="1.4" opacity="0.5"/>'
+          +   '<rect x="-50" y="-7" width="100" height="14" rx="3" fill="#2C2C39"/>'
+          +   '<rect x="-50" y="-7" width="100" height="4" rx="2" fill="#0064A8"/>'
+          +   '<circle cx="-40" cy="14" r="3.5" fill="#0091D6"/><circle cx="-14" cy="14" r="3.5" fill="#0091D6"/>'
+          +   '<circle cx="14" cy="14" r="3.5" fill="#0091D6"/><circle cx="40" cy="14" r="3.5" fill="#0091D6"/>'
+          +   '<path d="M-46,18 L46,18 L38,39 L-38,39 Z" fill="#2C2C39"/>'
+          +   '<rect x="-40" y="39" width="14" height="6" rx="2" fill="#1F2733"/>'
+          +   '<rect x="26" y="39" width="14" height="6" rx="2" fill="#1F2733"/>'
+          + '</g>'
+          + _diagRotulo(cx, 'BALANÇA', '#2C2C39');
+      }
+
+      // Cabo horizontal entre dois pontos, com etiqueta de distância centralizada
+      function _diagCabo(x1, x2, label){
+        const mid = (x1 + x2) / 2;
+        const w = Math.max(58, label.length * 8.5 + 22);
+        return ''
+          + '<line x1="'+x1+'" y1="'+_DIAG_CY+'" x2="'+x2+'" y2="'+_DIAG_CY+'" stroke="#2C2C39" stroke-width="3"/>'
+          + '<circle cx="'+x1+'" cy="'+_DIAG_CY+'" r="4.5" fill="#2C2C39"/>'
+          + '<circle cx="'+x2+'" cy="'+_DIAG_CY+'" r="4.5" fill="#2C2C39"/>'
+          + '<line x1="'+mid+'" y1="'+(_DIAG_BY+14)+'" x2="'+mid+'" y2="'+_DIAG_CY+'" stroke="#0091D6" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>'
+          + '<g transform="translate('+mid+','+_DIAG_BY+')">'
+          +   '<rect x="'+(-w/2)+'" y="-14" width="'+w+'" height="28" rx="14" fill="#E6F4FB" stroke="#0091D6" stroke-width="1.5"/>'
+          +   '<text x="0" y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#0064A8">'+label+'</text>'
+          + '</g>';
+      }
+
+      // Formata o valor de um campo como "12,5 m"; usa placeholder quando o
+      // valor é vazio, inválido OU <= 0 (não exibe "0 m" durante validação).
+      function _diagDist(id, placeholder){
+        const el = document.getElementById(id);
+        const raw = el ? el.value : "";
+        const n = parseFloat(raw);
+        if (raw === "" || raw == null || isNaN(n) || n <= 0) return placeholder;
+        return n.toLocaleString('pt-BR', { maximumFractionDigits: 3 }) + " m";
+      }
+
+      // Animação do display do indicador:
+      // Fase 1 — logo "PRIX" pisca (energizando).
+      // Fase 2 — simulação de pesagem: o valor sobe suavemente de 0 até 10 kg.
+      // Fase 3 — mantém "10,0 kg" por um instante e reinicia o ciclo.
+      let _diagIndTimer = null;
+      function _startIndicadorAnim(){
+        if (_diagIndTimer){ clearInterval(_diagIndTimer); _diagIndTimer = null; }
+        const BLINK_DUR = 2200;   // duração total do PRIX piscando (ms)
+        const BLINK_PER = 550;    // 1 pisca completo (on/off) a cada 550ms
+        const WEIGH_DUR = 2600;   // duração da simulação de peso subindo (ms)
+        const HOLD_DUR  = 900;    // segura "10,0 kg" antes de reiniciar (ms)
+        const CYCLE     = BLINK_DUR + WEIGH_DUR + HOLD_DUR;
+        const MAX_KG    = 100;
+        const t0 = (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+        _diagIndTimer = setInterval(function(){
+          const el = document.getElementById("diagIndReadout");
+          if (!el){ clearInterval(_diagIndTimer); _diagIndTimer = null; return; }
+          const now = (typeof performance !== "undefined" ? performance.now() : Date.now());
+          const t = (now - t0) % CYCLE;
+
+          if (t < BLINK_DUR){
+            // Fase 1: PRIX piscando (energizando o instrumento)
+            const fase = (t % BLINK_PER) / BLINK_PER;
+            el.textContent = "PRIX";
+            el.setAttribute("font-size", "18");
+            el.setAttribute("letter-spacing", "1.5");
+            el.style.opacity = fase < 0.5 ? 1 : 0.25;
+          } else if (t < BLINK_DUR + WEIGH_DUR){
+            // Fase 2: peso subindo com curva ease-out (parece uma pesagem real)
+            el.style.opacity = 1;
+            el.setAttribute("font-size", "15");
+            el.setAttribute("letter-spacing", "1");
+            const p = (t - BLINK_DUR) / WEIGH_DUR;      // 0..1
+            const eased = 1 - Math.pow(1 - p, 2.2);     // desacelera perto do fim
+            const kg = eased * MAX_KG;
+            el.textContent = kg.toFixed(1).replace(".", ",") + " kg";
+          } else {
+            // Fase 3: mantém "10,0 kg" antes do próximo ciclo
+            el.style.opacity = 1;
+            el.setAttribute("font-size", "15");
+            el.setAttribute("letter-spacing", "1");
+            el.textContent = MAX_KG.toFixed(1).replace(".", ",") + " kg";
+          }
+        }, 60);
+      }
+
+      // Limita um número entre lo e hi
+      function _clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+      // Lê a distância (m) de um campo; retorna null se vazio/zero/inválido
+      function _valMetros(id){
+        const el = document.getElementById(id);
+        const n = el ? parseFloat(el.value) : NaN;
+        return (isFinite(n) && n > 0) ? n : null;
+      }
+
+      function atualizarDiagramaBPI(){
+        const sel  = document.getElementById("bpi");
+        const wrap = document.getElementById("diagramaInstalacao");
+        if (!sel || !wrap) return;
+
+        // value "0" = Não | "50" = Sim (mantido para o cálculo de resistência)
+        const isSim = sel.value !== "0";
+
+        // Mostra/esconde os campos extras de distância da barreira e os campos de cabo
+        document.querySelectorAll(".campo-barreira").forEach(function(el){
+          el.style.display = isSim ? "" : "none";
+        });
+
+        // Mostra/esconde campos de cabo normal vs cabos antes/depois
+        const campoCaboNormal = document.getElementById("campo-cabo-normal");
+        const campoCaboAntes = document.getElementById("campo-cabo-antes");
+        const campoCaboDepois = document.getElementById("campo-cabo-depois");
+        const campoAwnormal = document.getElementById("campo-awg-normal");
+        const campoAwAntes = document.getElementById("campo-awg-antes");
+        const campoAwDepois = document.getElementById("campo-awg-depois");
+        const campoTolNormal = document.getElementById("campo-tol-normal");
+        const campoTolAntes = document.getElementById("campo-tol-antes");
+        const campoTolDepois = document.getElementById("campo-tol-depois");
+
+        if (isSim){
+          // Mostra campos de barreira
+          if (campoCaboNormal) campoCaboNormal.style.display = "none";
+          if (campoCaboAntes) campoCaboAntes.style.display = "";
+          if (campoCaboDepois) campoCaboDepois.style.display = "";
+          if (campoAwnormal) campoAwnormal.style.display = "none";
+          if (campoAwAntes) campoAwAntes.style.display = "";
+          if (campoAwDepois) campoAwDepois.style.display = "";
+          if (campoTolNormal) campoTolNormal.style.display = "none";
+          if (campoTolAntes) campoTolAntes.style.display = "";
+          if (campoTolDepois) campoTolDepois.style.display = "";
+          
+          // Limpa os campos do modo anterior (sem barreira)
+          const modeloCaboNormal = document.getElementById("modelo_cabo");
+          if (modeloCaboNormal) modeloCaboNormal.value = "";
+          
+          // Carrega dados dos cabos pré-selecionados
+          carregarCaboAntes();
+          carregarCaboDepois();
+        } else {
+          // Mostra campos normais
+          if (campoCaboNormal) campoCaboNormal.style.display = "";
+          if (campoCaboAntes) campoCaboAntes.style.display = "none";
+          if (campoCaboDepois) campoCaboDepois.style.display = "none";
+          if (campoAwnormal) campoAwnormal.style.display = "";
+          if (campoAwAntes) campoAwAntes.style.display = "none";
+          if (campoAwDepois) campoAwDepois.style.display = "none";
+          if (campoTolNormal) campoTolNormal.style.display = "";
+          if (campoTolAntes) campoTolAntes.style.display = "none";
+          if (campoTolDepois) campoTolDepois.style.display = "none";
+          
+          // Limpa os campos do modo anterior (com barreira)
+          const modeloCaboAntes = document.getElementById("modelo_cabo_antes");
+          const modeloCaboDepois = document.getElementById("modelo_cabo_depois");
+          const awgAntes = document.getElementById("awg_antes");
+          const awgDepois = document.getElementById("awg_depois");
+          if (modeloCaboAntes) modeloCaboAntes.value = "6207717";
+          if (modeloCaboDepois) modeloCaboDepois.value = "";
+          if (awgAntes) awgAntes.value = "";
+          if (awgDepois) awgDepois.value = "";
+        }
+
+        // "Sim": comprimento do cabo = soma das distâncias (campo desabilitado).
+        // "Não": campo habilitado com o valor informado manualmente.
+        const compCabo = document.getElementById("comprimento_cabo");
+        if (compCabo){
+          if (isSim){
+            if (!compCabo.disabled){ compCabo.dataset.manual = compCabo.value; } // ao entrar em "Sim"
+            const d1 = parseFloat(document.getElementById("dist_ind_barreira").value);
+            const d2 = parseFloat(document.getElementById("dist_barreira_balanca").value);
+            const total = (isNaN(d1) ? 0 : d1) + (isNaN(d2) ? 0 : d2);
+            compCabo.value = total > 0 ? String(parseFloat(total.toFixed(2))) : "";
+            compCabo.disabled = true;
+            compCabo.classList.remove("campo-invalido");
+          } else if (compCabo.disabled){             // ao voltar para "Não"
+            compCabo.disabled = false;
+            if (compCabo.dataset.manual !== undefined){ compCabo.value = compCabo.dataset.manual; }
+          }
+        }
+
+        // ===== Constantes de geometria / limites visuais (protegem o layout) =====
+        const VB_W = 920;                 // largura do viewBox
+        const MARGEM = 60;                // margem lateral
+        const IND_HW = 52, BAR_HW = 46, BAL_HW = 52;  // meia-largura dos ícones
+        const IND_CONN = 54, BAL_CONN = 54, BAR_CONN = 48;  // ponto de conexão do cabo
+
+        let corpo = "", legenda = "", minX, maxX;
+
+        if (!isSim){
+          // ---- "Não": 1 trecho; o comprimento da linha ACOMPANHA o valor (limitado) ----
+          const d = _valMetros("comprimento_cabo");
+          const MINLEN = 130, MAXLEN = 560;
+          // mapeamento monotônico (raiz suaviza extremos) + piso/teto:
+          // 1 mm não some; 10 km não estoura. O valor real continua no badge.
+          let lenPx = (d == null) ? 250 : _clamp(130 + 46 * Math.sqrt(d), MINLEN, MAXLEN);
+
+          const xInd = MARGEM + IND_HW;
+          const x1   = xInd + IND_CONN;
+          const xBal = x1 + lenPx + BAL_CONN;
+          corpo = _diagIndicador(xInd)
+                + _diagBalanca(xBal)
+                + _diagCabo(x1, xBal - BAL_CONN, _diagDist("comprimento_cabo", "X"));
+          minX = xInd - IND_HW;  maxX = xBal + BAL_HW;
+          legenda = "Configuração direta: o comprimento da linha acompanha o cabo informado.";
+        } else {
+          // ---- "Sim": 2 trechos; divisão PROPORCIONAL às distâncias (limitada) ----
+          const xInd = MARGEM + IND_HW;            // ponta esquerda fixa
+          const xBal = VB_W - MARGEM - BAL_HW;     // ponta direita fixa
+          const x1 = xInd + IND_CONN;              // início do 1º cabo
+          const xN = xBal - BAL_CONN;              // fim do 2º cabo
+          const espacoCabos = (xN - x1) - (2 * BAR_CONN);  // px disponíveis p/ os 2 cabos
+
+          // proporção d1:d2 com domínio limitado e piso mínimo por trecho
+          const DMIN = 0.01, DMAX = 2000, FMIN = 0.18;
+          const d1r = _valMetros("dist_ind_barreira");
+          const d2r = _valMetros("dist_barreira_balanca");
+          const e1 = _clamp(d1r == null ? DMIN : d1r, DMIN, DMAX);
+          const e2 = _clamp(d2r == null ? DMIN : d2r, DMIN, DMAX);
+          let f1 = (d1r == null && d2r == null) ? 0.5 : e1 / (e1 + e2);
+          f1 = _clamp(f1, FMIN, 1 - FMIN);         // nenhum trecho some / domina
+
+          const seg1 = espacoCabos * f1;
+          const xBar = x1 + seg1 + BAR_CONN;       // centro da barreira
+
+          corpo = _diagIndicador(xInd)
+                + _diagBarreira(xBar)
+                + _diagBalanca(xBal)
+                + _diagCabo(x1, xBar - BAR_CONN, _diagDist("dist_ind_barreira", "X"))
+                + _diagCabo(xBar + BAR_CONN, xN, _diagDist("dist_barreira_balanca", "Y"));
+          minX = xInd - IND_HW;  maxX = xBal + BAL_HW;
+          legenda = "Com barreira: os dois trechos do cabo são proporcionais às distâncias informadas.";
+        }
+
+        // Centraliza o desenho no viewBox (equilíbrio para qualquer escala)
+        const dw = maxX - minX;
+        const offX = Math.round((VB_W - dw) / 2 - minX);
+        const grupo = '<g transform="translate(' + offX + ',0)">' + corpo + '</g>';
+
+        wrap.innerHTML =
+            '<svg viewBox="0 0 ' + VB_W + ' 210" class="diagrama-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama da instalação">'
+          +   grupo
+          + '</svg>'
+          + '<p class="diagrama-legenda">' + legenda + '</p>';
+
+        // (Re)inicia a animação do display do indicador
+        _startIndicadorAnim();
+      }
+
+
+
+      // TABELA DE CÉLULAS DE CARGA
+
+      // Adicione novos modelos aqui
+
+
+
+      const tabelaCelulas = {
+
+        // ===== ALBATROZ =====
+
+        "": { capacidade: "" , impedancia: "", sensibilidade: "" },
+
+        6090082: { capacidade: 100, impedancia: 400, sensibilidade: 2 },
+
+        6090083: { capacidade: 200, impedancia: 400, sensibilidade: 2 },
+
+
+
+        // ===== ALBATROZ SISTEMAS =====
+
+        6090109: { capacidade: 30,  impedancia: 400, sensibilidade: 2 },
+
+        6090110: { capacidade: 60,  impedancia: 400, sensibilidade: 2 },
+
+        6090111: { capacidade: 100, impedancia: 400, sensibilidade: 2 },
+
+        6090112: { capacidade: 200, impedancia: 400, sensibilidade: 2 },
+
+        6090113: { capacidade: 300, impedancia: 400, sensibilidade: 2 },
+
+        6090139: { capacidade: 500, impedancia: 400, sensibilidade: 2 },
+
+
+
+        // ===== CPT =====
+
+        6091595: { capacidade: 4700,  impedancia: 1790, sensibilidade: 2.85 },
+
+        6091505: { capacidade: 10000, impedancia: 1540, sensibilidade: 2.85 },
+
+        6091539: { capacidade: 15000, impedancia: 1540, sensibilidade: 2.85 },
+
+        6091540: { capacidade: 22000, impedancia: 1540, sensibilidade: 2.85 },
+
+
+
+        // ===== CARCARÁ =====
+
+        6090049: { capacidade: 220,  impedancia: 420, sensibilidade: 1.94 },
+
+        6075232: { capacidade: 550,  impedancia: 420, sensibilidade: 1.94 },
+
+        6075231: { capacidade: 1100, impedancia: 420, sensibilidade: 1.94 },
+
+        6091179: { capacidade: 1100, impedancia: 420, sensibilidade: 1.94 },
+
+        6090061: { capacidade: 1100, impedancia: 420, sensibilidade: 1.94 },
+
+        6090048: { capacidade: 220,  impedancia: 420, sensibilidade: 1.94 },
+
+        6090060: { capacidade: 550,  impedancia: 420, sensibilidade: 1.94 },
+
+        6090544: { capacidade: 4400, impedancia: 490, sensibilidade: 1.94 },
+
+
+
+        // ===== OUTRAS =====
+
+        6090246: { capacidade: 2200, impedancia: 420, sensibilidade: 1.94 },
+
+        5190047: { capacidade: 5000, impedancia: 400, sensibilidade: 2 },
+
+        5283456: { capacidade: 4700, impedancia: 4450, sensibilidade: 2.85 },
+
+
+
+        // ===== KELI =====
+
+        5190066: { capacidade: 10000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190076: { capacidade: 4700,  impedancia: 1450, sensibilidade: 2.85 },
+
+        5190067: { capacidade: 15000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190049: { capacidade: 22000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190068: { capacidade: 33000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190050: { capacidade: 47000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190069: { capacidade: 68000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190070: { capacidade: 100000, impedancia: 1450, sensibilidade: 2.85 },
+
+        5190157: { capacidade: 150000, impedancia: 1450, sensibilidade: 2.85 }
+
+      }
+
+
+
+      function carregarCelula(){
+
+        let modelo = document.getElementById("modelo_celula").value
+
+        let cap = document.getElementById("cap_celula")
+
+        let imp = document.getElementById("zcelula")
+
+        let sens = document.getElementById("sensibilidade")
+
+
+
+        // se for OUTROS
+
+        if(modelo === "OUTROS"){
+
+          cap.readOnly = false
+
+          imp.readOnly = false
+
+          sens.readOnly = false
+
+
+
+          cap.value=""
+
+          imp.value=""
+
+          sens.value=""
+
+          return
+
+        }
+
+        // se for modelo cadastrado
+
+        let dados = tabelaCelulas[modelo]
+
+
+
+        if(dados){
+
+          cap.value = dados.capacidade
+
+          imp.value = dados.impedancia
+
+          sens.value = dados.sensibilidade
+
+
+
+          cap.readOnly = true
+
+          imp.readOnly = true
+
+          sens.readOnly = true
+
+        }
+
+      }
+
+
+
+      // ======================================
+
+      // TABELA DE CABOS
+
+      // modelo define AWG e tolerância
+
+      // ======================================
+
+      let awg
+
+      let tolerancia
+
+      let restricaoADM
+
+      const coef_termico = 0.004
+
+      // TABELA DE CABOS
+
+      // Adicione novos modelos aqui
+
+      const tabelaCabos = {
+
+        "": {
+
+          awg: "",
+
+          tolerancia: "",
+
+          restricaoADM: false
+
+        },
+
+
+
+        3404741: {
+
+          awg: 16,
+
+          tolerancia: 5,
+
+          restricaoADM: true
+
+        },
+
+
+
+        6207717: {
+
+          awg: 26,
+
+          tolerancia: 5,
+
+          restricaoADM: false
+
+        },
+
+
+
+        6207718: {
+
+          awg: 18,
+
+          tolerancia: 5,
+
+          restricaoADM: false
+
+        },
+
+
+
+        6207719: {
+
+          awg: 18,
+
+          tolerancia: 5,
+
+          restricaoADM: false
+
+        },
+
+
+
+        6090377: {
+
+          awg: 26,
+
+          tolerancia: 5,
+
+          restricaoADM: false
+
+        }
+
+      }
+
+
+
+      const tabelaAWG = {
+
+        1:1.4,2:1.5,3:1.63,4:0.8,5:1.01,6:1.27,7:1.7,8:2.03,9:2.56,10:3.23,
+
+        11:4.07,12:5.13,13:6.49,14:8.17,15:10.3,16:12.9,17:16.34,18:20.73,
+
+        19:26.15,20:32.69,21:41.46,22:51.5,23:56.4,24:85,25:106.2,
+
+        26:130.7,27:170,28:212.5,29:265.6,30:333.3
+
+      }
+
+
+
+
+
+        function carregarCabo() {
+        const selectCabo = document.getElementById("modelo_cabo")
+        const modelo = selectCabo.value
+        const equipamento = document.getElementById("equipamento").value
+
+        // Mostra o nome completo do cabo em um balão (tooltip),
+        // já que nomes longos ficam cortados na caixa de seleção.
+        selectCabo.title = selectCabo.selectedOptions[0] ? selectCabo.selectedOptions[0].text : ""
+
+        const campoAWG = document.getElementById("awg")
+        const campoTol = document.getElementById("tolerancia_cabo")
+
+
+
+        // ===========================
+
+        // RESET PADRÃO
+
+        // ===========================
+
+        campoAWG.value = ""
+
+        campoTol.value = ""
+
+        campoAWG.readOnly = true
+
+        campoTol.readOnly = true
+
+
+
+        // ===========================
+
+        // OUTROS
+
+        // ===========================
+
+        if (modelo === "OUTROS") {
+
+          campoAWG.readOnly = false
+
+          campoTol.readOnly = false
+
+          return
+
+        }
+
+
+
+        // ===========================
+
+        // NADA SELECIONADO
+
+        // ===========================
+
+        if (!modelo) return
+
+
+
+        const dados = tabelaCabos[modelo]
+
+
+
+        if (!dados) {
+
+          console.warn("Cabo não cadastrado:", modelo)
+
+          return
+
+        }
+
+
+
+        // ===========================
+
+        // APLICA DADOS
+
+        // ===========================
+
+        campoAWG.value = dados.awg
+
+        campoTol.value = dados.tolerancia
+
+
+
+        // ===========================
+
+        // AVISO DE COMPATIBILIDADE (não bloqueia)
+
+        // ===========================
+
+        verificarCompatibilidadeCaboIndicador()
+
+      }
+
+
+
+      function verificarCompatibilidadeCaboIndicador(){
+
+        const modelo = document.getElementById("modelo_cabo").value
+
+        const equipamento = document.getElementById("equipamento").value
+
+        const dados = tabelaCabos[modelo]
+
+        if (equipamento === "ADM" && dados && dados.restricaoADM === true) {
+
+          const nomeCabo = document.getElementById("modelo_cabo").selectedOptions[0].text
+
+          notificar("Incompatibilidade identificada: o cabo \"" + nomeCabo + "\" não é recomendado para indicadores com placa ADM. A seleção foi mantida; recomenda-se revisar a configuração.", "warning", "Incompatibilidade identificada")
+
+        }
+
+      }
+
+
+
+      function liberarTemperatura(){
+
+        let campo = document.getElementById("delta_temp")
+
+        let checkbox = event.target
+
+
+
+        if(checkbox.checked){
+
+        campo.readOnly = false
+
+        }else{
+
+        campo.readOnly = true
+
+        campo.value = 40
+
+        }
+
+      }
+
+
+
+      // Carrega dados do cabo antes da barreira (6207717)
+      function carregarCaboAntes() {
+        const modelo = "6207717";  // Sempre fixo
+        const campoAWG = document.getElementById("awg_antes");
+        const campoTol = document.getElementById("tolerancia_antes");
+        const dados = tabelaCabos[modelo];
+        
+        if (dados) {
+          campoAWG.value = dados.awg;
+          campoTol.value = dados.tolerancia;
+        }
+      }
+
+
+
+      // Carrega dados do cabo depois da barreira (6207718 ou 6207719)
+      function carregarCaboDepois() {
+        const modelo = document.getElementById("modelo_cabo_depois").value;
+        const campoAWG = document.getElementById("awg_depois");
+        const campoTol = document.getElementById("tolerancia_depois");
+        
+        if (!modelo) {
+          campoAWG.value = "";
+          campoTol.value = "";
+          return;
+        }
+        
+        const dados = tabelaCabos[modelo];
+        if (dados) {
+          campoAWG.value = dados.awg;
+          campoTol.value = dados.tolerancia;
+        }
+      }
+
+
+
+      function calcularIncrementos(){
+
+        let cap = parseFloat(document.getElementById("cap_balanca").value)
+
+        let div = parseFloat(document.getElementById("divisao").value)
+
+        const equipamento = document.getElementById("equipamento").value
+
+
+
+        if(!cap || !div) return
+
+
+
+        let inc = cap/div
+
+
+
+        let campo = document.getElementById("incrementos")
+
+
+
+        campo.value = inc.toFixed(0)
+
+        
+
+        if (
+
+          ((equipamento.includes("ADC") || equipamento.includes("IND")) && inc > 10000) ||
+
+          (equipamento.includes("ADM") && inc > 6000)
+
+        ) {
+
+          campo.style.color = "red"
+
+          campo.style.fontWeight = "bold"
+
+        }else{
+
+          campo.style.color = "black"
+
+          campo.style.fontWeight = "normal"
+
+        }
+
+      }
+
+
+
+      function fecharModal() { 
+
+        document.getElementById("modalSolucao").style.display = "none";
+
+        document.getElementById("telaInicial").style.display = "block";
+
+      }
+
+
+
+      // Retorna o nome legível de um campo (a partir do <label> do .field)
+      function nomeDoCampo(el){
+        const f = el.closest ? el.closest(".field") : null;
+        const lbl = f ? f.querySelector("label") : null;
+        let txt = lbl ? lbl.textContent : (el.getAttribute("aria-label") || el.id || "Campo");
+        return txt.replace(/\?/g, "").replace(/:\s*$/, "").replace(/\s+/g, " ").trim();
+      }
+
+      // Remove TODOS os destaques de erro do formulário (estado sempre atual)
+      function limparErros(){
+        document.querySelectorAll(".campo-invalido").forEach(function(el){
+          el.classList.remove("campo-invalido");
+        });
+      }
+
+      // As distâncias da barreira usam estado neutro quando válidas: verde
+      // nesses dois campos sugeria uma aprovação técnica que ainda não ocorreu.
+      function _semFeedbackPositivo(el){
+        return !!el && (el.id === "dist_ind_barreira" || el.id === "dist_barreira_balanca");
+      }
+
+      // Validação ao vivo: campos que não podem ser <= 0.
+      // Vazio é permitido durante a digitação (bloqueado apenas no cálculo).
+      // Fluxo visual geral: valor válido -> verde | inválido -> vermelho | vazio -> neutro.
+      function validarCampoPositivo(el){
+        if (!el) return;
+        el.classList.remove("campo-invalido");
+        el.classList.remove("campo-valido");
+        const raw = String(el.value).trim();
+        if (raw === "") return;
+        const v = parseFloat(raw);
+        if (isNaN(v) || v <= 0){ el.classList.add("campo-invalido"); }
+        else if (!_semFeedbackPositivo(el)){ el.classList.add("campo-valido"); }
+      }
+
+      // Listener global: assim que o usuário preenche QUALQUER campo obrigatório
+      // que estava marcado em vermelho (após tentar calcular sem preencher),
+      // troca automaticamente para o feedback positivo (verde). Se o usuário
+      // apagar o valor, o verde some (sem forçar o vermelho — o cálculo é que
+      // reavalia obrigatoriedade).
+      function _marcarValidoSePreenchido(el){
+        if (!el || el.disabled || el.readOnly) return;
+        const raw = String(el.value).trim();
+        if (_semFeedbackPositivo(el)){
+          el.classList.remove("campo-valido");
+          const v = parseFloat(raw);
+          if (raw !== "" && !isNaN(v) && v > 0){ el.classList.remove("campo-invalido"); }
+          return;
+        }
+        if (raw !== ""){
+          if (el.classList.contains("campo-invalido")){
+            el.classList.remove("campo-invalido");
+            el.classList.add("campo-valido");
+          }
+        } else {
+          // Campo esvaziado: remove o verde (não reforça vermelho aqui).
+          el.classList.remove("campo-valido");
+        }
+      }
+      document.addEventListener("input", function(e){
+        const el = e.target;
+        if (!el || !el.tagName) return;
+        if (el.tagName === "INPUT" && el.type !== "checkbox" && el.type !== "radio"){
+          _marcarValidoSePreenchido(el);
+        } else if (el.tagName === "TEXTAREA"){
+          _marcarValidoSePreenchido(el);
+        }
+      });
+      document.addEventListener("change", function(e){
+        const el = e.target;
+        if (!el || !el.tagName) return;
+        if (el.tagName === "SELECT"){ _marcarValidoSePreenchido(el); }
+      });
+
+      function calcular(){
+
+        let html = ``; 
+
+        const campos = document.querySelectorAll(
+
+          "input:not([readonly]):not([type=checkbox]), select"
+
+        );
+
+        let bpi = parseFloat(document.getElementById("bpi").value);
+        const isSim = bpi !== 0;   // "Sim" usa as duas distâncias da barreira
+
+        // Define variáveis de AWG e tolerância conforme o modo
+        let awg, tol, dist1, dist2;
+        
+        if (isSim) {
+          // Modo COM barreira: usa cabos diferentes antes e depois
+          awg = parseInt(document.getElementById("awg_antes").value);
+          tol = parseFloat(document.getElementById("tolerancia_antes").value)/100;
+          dist1 = parseFloat(document.getElementById("dist_ind_barreira").value);
+          dist2 = parseFloat(document.getElementById("dist_barreira_balanca").value);
+        } else {
+          // Modo SEM barreira: usa um único cabo
+          awg = parseInt(document.getElementById("awg").value);
+          tol = parseFloat(document.getElementById("tolerancia_cabo").value)/100;
+          dist1 = parseFloat(document.getElementById("comprimento_cabo").value);
+          dist2 = 0;
+        }
+
+        let capBal = parseFloat(document.getElementById("cap_balanca").value);
+
+        let div = parseFloat(document.getElementById("divisao").value);
+
+        let capCel = parseFloat(document.getElementById("cap_celula").value);
+
+        let zCel = parseFloat(document.getElementById("zcelula").value);
+
+        let nCel = parseFloat(document.getElementById("ncelulas").value);
+
+        let sens = parseFloat(document.getElementById("sensibilidade").value);
+
+        let L = parseFloat(document.getElementById("comprimento_cabo").value);
+
+        let temp = parseFloat(document.getElementById("delta_temp").value);
+
+        let equipamento = document.getElementById("equipamento").value;
+
+        let res_km = tabelaAWG[awg];
+
+        let coef = coef_termico;
+
+        let exc;
+
+        let limite;
+
+        let incrementos = parseFloat(document.getElementById("incrementos").value);
+
+        let modeloCelula = document.getElementById("modelo_celula").value;
+        
+        let modeloCabo, modeloCaboAntes, modeloCaboDepois;
+        if (isSim) {
+          modeloCaboAntes = document.getElementById("modelo_cabo_antes").value;
+          modeloCaboDepois = document.getElementById("modelo_cabo_depois").value;
+        } else {
+          modeloCabo = document.getElementById("modelo_cabo").value;
+        }
+
+        
+
+        let contrato = document.getElementById("contrato").value.trim();
+
+        let cliente = document.getElementById("cliente").value.trim();
+
+        let tagBalanca = document.getElementById("tag_balanca").value.trim();
+
+
+
+        // Verificações de alertas
+
+        let cabloInvalidoADM = false;
+        if (isSim) {
+          cabloInvalidoADM = (equipamento === "ADM") && (tabelaCabos[modeloCaboAntes] && tabelaCabos[modeloCaboAntes].restricaoADM === true) || (tabelaCabos[modeloCaboDepois] && tabelaCabos[modeloCaboDepois].restricaoADM === true);
+        } else {
+          cabloInvalidoADM = (equipamento === "ADM") && tabelaCabos[modeloCabo] && tabelaCabos[modeloCabo].restricaoADM === true;
+        }
+
+        let limiteIncrementos = (equipamento === "ADM") ? 6000 : 10000;
+
+        let incrementosExcedidos = incrementos > limiteIncrementos;
+
+        // Aviso: célula de carga subdimensionada para a capacidade da balança.
+        // Regra técnica: (capacidade da célula × nº de células × 1,5) deve ser MAIOR que a capacidade total da balança.
+        let celulaSubdimensionada = !isNaN(capCel) && !isNaN(nCel) && !isNaN(capBal) && capCel > 0 && nCel > 0 && (capCel * nCel * 1.5 <= capBal);
+        let capRecomendadaCel = (nCel > 0) ? (capBal / (nCel * 1.5)) : 0;
+
+
+
+        // ===== VALIDAÇÃO =====
+        // Fluxo: limpa erros antigos -> valida -> se houver erro, destaca o(s)
+        // campo(s); se passar, segue para o cálculo com o formulário limpo.
+
+        // 1) Limpa qualquer destaque de erro anterior (estado sempre atual)
+        limparErros();
+
+        // 2) Campos que DEVEM ser > 0 (conforme o modo selecionado)
+        const idsPositivos = isSim
+          ? ["dist_ind_barreira", "dist_barreira_balanca", "awg_antes", "awg_depois", "tolerancia_antes", "tolerancia_depois"]
+          : ["comprimento_cabo", "awg", "tolerancia_cabo"];
+
+        // Campos visíveis/habilitados (ignora ocultos e desabilitados)
+        const visivel = (el) => !el.disabled && el.offsetParent !== null;
+
+        // 3) Obrigatórios vazios (exceto os tratados pela regra ">0" e os
+        //    campos somente-visuais do diagrama que não se aplicam ao modo)
+        const idsForaDoModo = isSim
+          ? ["comprimento_cabo"]                                   // desabilitado em "Sim"
+          : ["dist_ind_barreira", "dist_barreira_balanca"];        // ocultos em "Não"
+
+        const obrigatorios = Array.from(campos).filter(el =>
+          idsPositivos.indexOf(el.id) === -1 &&
+          idsForaDoModo.indexOf(el.id) === -1 &&
+          visivel(el)
+        );
+
+        const pendentes = obrigatorios.filter(el => String(el.value).trim() === "");
+        if (pendentes.length){
+          const nomes = [];
+          pendentes.forEach(el => {
+            el.classList.add("campo-invalido");
+            const n = nomeDoCampo(el);
+            if (nomes.indexOf(n) === -1) nomes.push(n);
+          });
+          notificar("Campos obrigatórios pendentes: " + nomes.join(", ") + ".", "warning", "Campos obrigatórios");
+          pendentes[0].focus();
+          return;
+        }
+
+        // 4) Regra: valor SEMPRE maior que zero (bloqueia 0, vazio e negativos)
+        for (const id of idsPositivos){
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const raw = String(el.value).trim();
+          const v = parseFloat(raw);
+          if (raw === "" || isNaN(v) || v <= 0){
+            el.classList.add("campo-invalido");
+            notificar('O campo "' + nomeDoCampo(el) + '" deve possuir um valor maior que zero.', "error", "Valor inválido");
+            el.focus();
+            return;
+          }
+        }
+
+        // 5) Demais campos numéricos não podem ser negativos
+        const camposNumPositivos = [
+          { id: "cap_balanca" }, { id: "divisao" }, { id: "cap_celula" },
+          { id: "zcelula" }, { id: "sensibilidade" }, { id: "ncelulas" }
+        ];
+        for (const c of camposNumPositivos) {
+          const el = document.getElementById(c.id);
+          if (!el) continue;
+          const v = parseFloat(el.value);
+          if (!isNaN(v) && v < 0) {
+            el.classList.add("campo-invalido");
+            notificar('O campo "' + nomeDoCampo(el) + '" não aceita valores negativos.', "error", "Valor inválido");
+            el.focus();
+            return;
+          }
+        }
+
+        // 6) Comprimento total do cabo conforme o modo
+        //    "Sim": soma das duas distâncias | "Não": valor informado
+        if (!isSim){
+          L = dist1;
+        }
+
+
+
+        // AWG e tolerância vêm do modelo do cabo
+
+        if(!awg){
+
+          notificar("Selecione um modelo de cabo válido para prosseguir com o cálculo.", "warning", "Cabo não selecionado")
+
+          return
+
+        }
+
+
+
+        if(!res_km){
+
+          notificar("Bitola (AWG) inválida. Verifique o modelo de cabo selecionado e tente novamente.", "error", "Parâmetro inválido")
+
+          return
+
+        }
+
+
+
+        if(equipamento === "IND"){
+
+          exc = 10
+
+          limite = 0.0000001
+
+        }
+
+
+
+        if(equipamento === "ADM"){
+
+          exc = 5
+
+          limite = 0.00000033
+
+        }
+
+
+
+        if(equipamento === "ADC"){
+
+          exc = 5
+
+          limite = 0.000001
+
+        }
+
+
+
+        // Cálculo de resistência total
+        let r_total;
+        if (isSim) {
+          // Com barreira: calcula resistência dos dois cabos separadamente
+          let awg_antes = parseInt(document.getElementById("awg_antes").value);
+          let awg_depois = parseInt(document.getElementById("awg_depois").value);
+          let tol_antes = parseFloat(document.getElementById("tolerancia_antes").value)/100;
+          let tol_depois = parseFloat(document.getElementById("tolerancia_depois").value)/100;
+          let res_km_antes = tabelaAWG[awg_antes];
+          let res_km_depois = tabelaAWG[awg_depois];
+          
+          let r_cabo_antes = ((res_km_antes/1000)*(1+tol_antes))*(1+(coef*temp))*dist1*2;
+          let r_barreira = 50 * 2;  // Resistência da barreira de proteção intrínseca (ida e volta)
+          let r_cabo_depois = ((res_km_depois/1000)*(1+tol_depois))*(1+(coef*temp))*dist2*2;
+          
+          r_total = r_cabo_antes + r_barreira + r_cabo_depois;
+        } else {
+          // Sem barreira: usa um único cabo
+          r_total = ((((res_km/1000)*(1+tol))*(1+(coef*temp)))*L*2)+(2*bpi);
+        }
+
+        let sen = exc - ((exc/((zCel/nCel)+r_total))*r_total);
+
+        let span = ((sen*(sens/1000)*capBal)/(nCel*capCel));
+
+        let vinc = span/incrementos;
+
+        let aceito = vinc >= limite;
+
+        let comprimentoMax = calcularComprimentoMax(res_km, tol, coef, temp, bpi, exc, zCel, nCel, sens, capBal, capCel, incrementos, limite);
+
+        // Aviso: comprimento do cabo acima do máximo técnico calculado.
+        let comprimentoExcedido = !isNaN(L) && !isNaN(comprimentoMax) && L > comprimentoMax;
+
+
+
+        // armazena resultados para o PDF
+
+        window._tsrResultados = {
+
+          r_total, sen, span, vinc, comprimentoMax, aceito,
+
+          cabloInvalidoADM, incrementosExcedidos, limiteIncrementos,
+          celulaSubdimensionada, comprimentoExcedido,
+          capBal, capCel, nCel, L, capRecomendadaCel
+
+        };
+
+
+
+        const parcialmente = aceito && (cabloInvalidoADM || incrementosExcedidos || celulaSubdimensionada);
+
+        window._tsrResultados.parcialmente = parcialmente;
+
+
+
+        // RESPOSTA
+
+
+
+        const equipText = document.getElementById("equipamento").selectedOptions[0].text;
+
+        const bpiText = document.getElementById("bpi").selectedOptions[0].text;
+
+        const celulaText = modeloCelula !== "OUTROS" && modeloCelula !== ""
+
+          ? document.getElementById("modelo_celula").selectedOptions[0].text
+
+          : "Personalizada";
+
+        const caboText = modeloCabo !== "OUTROS" && modeloCabo !== ""
+
+          ? document.getElementById("modelo_cabo").selectedOptions[0].text
+
+          : "Personalizado";
+
+
+
+        html += `
+
+        <div class="result-wrap">
+
+
+
+          <!-- HERO: PROJETO + STATUS + PDF -->
+
+          <div class="result-hero">
+
+            <div class="hero-projeto">
+
+              <h3>${ic('file',16)} Dados do Projeto</h3>
+
+              <div class="linha"><span>Contrato</span><b>${contrato || '—'}</b></div>
+
+              <div class="linha"><span>Cliente</span><b>${cliente || '—'}</b></div>
+
+              <div class="linha"><span>Tag da Balança</span><b>${tagBalanca || '—'}</b></div>
+
+            </div>
+
+
+
+            <div class="hero-status">
+
+              <div class="status-badge ${!aceito ? 'status-erro-bg' : (parcialmente ? 'status-parcial-bg' : 'status-ok-bg')}">
+
+                <div class="icon">${!aceito ? ic('ban',42,1.7) : (parcialmente ? ic('warn',42,1.7) : ic('check',42,1.7))}</div>
+
+                <div class="txt">${!aceito ? 'CONFIGURAÇÃO NÃO ACEITA' : (parcialmente ? 'CONFIGURAÇÃO PARCIALMENTE ACEITA' : 'CONFIGURAÇÃO ACEITA')}</div>
+
+                <div class="sub">${!aceito ? 'Os parâmetros informados não atendem ao limite técnico.' : (parcialmente ? 'Configuração parcialmente aceita. Foram identificadas incompatibilidades nos parâmetros informados.' : 'Todos os parâmetros atendem aos critérios técnicos.')}</div>
+
+              </div>
+
+              <button class="btn-pdf" onclick="gerarPDF()">${ic('download',18)} Gerar Relatório PDF</button>
+
+            </div>
+
+          </div>
+
+
+
+          ${(cabloInvalidoADM || incrementosExcedidos || celulaSubdimensionada || comprimentoExcedido) ? `
+
+          <div class="alert-box ${comprimentoExcedido ? 'has-error' : ''}">
+
+            <div class="title">${ic(comprimentoExcedido ? 'ban' : 'warn',18)} Avisos e Incompatibilidades Identificadas</div>
+
+            ${comprimentoExcedido ? `<div class="alert-item error">${ic('ban',16)}<b>Comprimento do cabo acima do máximo:</b> O comprimento informado (<b>${fmtNum(L)} m</b>) ultrapassa o comprimento máximo técnico de <b>${fmtNum(comprimentoMax)} m</b>. Reduza o comprimento do cabo.</div>` : ''}
+
+            ${celulaSubdimensionada ? `<div class="alert-item">${ic('warn',16)}<b>Célula de carga subdimensionada:</b> A capacidade das células não atende à capacidade da balança (<b>${capBal} kg</b>). Recomenda-se cada célula com capacidade ≥ <b>${Math.ceil(capRecomendadaCel)} kg</b> ou aumentar a quantidade de células.</div>` : ''}
+
+            ${cabloInvalidoADM ? `<div class="alert-item">${ic('warn',16)}<b>Cabo incompatível com ADM:</b> O cabo <b>${document.getElementById("modelo_cabo").selectedOptions[0].text}</b> não é válido para uso com Indicador equipado com placa ADM. Recomenda-se substituir o cabo.</div>` : ''}
+
+            ${incrementosExcedidos ? `<div class="alert-item">${ic('warn',16)}<b>Incrementos excedidos:</b> O número de incrementos configurado (<b>${incrementos}</b>) excede o limite de <b>${limiteIncrementos}</b> permitido pelo indicador selecionado.</div>` : ''}
+
+          </div>` : ''}
+
+
+
+          <!-- SEÇÃO CONFIGURAÇÃO -->
+
+          <div class="section-title"><div class="bar"></div><h2>Configuração da Solução</h2></div>
+
+
+
+          <div class="info-grid">
+
+
+
+            <!-- BALANÇA -->
+
+            <div class="info-card ${incrementosExcedidos ? 'invalid' : ''}">
+
+              <div class="header-line">
+
+                <span class="icon">${ic('scale',20)}</span>
+
+                <h3>Balança</h3>
+
+              </div>
+
+              <div class="row"><span class="label">Capacidade</span><span class="value">${capBal} kg</span></div>
+
+              <div class="row"><span class="label">Divisão</span><span class="value">${div} kg</span></div>
+
+              <div class="row"><span class="label">Incrementos</span><span class="value ${incrementosExcedidos ? 'danger' : ''}">${incrementos}</span></div>
+
+              ${incrementosExcedidos ? `<div class="footer-note">${ic('warn',14)}Excede o limite de ${limiteIncrementos} incrementos para este indicador</div>` : ''}
+
+            </div>
+
+
+
+            <!-- CÉLULA -->
+
+            <div class="info-card ${celulaSubdimensionada ? 'invalid' : ''}">
+
+              <div class="header-line">
+
+                <span class="icon">${ic('weight',20)}</span>
+
+                <h3>Célula de Carga</h3>
+
+              </div>
+
+              ${(modeloCelula !== "OUTROS" && modeloCelula !== "")
+
+                ? `<div class="row"><span class="label">Modelo</span><span class="value" style="font-size:12.5px;text-align:right;max-width:70%;">${celulaText}</span></div>`
+
+                : `<div class="row"><span class="label">Capacidade</span><span class="value">${capCel} kg</span></div>
+
+                   <div class="row"><span class="label">Impedância</span><span class="value">${zCel} Ω</span></div>
+
+                   <div class="row"><span class="label">Sensibilidade</span><span class="value">${sens} mV/V</span></div>`
+
+              }
+
+              <div class="row"><span class="label">Quantidade</span><span class="value ${celulaSubdimensionada ? 'danger' : ''}">${nCel}</span></div>
+
+              ${celulaSubdimensionada ? `<div class="footer-note">${ic('warn',14)}Subdimensionada para balança de ${capBal} kg. Recomendado ≥ ${Math.ceil(capRecomendadaCel)} kg por célula.</div>` : ''}
+
+            </div>
+
+
+
+            <!-- INDICADOR -->
+
+            <div class="info-card">
+
+              <div class="header-line">
+
+                <span class="icon">${ic('monitor',20)}</span>
+
+                <h3>Indicador</h3>
+
+              </div>
+
+              <div class="row"><span class="label">Modelo</span><span class="value" style="font-size:12.5px;text-align:right;max-width:70%;">${equipText}</span></div>
+
+              <div class="row"><span class="label">Barreira de Proteção Intrínseca</span><span class="value">${bpiText}</span></div>
+
+            </div>
+
+
+
+            <!-- CABO -->
+
+            <div class="info-card ${(cabloInvalidoADM || comprimentoExcedido) ? 'invalid' : ''}">
+
+              <div class="header-line">
+
+                <span class="icon">${ic('plug',20)}</span>
+
+                <h3>Cabo</h3>
+
+              </div>
+
+               ${isSim
+                ? `<div class="row"><span class="label">Cabo antes da barreira</span><span class="value" style="font-size:12.5px;text-align:right;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;">${document.getElementById("modelo_cabo_antes").selectedOptions[0]?.text || "6207717"}</span></div>
+                   <div class="row"><span class="label">Bitola (AWG)</span><span class="value">${parseInt(document.getElementById("awg_antes").value)}</span></div>
+                   <div class="row"><span class="label">Distância</span><span class="value">${fmtNum(dist1)} m</span></div>
+                   <div class="row"><span class="label">Cabo depois da barreira</span><span class="value" style="font-size:12.5px;text-align:right;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;">${document.getElementById("modelo_cabo_depois").selectedOptions[0]?.text || "Selecione"}</span></div>
+                   <div class="row"><span class="label">Bitola (AWG)</span><span class="value">${parseInt(document.getElementById("awg_depois").value)}</span></div>
+                   <div class="row"><span class="label">Distância</span><span class="value">${fmtNum(dist2)} m</span></div>
+                   <div class="row"><span class="label">Comprimento total</span><span class="value ${comprimentoExcedido ? 'danger' : ''}">${fmtNum(L)} m</span></div>`
+                : `${(modeloCabo !== "OUTROS" && modeloCabo !== "")
+                    ? `<div class="row"><span class="label">Modelo</span><span class="value ${cabloInvalidoADM ? 'danger' : ''}" style="font-size:12.5px;text-align:right;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;">${caboText}</span></div>`
+                    : `<div class="row"><span class="label">AWG</span><span class="value">${awg}</span></div>
+                       <div class="row"><span class="label">Tolerância</span><span class="value">${(tol*100).toFixed(1)} %</span></div>`
+                  }
+                  <div class="row"><span class="label">Comprimento</span><span class="value ${comprimentoExcedido ? 'danger' : ''}">${fmtNum(L)} m</span></div>`
+              }
+
+              <div class="row"><span class="label">Variação de Temperatura</span><span class="value">${temp} °C</span></div>
+
+              ${cabloInvalidoADM ? `<div class="footer-note">${ic('warn',14)}Cabo não válido para uso com Indicador com placa ADM</div>` : ''}
+
+              ${comprimentoExcedido ? `<div class="footer-note">${ic('warn',14)}Comprimento ${fmtNum(L)} m acima do máximo técnico de ${fmtNum(comprimentoMax)} m</div>` : ''}
+
+            </div>
+
+
+
+          </div>
+
+
+
+          <!-- SEÇÃO RESULTADOS -->
+
+          <div class="section-title"><div class="bar"></div><h2>Resultados Técnicos</h2></div>
+
+          <div class="result-grid">
+
+            ${cardResultado("Resistência total do cabo", r_total.toFixed(2), "Ω")}
+
+            ${cardResultado("SEN", sen.toFixed(3), "V")}
+
+            ${cardResultado("SPAN", (span*1000000).toFixed(3), "µV")}
+
+            ${cardResultado("V_INC", (vinc*1000000).toFixed(3), "µV")}
+
+            ${cardResultado("Comprimento Máx.", fmtNum(comprimentoMax), "m", comprimentoExcedido)}
+
+          </div>
+
+        </div>
+
+        `
+
+        // Cálculo concluído com sucesso: garante o formulário sem marcações de erro
+        limparErros();
+
+        document.getElementById("telaInicial").style.display = "none";
+
+        document.getElementById("modalConteudo").innerHTML = html;
+
+        document.getElementById("modalSolucao").style.display = "flex";
+
+      }
+
+      // Formata números por extenso (evita notação científica em valores muito grandes) com separador pt-BR.
+      function fmtNum(n){
+        let v = (typeof n === "number") ? n : parseFloat(n);
+        if (!isFinite(v)) return String(n);
+        return v.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
+      }
+
+      function cardResultado(titulo, valor, unidade, danger){
+
+        return `
+
+          <div class="result-tile ${danger ? 'danger' : ''}">
+
+            <div class="titulo">${titulo}</div>
+
+            <div class="valor">${valor}<span class="unidade">${unidade || ''}</span></div>
+
+          </div>
+
+        `
+
+      }
+
+      function calcularComprimentoMax(res_km,tol,coef,temp,bpi,exc,zCel,nCel,sens,capBal,capCel,incrementos,limite){
+
+        let Lmax = 0
+
+        for(let Lteste = 1; Lteste <= 10000000; Lteste++){
+
+          let r_total = ((((res_km/1000)*(1+tol))*(1+(coef*temp)))*Lteste*2)+(2*bpi)
+
+          let sen = exc - ((exc/((zCel/nCel)+r_total))*r_total)
+
+          let span = ((sen*(sens/1000)*capBal)/(nCel*capCel))
+
+          let vinc = span/incrementos
+
+          if(vinc >= limite){
+
+            Lmax = Lteste
+
+          }else{
+
+            break
+
+          }
+
+        }
+
+        return Lmax
+
+      }
+
+      
+
+      
+
+
+
+function gerarPDF() {
+
+  if (typeof window.jspdf?.jsPDF !== "function") {
+    notificar("O recurso de PDF do portal não carregou. Atualize a página e tente novamente.", "error");
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+
+  const pdf = new jsPDF("p", "mm", "a4");
+
+  const logoBase64 = "data:image/png;base64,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" ;
+
+  // ===== PALETA DE CORES (identidade Toledo do Brasil — "instrumento") =====
+
+  const azul       = [0, 100, 168];   // --brand-700 #0064A8
+
+  const azulClaro  = [0, 145, 214];   // --brand     #0091D6
+
+  const navy       = [34, 42, 56];    // --navy      #222A38
+
+  const brand800   = [11, 78, 134];   // azul profundo
+
+  const tinta      = [19, 32, 47];    // texto principal
+
+  const cinzaBg    = [246, 249, 252]; // superfície interna
+
+  const cinzaLinha = [223, 230, 239]; // linhas / divisórias
+
+  const cinzaText  = [84, 98, 122];   // texto secundário
+
+  const verde      = [21, 128, 61];   const verdeBg    = [236, 253, 243]; const verdeLine = [166, 240, 198];
+
+  const vermelho   = [220, 38, 38];   const vermelhoBg = [254, 242, 242]; const vermelhoLine = [252, 165, 165];
+
+  const amarelo    = [180, 83, 9];    const amareloBg  = [254, 246, 231]; const amareloLine = [246, 211, 138];
+
+
+
+  // helper: fonte mono (leitura de instrumento) — courier é nativo do jsPDF
+
+  const mono = (style) => pdf.setFont("courier", style || "bold");
+
+  const sans = (style) => pdf.setFont("helvetica", style || "normal");
+
+
+
+  const pageW = 210;
+
+  const pageH = 297;
+
+  const marginX = 14;
+
+  const contentW = pageW - marginX*2;
+
+
+
+  let y = 0;
+
+  let currentPage = 1;
+
+  const pageContentStartY = 37;
+
+  const footerSafeY = pageH - 20;
+
+
+
+  // ===== DADOS GLOBAIS =====
+
+  const res = window._tsrResultados || {};
+
+  const aceito = res.aceito === true;
+
+  const cabloInvalidoADM = res.cabloInvalidoADM === true;
+
+  const incrementosExcedidos = res.incrementosExcedidos === true;
+  const celulaSubdimensionada = res.celulaSubdimensionada === true;
+  const comprimentoExcedido = res.comprimentoExcedido === true;
+  const capBalPDF = res.capBal;
+  const capCelPDF = res.capCel;
+  const nCelPDF = res.nCel;
+  const compMaxPDF = res.comprimentoMax;
+  const comprimentoPDF = res.L;
+  const capRecomendadaCelPDF = res.capRecomendadaCel;
+
+  const parcialmente = aceito && (cabloInvalidoADM || incrementosExcedidos || celulaSubdimensionada);
+
+  const limiteIncPDF = res.limiteIncrementos || 10000;
+
+  const incrementosPDF = parseFloat(document.getElementById("incrementos").value) || 0;
+
+
+
+  const dataHoje = new Date();
+
+  const dataStr = String(dataHoje.getDate()).padStart(2,"0") + "/" +
+
+                  String(dataHoje.getMonth()+1).padStart(2,"0") + "/" +
+
+                  dataHoje.getFullYear();
+
+
+
+  // ===== HELPERS =====
+
+  const drawHeader = () => {
+
+    const H = 31;            // zona do cabeçalho (fundo branco do papel)
+    const yc = 15;           // centro vertical dos elementos
+    const barH = 7;
+    const barY = yc - barH/2;
+
+    // barra de acento à esquerda (na borda)
+    pdf.setFillColor(...azul);
+    pdf.rect(0, barY, 15, barH, "F");
+
+    // logo Toledo sobre o branco do papel — proporção 267x189 (1.413)
+    const logoW = 32, logoH = 22.6;
+    const logoX = 21, logoY = yc - logoH/2;
+    pdf.addImage(logoBase64, "PNG", logoX, logoY, logoW, logoH);
+
+    // divisor vertical fino
+    const divX = logoX + logoW + 5;
+    pdf.setDrawColor(...cinzaLinha); pdf.setLineWidth(0.5);
+    pdf.line(divX, yc - 8.5, divX, yc + 8.5);
+
+    // título + tagline
+    const tx = divX + 5;
+    pdf.setTextColor(...navy); sans("bold"); pdf.setFontSize(14.5);
+    pdf.text("Relatório Técnico ", tx, yc - 1);
+    const w1 = pdf.getTextWidth("Relatório Técnico ");
+    mono("bold"); pdf.setTextColor(...azul); pdf.setFontSize(14.5);
+    pdf.text("TSR", tx + w1, yc - 1);
+    sans("normal"); pdf.setTextColor(...cinzaText); pdf.setFontSize(7.5);
+    pdf.text("Verificação de resistência de cabo · Toledo do Brasil", tx, yc + 4.6);
+
+    // barra de acento à direita (até a borda) com a data de emissão
+    const rbX = 150;
+    pdf.setFillColor(...azul);
+    pdf.rect(rbX, barY, pageW - rbX, barH, "F");
+    pdf.setFillColor(...azulClaro);
+    pdf.rect(rbX, barY, 2.2, barH, "F");        // ponta mais clara
+    pdf.setTextColor(255,255,255); sans("bold"); pdf.setFontSize(6.8);
+    pdf.text("EMITIDO EM", rbX + 6, yc + 1.3);
+    mono("bold"); pdf.setFontSize(8.5);
+    pdf.text(dataStr, pageW - 5, yc + 1.5, { align: "right" });
+
+    // régua fina inferior (fecha o cabeçalho)
+    pdf.setDrawColor(...azulClaro); pdf.setLineWidth(0.6);
+    pdf.line(0, H, pageW, H);
+
+  };
+
+
+
+  const drawFooter = (pageNum) => {
+
+    pdf.setDrawColor(...cinzaLinha);
+
+    pdf.setLineWidth(0.3);
+
+    pdf.line(marginX, pageH - 14, pageW - marginX, pageH - 14);
+
+    sans("bold");
+
+    pdf.setFontSize(7.5);
+
+    pdf.setTextColor(...azul);
+
+    pdf.text("Calculadora TSR", marginX, pageH - 9);
+
+    sans("normal");
+
+    pdf.setTextColor(...cinzaText);
+
+    pdf.text("Toledo do Brasil · Indústria de Balanças Ltda.", marginX + 24, pageH - 9);
+
+    pdf.text("Página " + pageNum, pageW - marginX, pageH - 9, { align: "right" });
+
+  };
+
+  // Reserva a área do rodapé. Quando o próximo bloco não cabe por inteiro,
+  // encerra a página atual e continua abaixo do cabeçalho em uma nova página.
+  const ensurePdfSpace = (requiredHeight) => {
+
+    if (y + requiredHeight <= footerSafeY) return;
+
+    drawFooter(currentPage);
+
+    pdf.addPage();
+
+    currentPage += 1;
+
+    drawHeader();
+
+    y = pageContentStartY;
+
+  };
+
+
+
+  const sectionTitle = (titulo) => {
+
+    pdf.setFillColor(...azulClaro);
+
+    pdf.roundedRect(marginX, y - 0.5, 3, 6.5, 1, 1, "F");
+
+    pdf.setTextColor(...navy);
+
+    sans("bold");
+
+    pdf.setFontSize(11);
+
+    pdf.text(titulo, marginX + 6.5, y + 4.5);
+
+    y += 9.5;
+
+  };
+
+
+
+  // Desenha um card com header colorido e linhas chave:valor
+
+  const drawCard = (x, w, titulo, linhas, opts) => {
+
+    opts = opts || {};
+
+    const headerH = 8;
+
+    const rowH = 6.5;
+
+    const padTop = 4;
+
+    const padBot = 4;
+
+    // altura uniforme: usa a altura informada (opts.altura) para que todos
+
+    // os cards fiquem do mesmo tamanho; caso contrário, ajusta ao conteúdo.
+
+    const altura = opts.altura || (headerH + padTop + linhas.length * rowH + padBot);
+
+
+
+    // header
+
+    pdf.setFillColor(...(opts.invalid ? vermelho : azul));
+
+    pdf.roundedRect(x, y, w, headerH, 1.5, 1.5, "F");
+
+    // body
+
+    pdf.setFillColor(255,255,255);
+
+    pdf.rect(x, y + headerH, w, altura - headerH, "F");
+
+    // border
+
+    pdf.setDrawColor(...(opts.invalid ? vermelho : cinzaLinha));
+
+    pdf.setLineWidth(0.3);
+
+    pdf.roundedRect(x, y, w, altura, 1.5, 1.5);
+
+
+
+    // titulo
+
+    pdf.setTextColor(255,255,255);
+
+    pdf.setFont("helvetica","bold");
+
+    pdf.setFontSize(9.5);
+
+    pdf.text(titulo.toUpperCase(), x + 3, y + headerH - 2.5);
+
+
+
+    // linhas
+
+    let yy = y + headerH + padTop + 3;
+
+    pdf.setFontSize(9);
+
+    linhas.forEach(l => {
+
+      if (l.stacked) {
+        // Modo empilhado: label em cinza pequeno, valor abaixo em destaque
+        sans("normal"); pdf.setFontSize(7.5); pdf.setTextColor(...cinzaText);
+        pdf.text(String(l.label).toUpperCase(), x + 3, yy);
+        yy += 4.5;
+        if (l.mono){ mono("bold"); } else { sans("bold"); }
+        pdf.setFontSize(8.5);
+        pdf.setTextColor(...(l.danger ? vermelho : [25, 35, 55]));
+        const stackedSplitted = pdf.splitTextToSize(String(l.valor), w - 8);
+        pdf.text(stackedSplitted, x + 3, yy);
+        yy += 5 + (stackedSplitted.length - 1) * 4 + 1.5;
+        pdf.setFontSize(9);
+      } else {
+        sans("normal"); pdf.setFontSize(9);
+        pdf.setTextColor(...cinzaText);
+        pdf.text(String(l.label), x + 3, yy);
+
+        if (l.mono){ mono("bold"); } else { pdf.setFont("helvetica","bold"); }
+
+        pdf.setTextColor(...(l.danger ? vermelho : [25,35,55]));
+
+        const valor = String(l.valor);
+        const splitted = pdf.splitTextToSize(valor, w - 30);
+        let maxLineW = 0;
+        splitted.forEach(s => {
+          const lw = pdf.getTextWidth(s);
+          if (lw > maxLineW) maxLineW = lw;
+        });
+        const leftX = (x + w - 3) - maxLineW;
+        pdf.text(splitted, leftX, yy, { align: "left" });
+        yy += rowH + (splitted.length - 1) * 4;
+      }
+
+    });
+
+
+
+    return altura;
+
+  };
+
+
+
+  // ===== CABEÇALHO =====
+
+  drawHeader();
+
+  y = pageContentStartY;
+
+
+
+  // ===== FAIXA INFO DO PROJETO =====
+
+  const contrato = document.getElementById("contrato").value || "—";
+
+  const cliente = document.getElementById("cliente").value || "—";
+
+  const tagBal = document.getElementById("tag_balanca").value || "—";
+
+
+
+  const stripH = 16;
+
+  pdf.setFillColor(...cinzaBg);
+
+  pdf.roundedRect(marginX, y, contentW, stripH, 2, 2, "F");
+
+  pdf.setDrawColor(...cinzaLinha); pdf.setLineWidth(0.3);
+
+  pdf.roundedRect(marginX, y, contentW, stripH, 2, 2);
+
+
+
+  const colW = contentW / 3;
+
+  const drawProjCol = (cx, label, valor) => {
+
+    pdf.setFontSize(7);
+
+    sans("bold");
+
+    pdf.setTextColor(...cinzaText);
+
+    pdf.text(label.toUpperCase(), cx + 4, y + 6);
+
+    pdf.setFontSize(10);
+
+    sans("bold");
+
+    pdf.setTextColor(...navy);
+
+    const splitted = pdf.splitTextToSize(String(valor), colW - 8);
+
+    pdf.text(splitted[0], cx + 4, y + 12);
+
+  };
+
+  drawProjCol(marginX, "Contrato", contrato);
+
+  drawProjCol(marginX + colW, "Cliente", cliente);
+
+  drawProjCol(marginX + 2*colW, "Tag da Balança", tagBal);
+
+  pdf.setDrawColor(...cinzaLinha);
+
+  pdf.line(marginX + colW, y + 3.5, marginX + colW, y + stripH - 3.5);
+
+  pdf.line(marginX + 2*colW, y + 3.5, marginX + 2*colW, y + stripH - 3.5);
+
+  y += stripH + 7;
+
+
+
+  // ===== ALERTAS =====
+
+  if (cabloInvalidoADM || incrementosExcedidos || celulaSubdimensionada || comprimentoExcedido) {
+
+    const linhasAlerta = [];
+
+    if (comprimentoExcedido) {
+
+      linhasAlerta.push("Comprimento do cabo (" + fmtNum(comprimentoPDF) + " m) acima do máximo técnico de " + fmtNum(compMaxPDF) + " m. Reduza o comprimento do cabo.");
+
+    }
+
+    if (celulaSubdimensionada) {
+
+      linhasAlerta.push("Célula de carga subdimensionada para a capacidade da balança (" + capBalPDF + " kg). Recomenda-se célula >= " + Math.ceil(capRecomendadaCelPDF) + " kg ou aumentar a quantidade.");
+
+    }
+
+    if (cabloInvalidoADM) {
+
+      linhasAlerta.push("Cabo selecionado NÃO é válido para Indicador com placa ADM.");
+
+    }
+
+    if (incrementosExcedidos) {
+
+      linhasAlerta.push("Incrementos (" + incrementosPDF + ") excedem o limite de " + limiteIncPDF + " para este indicador.");
+
+    }
+
+
+
+    const headerAlertH = 7;
+
+    const lineH = 5;
+
+    const padAlerta = 3.5;
+
+    const gapMsg = 1.8;
+
+    // pré-calcula a quebra de cada mensagem para dimensionar o balão pela
+    // quantidade REAL de linhas (corrige o texto saindo do balão).
+
+    pdf.setFont("helvetica","normal"); pdf.setFontSize(9);
+
+    const wrapped = linhasAlerta.map(msg => pdf.splitTextToSize("\u2022  " + msg, contentW - 12));
+
+    const totalLines = wrapped.reduce((s, a) => s + a.length, 0);
+
+    const altA = headerAlertH + padAlerta + totalLines * lineH + (wrapped.length - 1) * gapMsg + padAlerta;
+
+    ensurePdfSpace(altA + 6);
+
+
+
+    pdf.setFillColor(...amarelo);
+
+    pdf.roundedRect(marginX, y, contentW, headerAlertH, 1.5, 1.5, "F");
+
+    pdf.setFillColor(...amareloBg);
+
+    pdf.rect(marginX, y + headerAlertH, contentW, altA - headerAlertH, "F");
+
+    pdf.setDrawColor(...amarelo);
+
+    pdf.setLineWidth(0.4);
+
+    pdf.roundedRect(marginX, y, contentW, altA, 1.5, 1.5);
+
+
+
+    pdf.setFont("helvetica","bold");
+
+    pdf.setFontSize(9.5);
+
+    // marcador "!" desenhado (emojis não renderizam nas fontes padrão do jsPDF)
+
+    pdf.setFillColor(255,255,255);
+
+    pdf.circle(marginX + 5.5, y + headerAlertH/2, 2.1, "F");
+
+    pdf.setTextColor(...amarelo);
+
+    pdf.text("!", marginX + 5.5, y + headerAlertH/2 + 1.3, { align: "center" });
+
+    pdf.setTextColor(255,255,255);
+
+    pdf.text("AVISOS E INCOMPATIBILIDADES", marginX + 10, y + headerAlertH - 2);
+
+
+
+    pdf.setFontSize(9);
+
+    pdf.setFont("helvetica","normal");
+
+    pdf.setTextColor(120, 53, 15);
+
+    let yA = y + headerAlertH + padAlerta + 3;
+
+    wrapped.forEach(arr => {
+
+      pdf.text(arr, marginX + 5, yA);
+
+      yA += arr.length * lineH + gapMsg;
+
+    });
+
+    y += altA + 6;
+
+  }
+
+
+
+  // ===== SEÇÃO CONFIGURAÇÃO =====
+
+  // O título é desenhado após o cálculo da altura dos cartões para que toda a
+  // seção possa ser movida junta quando não houver espaço suficiente.
+
+
+
+  // monta linhas dos 4 cards
+
+  const balancaLinhas = [
+
+    { label: "Capacidade", valor: document.getElementById("cap_balanca").value + " kg", mono:true },
+
+    { label: "Divisão",    valor: document.getElementById("divisao").value + " kg", mono:true },
+
+    { label: "Incrementos",valor: document.getElementById("incrementos").value, danger: incrementosExcedidos, mono:true }
+
+  ];
+
+
+
+  const modeloCelulaSel = document.getElementById("modelo_celula").value;
+
+  const celulaLinhas = [];
+
+  if (modeloCelulaSel !== "OUTROS" && modeloCelulaSel !== "") {
+
+    celulaLinhas.push({ label: "Modelo", valor: document.getElementById("modelo_celula").selectedOptions[0].text });
+
+  } else {
+
+    celulaLinhas.push(
+
+      { label: "Capacidade",    valor: document.getElementById("cap_celula").value + " kg", mono:true },
+
+      { label: "Impedância",    valor: document.getElementById("zcelula").value + " ohm", mono:true },
+
+      { label: "Sensibilidade", valor: document.getElementById("sensibilidade").value + " mV/V", mono:true }
+
+    );
+
+  }
+
+  celulaLinhas.push({ label: "Quantidade", valor: document.getElementById("ncelulas").value, mono:true });
+
+
+
+  const indicadorLinhas = [
+
+    { label: "Modelo", valor: document.getElementById("equipamento").selectedOptions[0].text },
+
+    { label: "Barreira de Proteção Intrínseca", valor: document.getElementById("bpi").value === "0" ? "Não" : "Sim" }
+
+  ];
+
+
+
+  const isSimPDF = document.getElementById("bpi").value !== "0";
+  const caboLinhas = [];
+  // Card exclusivo para BPI ("aba" separada no relatório). Fica populado
+  // somente quando isSimPDF === true e é desenhado em uma linha própria abaixo
+  // do grid 2×2 dos cards padrão (Balança, Indicador, Célula, Cabo).
+  const barreiraLinhas = [];
+
+  if (isSimPDF) {
+    // Com barreira: dois cabos distintos — detalhes vão para o card Barreira
+    const selAntes  = document.getElementById("modelo_cabo_antes");
+    const selDepois = document.getElementById("modelo_cabo_depois");
+    const d1PDF = parseFloat(document.getElementById("dist_ind_barreira").value) || 0;
+    const d2PDF = parseFloat(document.getElementById("dist_barreira_balanca").value) || 0;
+
+    barreiraLinhas.push(
+      // Rótulos usam "->" em ASCII no lugar de "→" (U+2192) porque a fonte
+      // padrão do jsPDF (Helvetica/WinAnsi) NÃO possui esse caractere,
+      // o que fazia o texto quebrar em letras espaçadas no relatório.
+      { label: "Distância Indicador -> Barreira", valor: fmtNum(d1PDF) + " m",                                                          mono: true },
+      { label: "Distância Barreira -> Balança",   valor: fmtNum(d2PDF) + " m",                                                          mono: true },
+      { label: "Cabo antes da barreira",         valor: selAntes  ? selAntes.selectedOptions[0].text  : "6207717",                     danger: cabloInvalidoADM, stacked: true },
+      { label: "Bitola antes (AWG)",             valor: document.getElementById("awg_antes").value + " AWG",                           mono: true },
+      { label: "Tolerância antes",               valor: document.getElementById("tolerancia_antes").value + " %",                       mono: true },
+      { label: "Cabo depois da barreira",        valor: selDepois && selDepois.value ? selDepois.selectedOptions[0].text : "—",        danger: cabloInvalidoADM, stacked: true },
+      { label: "Bitola depois (AWG)",            valor: document.getElementById("awg_depois").value + " AWG",                          mono: true },
+      { label: "Tolerância depois",              valor: document.getElementById("tolerancia_depois").value + " %",                      mono: true }
+    );
+
+    // Card Cabo (resumo) neste modo: apenas o comprimento total.
+    caboLinhas.push(
+      { label: "Comprimento total", valor: fmtNum(d1PDF + d2PDF) + " m", danger: comprimentoExcedido, mono: true }
+    );
+  } else {
+    const modeloCaboSel = document.getElementById("modelo_cabo").value;
+    if (modeloCaboSel !== "OUTROS" && modeloCaboSel !== "") {
+      caboLinhas.push({
+        label: "Modelo",
+        valor: document.getElementById("modelo_cabo").selectedOptions[0].text,
+        danger: cabloInvalidoADM
+      });
+    } else {
+      caboLinhas.push(
+        { label: "AWG",        valor: document.getElementById("awg").value,               mono: true },
+        { label: "Tolerância", valor: document.getElementById("tolerancia_cabo").value + " %", mono: true }
+      );
+    }
+    caboLinhas.push(
+      { label: "Comprimento", valor: fmtNum(document.getElementById("comprimento_cabo").value) + " m", danger: comprimentoExcedido, mono: true }
+    );
+  }
+
+  caboLinhas.push(
+    { label: "Variação de Temperatura", valor: document.getElementById("delta_temp").value + " °C", mono: true }
+  );
+
+
+
+  // grid 2x2 — todos os cards com largura e ALTURA idênticas
+
+ const cardW = (contentW - 6) / 2;
+  const gap = 6;
+  // altura uniforme considerando quebras de linha (ex.: nome longo do cabo,
+  // que agora quebra em 2 linhas em vez de ficar cortado).
+  const alturaCard = (linhas) => {
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(9);
+    let h = 8 /*headerH*/ + 4 /*padTop*/ + 4 /*padBot*/;
+    linhas.forEach(l => {
+      if (l.stacked) {
+        // linha empilhada: label (1 linha) + valor (pode quebrar)
+        const splitted = pdf.splitTextToSize(String(l.valor), cardW - 8);
+        h += 5 /*labelH*/ + 5 /*valorH*/ + (splitted.length - 1) * 4 + 1.5 /*gap*/;
+      } else {
+        const splitted = pdf.splitTextToSize(String(l.valor), cardW - 30);
+        h += 6.5 /*rowH*/ + (splitted.length - 1) * 4;
+      }
+    });
+    return h;
+  };
+  const cardH = Math.max(
+    alturaCard(balancaLinhas),
+    alturaCard(indicadorLinhas),
+    alturaCard(celulaLinhas),
+    alturaCard(caboLinhas)
+  );
+
+  ensurePdfSpace(9.5 + cardH * 2 + gap + 8);
+
+  sectionTitle("Configuração da Solução");
+
+
+
+  // primeira linha
+
+  const yLinha1 = y;
+
+  drawCard(marginX, cardW, "Balança", balancaLinhas, { invalid: incrementosExcedidos, altura: cardH });
+
+  drawCard(marginX + cardW + gap, cardW, "Indicador", indicadorLinhas, { altura: cardH });
+
+  y = yLinha1 + cardH + gap;
+
+
+
+  // segunda linha
+
+  const yLinha2 = y;
+
+  drawCard(marginX, cardW, "Célula de Carga", celulaLinhas, { invalid: celulaSubdimensionada, altura: cardH });
+
+  drawCard(marginX + cardW + gap, cardW, "Cabo", caboLinhas, { invalid: cabloInvalidoADM || comprimentoExcedido, altura: cardH });
+
+  y = yLinha2 + cardH + 8;
+
+
+
+  // ===== CARD BARREIRA DE PROTEÇÃO INTRÍNSECA (aba exclusiva no relatório) =====
+  // Só é desenhado quando o usuário selecionou "Sim" em BPI. Ocupa largura
+  // total (contentW), abaixo do grid 2×2, para não competir com os demais cards.
+  if (isSimPDF && barreiraLinhas.length){
+    // altura calculada considerando quebras e linhas empilhadas em contentW
+    pdf.setFont("helvetica","bold");
+    pdf.setFontSize(9);
+    let hBarreira = 8 /*headerH*/ + 4 /*padTop*/ + 4 /*padBot*/;
+    barreiraLinhas.forEach(l => {
+      if (l.stacked) {
+        const sp = pdf.splitTextToSize(String(l.valor), contentW - 8);
+        hBarreira += 5 + 5 + (sp.length - 1) * 4 + 1.5;
+      } else {
+        const sp = pdf.splitTextToSize(String(l.valor), contentW - 30);
+        hBarreira += 6.5 + (sp.length - 1) * 4;
+      }
+    });
+    // Mantém o cartão da barreira e o veredito final juntos quando a página
+    // atual não comportar os dois blocos acima do rodapé.
+    ensurePdfSpace(hBarreira + 8 + 25);
+    drawCard(marginX, contentW, "Barreira de Proteção Intrínseca", barreiraLinhas, {
+      invalid: cabloInvalidoADM,
+      altura: hBarreira
+    });
+    y += hBarreira + 8;
+  }
+
+
+
+  // ===== SEÇÃO DE RESULTADOS TÉCNICOS REMOVIDA POR SOLICITAÇÃO =====
+
+
+
+  // ===== VEREDITO (abaixo, antes do rodapé) =====
+
+  const vbg   = !aceito ? vermelhoBg : (parcialmente ? amareloBg : verdeBg);
+  const vcol  = !aceito ? vermelho   : (parcialmente ? amarelo   : verde);
+  const vline = !aceito ? vermelhoLine : (parcialmente ? amareloLine : verdeLine);
+  const vtxt  = !aceito ? "CONFIGURAÇÃO NÃO ACEITA" : (parcialmente ? "CONFIGURAÇÃO PARCIALMENTE ACEITA" : "CONFIGURAÇÃO ACEITA");
+  const vsub  = !aceito
+      ? "Os parâmetros informados não atendem aos limites técnicos."
+      : (parcialmente
+         ? "Aprovada com ressalvas - há incompatibilidades a revisar acima."
+         : "Todos os parâmetros atendem aos limites técnicos.");
+
+  const vH = 17;
+  ensurePdfSpace(vH + 8);
+  pdf.setFillColor(...vbg);
+  pdf.roundedRect(marginX, y, contentW, vH, 2.5, 2.5, "F");
+  pdf.setDrawColor(...vline); pdf.setLineWidth(0.5);
+  pdf.roundedRect(marginX, y, contentW, vH, 2.5, 2.5);
+  // faixa de acento à esquerda
+  pdf.setFillColor(...vcol);
+  pdf.roundedRect(marginX, y, 2.6, vH, 2.5, 2.5, "F");
+  pdf.rect(marginX + 1.2, y, 1.4, vH, "F");
+  // ícone circular + símbolo
+  const icx = marginX + 13, icy = y + vH/2;
+  pdf.setFillColor(...vcol); pdf.circle(icx, icy, 5, "F");
+  pdf.setDrawColor(255,255,255); pdf.setLineWidth(1.1);
+  if (aceito && !parcialmente){
+    pdf.line(icx - 2.3, icy + 0.2, icx - 0.7, icy + 2.1);
+    pdf.line(icx - 0.7, icy + 2.1, icx + 2.6, icy - 2.1);
+  } else if (parcialmente){
+    pdf.setLineWidth(1.2);
+    pdf.line(icx, icy - 2.4, icx, icy + 0.8);
+    pdf.setFillColor(255,255,255); pdf.circle(icx, icy + 2.4, 0.7, "F");
+  } else {
+    pdf.line(icx - 2, icy - 2, icx + 2, icy + 2);
+    pdf.line(icx - 2, icy + 2, icx + 2, icy - 2);
+  }
+  // textos
+  const vtx = marginX + 23;
+  pdf.setTextColor(...vcol); sans("bold"); pdf.setFontSize(13);
+  pdf.text(vtxt, vtx, y + 7.6);
+  pdf.setTextColor(...cinzaText); sans("normal"); pdf.setFontSize(8.5);
+  pdf.text(vsub, vtx, y + 13);
+  y += vH + 8;
+
+
+
+  // ===== RODAPE =====
+
+  drawFooter(currentPage);
+
+
+
+  pdf.save("Relatorio_TSR.pdf");
+
+}
+
+    </script>
+
+  </body>
+
+</html> 

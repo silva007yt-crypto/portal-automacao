@@ -1,0 +1,9 @@
+.firebaserc
+firebase-debug.log
+firebase-debug.*.log
+node_modules/
+dados-migracao*.json
+**/*.db
+**/*.pem
+**/*.key
+**/.env

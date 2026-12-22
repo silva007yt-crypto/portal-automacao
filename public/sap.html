@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerador de Materiais SAP | Portal Automação</title>
+  <style id="estilosPrincipais">
+    /* ============================================================
+       DESIGN TOKENS — Toledo do Brasil - PRIX
+       ============================================================ */
+    :root{
+      --navy:#222A38;
+      --brand:#0091D6; --brand-600:#007CC5; --brand-700:#0064A8; --brand-800:#0B4E86;
+      --brand-050:#E8F4FB; --brand-100:#D3E9F7;
+      --ink:#13202F; --muted:#54627A; --faint:#8995A8;
+      --line:#E4EAF1; --line-strong:#CFD9E6;
+      --surface:#FFFFFF; --surface-2:#F6F9FC; --bg:#E9EEF4; --grid-ink:#0E1726;
+      --ok:#15803D; --ok-bg:#ECFDF3; --ok-line:#A6F0C6;
+      --warn:#B45309; --warn-bg:#FEF6E7; --warn-line:#F6D38A;
+      --err:#DC2626; --err-bg:#FEF2F2; --err-line:#FCA5A5;
+      --shadow-sm:0 1px 2px rgba(15,30,55,.06), 0 1px 1px rgba(15,30,55,.04);
+      --shadow-md:0 8px 22px rgba(15,30,55,.07), 0 2px 6px rgba(15,30,55,.04);
+      --shadow-lg:0 20px 50px rgba(15,30,55,.16);
+      --ring:0 0 0 3px rgba(0,145,214,.20);
+      --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+      --font-sans:'Inter',system-ui,'Segoe UI',Roboto,-apple-system,Arial,sans-serif;
+      --font-mono:ui-monospace,'SF Mono','JetBrains Mono','Roboto Mono','Cascadia Code',Consolas,monospace;
+    }
+    *{ -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; box-sizing:border-box; margin:0; padding:0; }
+    body{
+      font-family:var(--font-sans);
+      background: radial-gradient(1200px 540px at 78% -8%, rgba(0,145,214,.07), transparent 60%), var(--bg);
+      color:var(--ink); min-height:100vh;
+    }
+    /* ===== TOAST ===== */
+    .toast-container{ position:fixed; top:20px; right:20px; z-index:9999; display:flex; flex-direction:column; gap:10px; pointer-events:none; }
+    .toast{ background:var(--surface); border-radius:var(--r-md); box-shadow:var(--shadow-lg); padding:14px 18px; min-width:260px; max-width:380px; border-left:4px solid var(--brand); pointer-events:auto; display:flex; align-items:flex-start; gap:12px; animation:toastIn .25s ease; transition:opacity .3s; }
+    .toast.ok{ border-color:var(--ok); } .toast.err{ border-color:var(--err); } .toast.warn{ border-color:var(--warn); }
+    .toast-body{ flex:1; }
+    .toast-title{ font-size:13px; font-weight:800; letter-spacing:0.3px; text-transform:uppercase; margin-bottom:2px; }
+    .toast.ok .toast-title{ color:var(--ok); } .toast.err .toast-title{ color:var(--err); } .toast.warn .toast-title{ color:var(--warn); } .toast .toast-title{ color:var(--brand-700); }
+    .toast-msg{ font-size:13px; color:var(--muted); line-height:1.4; }
+    .toast-close{ background:none; border:none; cursor:pointer; color:var(--faint); font-size:16px; padding:0; line-height:1; }
+    .toast-close:hover{ color:var(--ink); }
+    @keyframes toastIn{ from{ opacity:0; transform:translateX(20px); } to{ opacity:1; transform:translateX(0); } }
+    /* ===== LAYOUT ===== */
+    .container{ width:95%; max-width:1280px; margin:auto; padding:24px 0 80px; }
+    /* ===== HEADER ===== */
+    .header{ display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; width:100%; margin-bottom:22px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-xl); box-shadow:var(--shadow-md); padding:26px 34px; position:relative; overflow:hidden; }
+    .header::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:linear-gradient(180deg,var(--brand),var(--brand-700)); }
+    .header-id{ display:flex; flex-direction:column; gap:7px; min-width:0; }
+    .eyebrow{ font-size:11px; font-weight:700; letter-spacing:1.8px; text-transform:uppercase; color:var(--brand-700); }
+    .header h1{ margin:0; font-size:clamp(22px,3vw,30px); font-weight:800; letter-spacing:-0.6px; line-height:1.1; color:var(--navy); }
+    .header h1 span{ font-family:var(--font-mono); font-weight:700; letter-spacing:-1px; color:var(--brand); }
+    .header-sub{ margin:0; font-size:13px; line-height:1.45; color:var(--muted); max-width:52ch; }
+    .logo-wrap{ flex:0 1 267px; width:min(267px,38%); min-width:190px; display:flex; align-items:center; justify-content:flex-end; }
+    .logo{ width:100%; height:auto; max-height:142px; object-fit:contain; display:block; }
+    /* ===== CARD ===== */
+    .card{ background:var(--surface); padding:22px 22px 24px; border-radius:var(--r-lg); box-shadow:var(--shadow-md); margin-bottom:20px; border:1px solid var(--line); min-width:0; }
+    .card > h2{ display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:15px; font-weight:700; letter-spacing:0.2px; color:var(--navy); border-bottom:1px solid var(--line); padding-bottom:11px; }
+    .card > h2::before{ content:""; width:7px; height:17px; border-radius:3px; flex:0 0 auto; background:linear-gradient(180deg,var(--brand),var(--brand-700)); }
+    .card-context-note{ display:inline-flex; align-items:center; gap:6px; margin-left:4px; padding:4px 9px; border:1px solid var(--line); border-radius:999px; background:var(--surface-2); color:var(--faint); font-size:10.5px; font-weight:600; line-height:1.2; }
+    .card-context-note::before{ content:"i"; display:grid; place-items:center; width:14px; height:14px; border-radius:50%; background:var(--brand-050); color:var(--brand-700); font:800 9px var(--font-sans); }
+    .product-title-icon{ width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:10px; color:var(--brand-700); background:var(--brand-050); border:1px solid var(--brand-100); }
+    .product-title-icon svg{ width:19px; height:19px; display:block; }
+    #formTitle .product-title-text{ min-width:0; overflow-wrap:anywhere; }
+    /* ===== SECTION LABEL ===== */
+    .section-label{ font-size:11px; font-weight:700; letter-spacing:1.4px; text-transform:uppercase; color:var(--brand-700); margin:20px 0 12px; padding-bottom:6px; border-bottom:1px solid var(--line); }
+    .section-label:first-child{ margin-top:0; }
+    /* ===== GRID DE CAMPOS ===== */
+    .field-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px 16px; min-width:0; align-items:start; }
+    .field-grid.two-col{ grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); }
+    .field{ display:flex; flex-direction:column; min-width:0; }
+    label{ font-size:12.5px; font-weight:600; color:var(--muted); margin-bottom:4px; letter-spacing:0.1px; }
+    .field-grid > .field > label{ display:flex; align-items:flex-end; justify-content:flex-start; min-height:18px; line-height:1.3; overflow-wrap:anywhere; text-align:left; }
+    label .req{ color:var(--err); margin-left:2px; }
+    label .req-hint{ color:var(--muted); font-weight:500; font-size:11px; margin-left:4px; opacity:.85; }
+    input[type=text], input[type=number], select, textarea{ padding:10px 13px; border-radius:10px; border:1px solid var(--line-strong); font-size:14px; color:var(--ink); background:var(--surface-2); font-family:var(--font-sans); transition:border-color .15s, box-shadow .15s, background .15s; width:100%; }
+    .value-unit-control{ display:grid; grid-template-columns:minmax(0,1fr) minmax(78px,auto); gap:8px; align-items:stretch; min-width:0; }
+    .value-unit-control > input{ min-width:0; }
+    .value-unit-control > .unit-select{ width:auto; min-width:78px; max-width:112px; padding-left:10px; padding-right:28px; background-color:var(--brand-050); border-color:var(--brand-100); color:var(--brand-800); font-family:var(--font-mono); font-weight:700; text-align:left; }
+    .value-unit-control > .unit-select:hover:not(:focus){ background-color:#fff; border-color:var(--brand); }
+    input[type=number]{ font-family:var(--font-mono); font-variant-numeric:tabular-nums; letter-spacing:-0.2px; }
+    textarea{ resize:vertical; min-height:72px; }
+    ::placeholder{ color:var(--faint); opacity:1; }
+    input:hover:not(:focus):not(:disabled):not([readonly]), select:hover:not(:focus){ border-color:#AFC3D8; background:#FFF; }
+    input:focus, select:focus, textarea:focus{ outline:none; border-color:var(--brand); background:#fff; box-shadow:var(--ring); }
+    input[readonly]{ background:#EDF1F6; color:var(--muted); font-weight:500; }
+    .campo-invalido{ border-color:var(--err) !important; background:var(--err-bg) !important; box-shadow:0 0 0 3px rgba(220,38,38,.15) !important; }
+    .campo-validado{ border-color:var(--ok) !important; background:var(--ok-bg) !important; box-shadow:0 0 0 3px rgba(21,128,61,.11) !important; }
+    .conductor-colors-field{ grid-column:1/-1; }
+    .conductor-colors-panel{ padding:13px; border:1px solid var(--line-strong); border-radius:var(--r-md); background:var(--surface-2); transition:border-color .15s,box-shadow .15s,background .15s; }
+    .conductor-colors-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); gap:10px; }
+    .conductor-color-item{ display:flex; flex-direction:column; min-width:0; }
+    .conductor-color-item label{ margin-bottom:4px; color:var(--muted); font-size:11.5px; }
+    .conductor-colors-empty{ color:var(--faint); font-size:12px; line-height:1.45; }
+    .conductor-colors-hint{ margin:8px 0 0; color:var(--faint); font-size:11.5px; line-height:1.4; }
+    .hint{ font-size:11.5px; color:var(--faint); margin-top:4px; overflow-wrap:anywhere; }
+    /* ===== BOTOES ===== */
+    .btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:22px; align-items:center; }
+    .btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 22px; border:none; border-radius:var(--r-md); font-size:14px; font-weight:600; cursor:pointer; font-family:var(--font-sans); transition:background .15s, transform .12s, box-shadow .15s; }
+    .btn:active{ transform:scale(.97); }
+    .btn:focus-visible{ box-shadow:var(--ring); outline:none; }
+    .btn-primary{ background:linear-gradient(180deg,var(--brand),var(--brand-700)); color:#fff; box-shadow:0 6px 16px rgba(0,100,168,.28), inset 0 1px 0 rgba(255,255,255,.16); }
+    .btn-primary:hover{ background:linear-gradient(180deg,var(--brand-600),var(--brand-700)); transform:translateY(-1px); box-shadow:0 10px 22px rgba(0,100,168,.34); }
+    .btn-secondary{ background:var(--surface-2); color:var(--navy); border:1px solid var(--line-strong); }
+    .btn-secondary:hover{ background:var(--brand-050); border-color:var(--brand-100); color:var(--brand-700); }
+    .btn-ghost{ background:transparent; color:var(--muted); border:1px solid var(--line-strong); }
+    .btn-ghost:hover{ background:var(--surface-2); color:var(--ink); }
+    .btn-ok{ background:linear-gradient(180deg,#16A34A,#15803D); color:#fff; box-shadow:0 4px 12px rgba(21,128,61,.28); }
+    .btn-ok:hover{ background:linear-gradient(180deg,#15803D,#166534); transform:translateY(-1px); }
+    .btn-sm{ padding:8px 14px; font-size:12.5px; }
+    /* ===== RESULTADO ===== */
+    .result-card{ background:var(--surface); padding:22px 22px 24px; border-radius:var(--r-lg); box-shadow:var(--shadow-lg); margin-bottom:20px; border:2px solid var(--ok-line); display:none; min-width:0; max-width:100%; overflow:hidden; }
+    .result-card.visible{ display:block; }
+    .result-card > h2{ border-color:var(--ok-line); }
+    .result-card > h2::before{ background:linear-gradient(180deg,var(--ok),#166534); }
+    .result-block{ margin-bottom:16px; min-width:0; max-width:100%; }
+    .result-block > label{ font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:6px; }
+    .result-value{ background:var(--surface-2); border:1.5px solid var(--line-strong); border-radius:var(--r-sm); padding:11px 14px; font-size:.95rem; font-family:var(--font-mono); font-weight:600; color:var(--brand-800); display:flex; align-items:center; justify-content:space-between; gap:10px; overflow-wrap:anywhere; word-break:break-word; min-width:0; max-width:100%; }
+    .result-value span{ flex:1; min-width:0; overflow-wrap:anywhere; }
+    .char-count{ font-size:.72rem; font-weight:700; padding:3px 9px; border-radius:20px; white-space:nowrap; font-family:var(--font-mono); }
+    .char-ok{ background:var(--ok-bg); color:var(--ok); } .char-warn{ background:var(--warn-bg); color:var(--warn); } .char-over{ background:var(--err-bg); color:var(--err); }
+    .result-longa{ background:var(--surface-2); border:1.5px solid var(--line-strong); border-radius:var(--r-sm); padding:14px 16px; font-size:.875rem; line-height:1.7; color:var(--ink); white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; min-width:0; max-width:100%; overflow-x:auto; font-family:var(--font-mono); }
+    .copy-btn{ background:transparent; border:1px solid var(--line-strong); color:var(--muted); padding:5px 12px; font-size:.78rem; border-radius:var(--r-sm); cursor:pointer; flex-shrink:0; font-family:var(--font-sans); transition:all .15s; }
+    .copy-btn:hover{ background:var(--surface-2); color:var(--ink); border-color:var(--brand-100); }
+    .copy-btn.copied{ border-color:var(--ok); color:var(--ok); background:var(--ok-bg); }
+    /* ===== MATKL ===== */
+    .matkl-badge{ display:inline-flex; align-items:center; gap:8px; background:var(--brand-050); border:1px solid var(--brand-100); color:var(--brand-800); border-radius:var(--r-sm); padding:8px 14px; font-size:14px; font-family:var(--font-mono); font-weight:700; }
+    /* ===== COMPLEMENTAR ===== */
+    .complementar-note{ font-size:12px; color:var(--faint); font-style:italic; margin-top:6px; }
+    .eplan-conditional[hidden],.eplan-step-request[hidden],.network-runtime-warning[hidden]{ display:none!important; }
+    .eplan-step-request{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; padding:12px 14px; border:1px solid var(--warn-line); border-radius:var(--r-md); background:var(--warn-bg); color:var(--warn); }
+    .eplan-step-request > div{ min-width:0; }
+    .eplan-step-request strong{ display:block; font-size:12.5px; line-height:1.35; margin-bottom:2px; }
+    .eplan-step-request span{ display:block; font-size:11.5px; line-height:1.45; }
+    .eplan-step-request.complete{ border-color:var(--ok-line); background:var(--ok-bg); color:var(--ok); }
+    .eplan-step-request .btn{ flex:0 0 auto; }
+    .file-zone{ border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface-2); padding:18px; display:flex; flex-direction:column; gap:16px; }
+    .attachment-zone-head{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+    .attachment-zone-head strong{ display:block; color:var(--navy); font-size:13.5px; margin-bottom:3px; }
+    .attachment-zone-head span{ color:var(--faint); font-size:11.5px; line-height:1.4; }
+    .attachment-counter{ flex:0 0 auto; padding:5px 10px; border:1px solid var(--line-strong); border-radius:18px; background:var(--surface); color:var(--muted) !important; font:700 11px var(--font-mono); }
+    .attachment-counter.ready{ border-color:var(--brand-100); background:var(--brand-050); color:var(--brand-700) !important; }
+    .attachment-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    .attachment-card{ min-width:0; padding:14px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface); transition:border-color .15s,box-shadow .15s,background .15s; }
+    .attachment-card.has-file{ border-color:var(--brand-100); box-shadow:0 0 0 2px rgba(0,145,214,.07); }
+    .attachment-card.is-required:not(.has-file){ border-color:var(--warn-line); background:var(--warn-bg); box-shadow:0 0 0 2px rgba(180,83,9,.06); }
+    .attachment-card.is-required:not(.has-file) .attachment-icon{ border-color:var(--warn-line); background:#FFF9EC; color:var(--warn); }
+    .attachment-card.is-saved{ border-color:var(--ok-line); background:linear-gradient(180deg,var(--surface),#FAFFFC); box-shadow:0 0 0 2px rgba(22,163,74,.06); }
+    .attachment-card-main{ display:flex; align-items:center; gap:11px; min-width:0; }
+    .attachment-icon{ width:38px; height:38px; flex:0 0 38px; display:grid; place-items:center; border-radius:10px; background:var(--brand-050); color:var(--brand-700); border:1px solid var(--brand-100); }
+    .attachment-icon svg{ width:18px; height:18px; }
+    .attachment-card-title{ min-width:0; }
+    .attachment-card-title strong{ display:block; color:var(--navy); font-size:12.5px; line-height:1.3; }
+    .attachment-card-title span{ display:block; color:var(--faint); font-size:10.5px; margin-top:2px; }
+    .attachment-state{ display:flex; align-items:center; gap:7px; min-width:0; margin:12px 0; padding:8px 10px; border-radius:var(--r-sm); background:var(--surface-2); border:1px solid var(--line); color:var(--muted); font-size:11.5px; }
+    .attachment-state-dot{ width:7px; height:7px; flex:0 0 7px; border-radius:50%; background:var(--faint); }
+    .attachment-state-name{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .attachment-card.has-file .attachment-state{ background:var(--brand-050); border-color:var(--brand-100); color:var(--brand-800); }
+    .attachment-card.has-file .attachment-state-dot{ background:var(--brand); box-shadow:0 0 0 3px rgba(0,145,214,.12); }
+    .attachment-card.is-saved .attachment-state{ background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok); }
+    .attachment-card.is-saved .attachment-state-dot{ background:var(--ok); box-shadow:0 0 0 3px rgba(22,163,74,.12); }
+    .attachment-card-actions{ display:flex; align-items:center; gap:8px; }
+    .attachment-card-actions .btn{ padding:7px 11px; font-size:11.5px; }
+    .attachment-remove{ border:0; background:transparent; color:var(--faint); font:600 11.5px var(--font-sans); cursor:pointer; padding:6px; }
+    .attachment-remove:hover{ color:var(--err); }
+    .attachment-input{ display:none; }
+    .attachment-summary{ display:flex; align-items:center; gap:8px; padding:9px 11px; border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--muted); font-size:11.5px; line-height:1.4; }
+    .attachment-summary::before{ content:""; width:8px; height:8px; flex:0 0 8px; border-radius:50%; background:var(--faint); }
+    .attachment-summary.ready{ border-color:var(--brand-100); background:var(--brand-050); color:var(--brand-800); }
+    .attachment-summary.ready::before{ background:var(--brand); }
+    .attachment-summary.saved{ border-color:var(--ok-line); background:var(--ok-bg); color:var(--ok); }
+    .attachment-summary.saved::before{ background:var(--ok); }
+    .network-save{ padding:16px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface); }
+    .network-save-grid{ display:grid; grid-template-columns:minmax(220px,1fr) minmax(280px,1.5fr); gap:14px; align-items:start; }
+    .network-save-grid > .field{ display:grid; grid-template-rows:18px 42px auto; align-content:start; row-gap:4px; min-width:0; }
+    .network-save-grid > .field > label{ display:flex; align-items:flex-end; min-height:18px; margin:0; line-height:1.3; }
+    .network-save-grid > .field > input{ width:100%; height:42px; min-height:42px; margin:0; }
+    .network-save-grid > .field > .hint{ display:block; margin:0; line-height:1.45; }
+    .network-path{ min-width:0; color:var(--muted); font-size:11.5px; }
+    .network-path-value{ color:var(--brand-800) !important; font:600 11px/1.45 var(--font-mono) !important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .network-actions{ display:flex; flex-wrap:wrap; gap:9px; margin-top:14px; }
+    .network-actions .btn{ min-width:230px; }
+    .network-authorization-note{ display:flex; align-items:flex-start; gap:11px; margin-top:14px; padding:11px 12px; border:1px solid var(--brand-100); border-radius:var(--r-sm); background:var(--brand-050); color:var(--brand-800); }
+    .network-authorization-note svg{ width:18px; height:18px; flex:0 0 18px; margin-top:1px; }
+    .network-authorization-note strong{ display:block; margin-bottom:2px; color:var(--brand-800); font-size:12px; line-height:1.35; }
+    .network-authorization-note span{ display:block; color:var(--muted); font-size:11.5px; line-height:1.45; }
+    .network-runtime-warning{ display:flex; align-items:flex-start; gap:10px; margin-top:14px; padding:11px 12px; border:1px solid var(--warn-line); border-radius:var(--r-sm); background:var(--warn-bg); color:var(--warn); font-size:11.5px; line-height:1.5; }
+    .network-runtime-warning svg{ width:18px; height:18px; flex:0 0 18px; margin-top:1px; }
+    .network-runtime-warning strong{ display:block; margin-bottom:2px; font-size:12px; }
+    .network-status{ margin-top:11px; padding:9px 11px; border-radius:var(--r-sm); border:1px solid var(--line); background:var(--surface-2); color:var(--muted); font-size:12px; line-height:1.45; }
+    .network-status.ok{ border-color:var(--ok-line); background:var(--ok-bg); color:var(--ok); }
+    .network-status.warn{ border-color:var(--warn-line); background:var(--warn-bg); color:var(--warn); }
+    .network-status.err{ border-color:var(--err-line); background:var(--err-bg); color:var(--err); }
+    .dataportal-badge{ display:inline-flex; align-items:center; gap:6px; padding:6px 14px; border-radius:20px; font-size:12.5px; font-weight:600; }
+    .dataportal-sim{ background:var(--ok-bg); border:1px solid var(--ok-line); color:var(--ok); }
+    .dataportal-nao{ background:var(--err-bg); border:1px solid var(--err-line); color:var(--err); }
+    .dataportal-nd{ background:var(--surface-2); border:1px solid var(--line-strong); color:var(--muted); }
+    /* ===== HISTORICO ===== */
+    .history-list{ display:flex; flex-direction:column; gap:8px; max-height:300px; overflow-y:auto; }
+    .history-item{ display:flex; align-items:center; justify-content:space-between; background:var(--surface-2); border-radius:var(--r-sm); padding:10px 14px; font-size:.82rem; gap:10px; cursor:pointer; border:1px solid var(--line); transition:background .15s, border-color .15s; }
+    .history-item:hover{ background:var(--brand-050); border-color:var(--brand-100); }
+    .h-group{ font-weight:700; color:var(--brand-700); min-width:110px; font-size:.8rem; }
+    .h-desc{ flex:1; color:var(--ink); font-family:var(--font-mono); font-size:.82rem; }
+    .h-del{ color:var(--faint); padding:2px 6px; background:none; border:none; cursor:pointer; font-size:.9rem; }
+    .h-del:hover{ color:var(--err); }
+    /* ===== IMPORTAR ===== */
+    #inputImportar,#inputImportarRegras{ display:none; }
+    /* ===== PRODUTOS PERSONALIZADOS ===== */
+    .config-tools{ margin-top:16px; padding-top:16px; border-top:1px solid var(--line); }
+    .config-tools-title{ font-size:11px; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:var(--brand-700); margin-bottom:10px; }
+    .persist-status{ margin-top:10px; padding:9px 12px; border-radius:var(--r-sm); background:var(--brand-050); border:1px solid var(--brand-100); color:var(--brand-800); font-size:12px; line-height:1.45; }
+    .config-dialog{ position:fixed; inset:50% auto auto 50%; transform:translate(-50%,-50%); margin:0; width:min(1040px,96vw); max-height:92vh; padding:0; border:0; border-radius:var(--r-xl); background:var(--surface); color:var(--ink); box-shadow:var(--shadow-lg); overflow:hidden; }
+    .config-dialog::backdrop{ background:rgba(14,23,38,.58); backdrop-filter:blur(3px); }
+    .dialog-shell{ position:relative; display:flex; flex-direction:column; max-height:92vh; min-width:0; }
+    .dialog-toast-container{ position:absolute; top:76px; right:20px; z-index:80; max-width:min(380px,calc(100% - 40px)); }
+    .dialog-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding:22px 26px; border-bottom:1px solid var(--line); background:var(--surface); }
+    .dialog-head h2{ font-size:19px; color:var(--navy); margin-bottom:4px; }
+    .dialog-head p{ color:var(--muted); font-size:12.5px; line-height:1.45; }
+    .dialog-close{ width:36px; height:36px; flex:0 0 auto; border:1px solid var(--line-strong); border-radius:10px; background:var(--surface-2); color:var(--muted); cursor:pointer; font-size:22px; line-height:1; }
+    .dialog-close:hover{ color:var(--err); border-color:var(--err-line); background:var(--err-bg); }
+    .dialog-body{ padding:22px 26px 28px; overflow:auto; min-width:0; }
+    .native-lock-note{ display:flex; align-items:flex-start; gap:10px; padding:12px 14px; border-radius:var(--r-sm); background:var(--ok-bg); border:1px solid var(--ok-line); color:#166534; font-size:12.5px; line-height:1.45; margin-bottom:16px; }
+    .custom-list{ display:flex; flex-direction:column; gap:10px; margin-top:16px; }
+    .custom-item{ display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface-2); min-width:0; }
+    .custom-item-info{ min-width:0; }
+    .custom-item-title{ font-size:14px; font-weight:750; color:var(--navy); overflow-wrap:anywhere; }
+    .custom-item-meta{ color:var(--faint); font-size:11.5px; margin-top:3px; font-family:var(--font-mono); }
+    .custom-item-actions{ display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+    .badge-custom{ display:inline-flex; margin-left:7px; padding:2px 7px; border-radius:12px; font-size:10px; text-transform:uppercase; letter-spacing:.6px; color:var(--brand-700); background:var(--brand-050); border:1px solid var(--brand-100); vertical-align:1px; }
+    .empty-config{ padding:28px 20px; text-align:center; border:1.5px dashed var(--line-strong); border-radius:var(--r-md); color:var(--muted); background:var(--surface-2); font-size:13px; line-height:1.55; }
+    .editor-section{ padding:18px; border:1px solid var(--line); border-radius:var(--r-md); background:var(--surface-2); margin-bottom:16px; min-width:0; }
+    .editor-section h3{ font-size:13.5px; color:var(--navy); margin-bottom:12px; }
+    .editor-section > p{ color:var(--muted); font-size:12px; line-height:1.5; margin:-5px 0 12px; }
+    .token-list{ display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+    .token-btn{ border:1px solid var(--brand-100); background:var(--brand-050); color:var(--brand-700); border-radius:18px; padding:5px 9px; font-size:11.5px; cursor:pointer; font-family:var(--font-mono); }
+    .token-btn:hover{ border-color:var(--brand); background:#fff; }
+    .rule-fields{ display:flex; flex-direction:column; gap:12px; }
+    .rule-field-card{ border:1px solid var(--line-strong); border-radius:var(--r-md); background:var(--surface); padding:15px; min-width:0; }
+    .rule-field-head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:13px; }
+    .rule-field-title{ font-size:13px; font-weight:750; color:var(--brand-800); min-width:0; overflow-wrap:anywhere; }
+    .rule-field-actions{ display:flex; gap:5px; }
+    .icon-btn{ width:31px; height:31px; border:1px solid var(--line-strong); border-radius:8px; background:var(--surface-2); color:var(--muted); cursor:pointer; font-size:14px; }
+    .icon-btn:hover{ color:var(--brand-700); border-color:var(--brand-100); background:var(--brand-050); }
+    .icon-btn.danger:hover{ color:var(--err); border-color:var(--err-line); background:var(--err-bg); }
+    .rule-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+    .rule-grid .span-2{ grid-column:span 2; }
+    .rule-grid .span-4{ grid-column:1/-1; }
+    .check-row{ display:flex; align-items:center; gap:8px; min-height:40px; padding-top:21px; }
+    .check-row input{ width:auto; accent-color:var(--brand); }
+    .check-row label{ margin:0; color:var(--ink); }
+    .conditional-box{ grid-column:1/-1; display:grid; grid-template-columns:1.2fr 1fr 1.2fr; gap:10px; padding:12px; border-radius:var(--r-sm); border:1px dashed var(--line-strong); background:var(--surface-2); }
+    .dialog-actions{ position:sticky; bottom:-28px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:20px -26px -28px; padding:14px 26px; background:rgba(255,255,255,.97); border-top:1px solid var(--line); backdrop-filter:blur(6px); }
+    .dialog-actions-side{ display:flex; gap:9px; flex-wrap:wrap; }
+    .field[hidden]{ display:none !important; }
+    /* ===== FOOTER ===== */
+    .rodape{
+      position:fixed;
+      left:0;
+      bottom:0;
+      width:100%;
+      height:20px;
+      box-sizing:content-box;
+      background:linear-gradient(180deg,#28313F,var(--grid-ink));
+      color:#C5D0DE;
+      font-size:12.5px;
+      letter-spacing:0.2px;
+      border-top:1px solid rgba(255,255,255,.07);
+      box-shadow:0 -6px 18px rgba(15,30,55,.16);
+      text-align:center;
+      padding:13px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      z-index:100;
+    }
+    .rodape p{ margin:0; }
+    .rodape a{ color:#56C2EE; font-weight:700; text-decoration:underline; text-underline-offset:2px; }
+    /* ===== RESPONSIVO ===== */
+    @media(max-width:900px){ .container{ padding:16px 0 72px; } .header{ padding:20px 22px; } .field-grid{ grid-template-columns:1fr 1fr; } .logo-wrap{ width:min(230px,36%); min-width:170px; } .rule-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } .rule-grid .span-4{ grid-column:1/-1; } }
+    @media(max-width:600px){ .header{ align-items:flex-start; } .header-id{ width:100%; } .logo-wrap{ width:210px; min-width:0; justify-content:flex-start; } .field-grid{ grid-template-columns:1fr; } .field-grid > .field > label{ min-height:0 !important; } .btn-row{ flex-direction:column; } .btn{ width:100%; justify-content:center; } .result-value{ align-items:flex-start; flex-wrap:wrap; } .dialog-head,.dialog-body{ padding-left:16px; padding-right:16px; } .dialog-toast-container{ top:70px; left:12px; right:12px; max-width:none; } .dialog-toast-container .toast{ min-width:0; width:100%; } .custom-item{ align-items:flex-start; flex-direction:column; } .custom-item-actions{ width:100%; justify-content:flex-start; } .rule-grid,.conditional-box,.attachment-grid,.network-save-grid{ grid-template-columns:1fr; } .rule-grid .span-2,.rule-grid .span-4{ grid-column:auto; } .dialog-actions{ margin-left:-16px; margin-right:-16px; padding-left:16px; padding-right:16px; align-items:stretch; flex-direction:column; } .dialog-actions-side{ width:100%; } .dialog-actions .btn{ width:100%; } .attachment-zone-head{ align-items:flex-start; } .network-actions .btn{ width:100%; } }
+  </style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/application-theme.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/application-help.css?v=20261207-manual">
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+<button type="button" class="help-fab" id="botaoAjuda" onclick="abrirAjuda()" aria-label="Abrir manual de uso" aria-haspopup="dialog" title="Ajuda e manual funcional"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M8 7a4 4 0 1 1 8 0c0 2-1.4 2.9-2.55 3.85C12.4 11.72 12 12.6 12 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="20.5" r="1.7" fill="currentColor"/></svg></button>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-id">
+      <span class="eyebrow">Toledo do Brasil - Prix</span>
+      <h1>Gerador de Materiais <span>SAP</span></h1>
+      <p class="header-sub">Padronização de cadastro de componentes elétricos — Exportação e importação de formulário para fornecedores.</p>
+    </div>
+    <div class="logo-wrap">
+      <img src="data:image/webp;base64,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" alt="PRIX — Toledo do Brasil, Indústria de Balanças Ltda." class="logo" width="267" height="189">
+    </div>
+  </div>
+
+  <!-- 1. SELETOR -->
+  <div class="card">
+    <h2>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      Grupo de Material
+    </h2>
+    <div class="field">
+      <label for="grupo">Selecione o grupo para carregar o formulário de cadastro</label>
+      <select id="grupo" onchange="carregarFormulario()">
+        <option value="">Selecione o grupo de material</option>
+        <option value="disjuntor">Disjuntor</option>
+        <option value="contatora">Contatora</option>
+        <option value="rele">Relé de Potência</option>
+        <option value="rele_cj">Conjunto de Relé</option>
+        <option value="borne">Borne / Terminal</option>
+        <option value="borne_dist">Borne de Distribuição</option>
+        <option value="transformador">Transformador</option>
+        <option value="inversor">Inversor de Frequência</option>
+        <option value="fonte">Fonte de Alimentação</option>
+        <option value="switch">Switch Industrial</option>
+        <option value="cabo">Cabo</option>
+        <option value="painel">Painel / Armário Compacto</option>
+        <option value="painel_quadro">Painel / Quadro / Caixa</option>
+        <option value="botao">Botão / Pulsador</option>
+        <option value="chave">Chave Seletora</option>
+        <option value="sinaleiro">Sinaleiro / Piloto</option>
+        <option value="rele_seg">Relé de Segurança</option>
+        <option value="disjuntor_dr">Disjuntor DR / Diferencial</option>
+        <option value="barreira_prot">Barreira de Proteção Intrínseca</option>
+        <option value="barreira_seg">Barreira de Segurança Intrínseca</option>
+        <option value="sensor">Sensor (Indutivo / Capacitivo / Fotoelétrico)</option>
+        <option value="canaleta">Canaleta</option>
+        <option value="trilho">Trilho DIN</option>
+        <option value="modulo_io">Módulo de I/O</option>
+        <option value="conversor">Conversor de Protocolo</option>
+        <option value="acoplador">Acoplador</option>
+        <option value="computador">Computador Industrial</option>
+        <option value="clp">CLP / Controlador</option>
+        <option value="etiqueta">Etiqueta / Identificação</option>
+        <option value="acessorio">Acessório (Terminal Ilhós / etc.)</option>
+        <option value="barramento">Barramento</option>
+      </select>
+    </div>
+    <div class="btn-row" style="margin-top:14px">
+      <input type="file" id="inputImportar" accept=".json" onchange="importarRespostas(this)">
+      <button class="btn btn-secondary" onclick="document.getElementById('inputImportar').click()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        Importar Respostas do Fornecedor (.json)
+      </button>
+    </div>
+    <div class="config-tools">
+      <div class="config-tools-title">Produtos e regras locais</div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn btn-primary" onclick="abrirGerenciadorProdutos()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/><path d="m15 5 3 3"/></svg>
+          Gerenciar Produtos e Regras
+        </button>
+        <button class="btn btn-secondary" onclick="exportarRegrasPersonalizadas()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>
+          Exportar Regras
+        </button>
+        <input type="file" id="inputImportarRegras" accept=".json,application/json" onchange="importarRegrasPersonalizadas(this)">
+        <button class="btn btn-secondary" onclick="document.getElementById('inputImportarRegras').click()">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><polyline points="7 14 12 9 17 14"/><path d="M5 3h14"/></svg>
+          Importar Regras
+        </button>
+      </div>
+      <div class="persist-status" id="statusPersistencia">Verificando configurações locais...</div>
+    </div>
+  </div>
+
+  <!-- 2. FORMULARIO DINAMICO -->
+  <div class="card" id="formCard" style="display:none">
+    <h2 id="formTitle">Preencha os Campos</h2>
+    <div id="formBody"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="gerar()">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Gerar Descrição SAP
+      </button>
+      <button class="btn btn-ok" onclick="exportarParaFornecedor()">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Exportar Formulário p/ Fornecedor
+      </button>
+      <button class="btn btn-ghost" onclick="limpar()">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. INFORMAÇÕES COMPLEMENTARES -->
+  <div class="card" id="complementarCard" style="display:none">
+    <h2>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      Informações Complementares
+      <span class="card-context-note">Não altera Título ou Descrição SAP</span>
+    </h2>
+
+    <p class="section-label">EPLAN Data Portal</p>
+    <div class="field-grid two-col">
+      <div class="field">
+        <label for="dataPortal">O produto possui cadastro no EPLAN Data Portal?</label>
+        <select id="dataPortal" onchange="atualizarFluxoEplan()">
+          <option value="">Selecione uma opção</option>
+          <option value="Sim">Sim, possui cadastro</option>
+          <option value="Nao">Não possui cadastro</option>
+        </select>
+        <span class="hint">Caso possua, confirme a existência da Macro 3D.</span>
+      </div>
+      <div class="field eplan-conditional" id="campoMacrosEplan" hidden>
+        <label for="macrosEplan">O cadastro possui Macro 3D?</label>
+        <select id="macrosEplan" onchange="atualizarFluxoEplan()">
+          <option value="">Selecione uma opção</option>
+          <option value="Sim">Sim, possui Macro 3D</option>
+          <option value="Nao">Não possui, enviar arquivo STEP 3D</option>
+        </select>
+        <span class="hint">Se não possuir a Macro 3D, associe o arquivo STEP ou STP abaixo. Quando existir Macro 3D, o envio de STEP 3D é bloqueado.</span>
+      </div>
+    </div>
+    <div class="eplan-step-request" id="eplanStepSolicitacao" hidden>
+      <div>
+        <strong>Arquivo STEP 3D necessário</strong>
+        <span id="eplanStepStatus">Associe um arquivo .STEP ou .STP em Documentos Anexos.</span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('anexoStep').click()">Associar STEP 3D</button>
+    </div>
+    <div id="badgeDataPortal" style="margin-top:10px"></div>
+
+    <p class="section-label" style="margin-top:22px">Documentos Anexos</p>
+    <p class="complementar-note" style="margin-bottom:12px">Anexe Manual, Orçamento, Desenho Técnico ou arquivo .STEP. Os arquivos permanecem nesta sessão até serem salvos na pasta autorizada e <strong>não afetam</strong> o título ou a descrição gerada para o SAP.</p>
+    <div class="file-zone">
+      <div class="attachment-zone-head">
+        <div>
+          <strong>Arquivos do produto</strong>
+          <span>Associe cada documento ao respectivo tipo antes de salvar.</span>
+        </div>
+        <span class="attachment-counter" id="contadorAnexos">0 de 4 associados</span>
+      </div>
+
+      <div class="attachment-grid">
+        <div class="attachment-card" id="anexoCard_manual">
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Manual do Fabricante</strong>
+              <span>Documento PDF</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_manual">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_manual" onclick="document.getElementById('anexoManual').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_manual" onclick="removerAnexo('manual')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoManual" accept=".pdf,.PDF" onchange="adicionarAnexo(this,'manual')">
+        </div>
+
+        <div class="attachment-card" id="anexoCard_orcamento">
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h18v18H3z"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Orçamento</strong>
+              <span>PDF ou planilha Excel</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_orcamento">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_orcamento" onclick="document.getElementById('anexoOrcamento').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_orcamento" onclick="removerAnexo('orcamento')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoOrcamento" accept=".pdf,.PDF,.xlsx,.xls,.xlsm" onchange="adicionarAnexo(this,'orcamento')">
+        </div>
+
+        <div class="attachment-card" id="anexoCard_desenho">
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 17 16 6l3 3L8 20H5z"/><path d="m14 8 3 3"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Desenho Técnico</strong>
+              <span>PDF, DWG ou DXF</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_desenho">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_desenho" onclick="document.getElementById('anexoDesenho').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_desenho" onclick="removerAnexo('desenho')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoDesenho" accept=".pdf,.PDF,.dwg,.DWG,.dxf,.DXF" onchange="adicionarAnexo(this,'desenho')">
+        </div>
+
+        <div class="attachment-card" id="anexoCard_step">
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Arquivo 3D</strong>
+              <span>STEP ou STP</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_step">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_step" onclick="document.getElementById('anexoStep').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_step" onclick="removerAnexo('step')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoStep" accept=".step,.STEP,.stp,.STP" onchange="adicionarAnexo(this,'step')">
+        </div>
+        
+        <div class="attachment-card" id="anexoCard_certificadoEx" hidden>
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M8.5 14 6 22l6-3 6 3-2.5-8"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Certificado (Área Classificada)</strong>
+              <span>Certificado INMETRO vigente - PDF</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_certificadoEx">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_certificadoEx" onclick="document.getElementById('anexoCertificadoEx').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_certificadoEx" onclick="removerAnexo('certificadoEx')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoCertificadoEx" accept=".pdf,.PDF" onchange="adicionarAnexo(this,'certificadoEx')">
+        </div>
+
+        <div class="attachment-card" id="anexoCard_foto">
+          <div class="attachment-card-main">
+            <span class="attachment-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h3l2-2h4l2 2h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></svg>
+            </span>
+            <div class="attachment-card-title">
+              <strong>Foto do Produto</strong>
+              <span>Imagem para EPLAN · fundo branco aplicado automaticamente</span>
+            </div>
+          </div>
+          <div class="attachment-state">
+            <span class="attachment-state-dot" aria-hidden="true"></span>
+            <span class="attachment-state-name" id="anexoStatus_foto">Nenhum arquivo associado</span>
+          </div>
+          <div class="attachment-card-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="anexoAcao_foto" onclick="document.getElementById('anexoFoto').click()">Associar arquivo</button>
+            <button type="button" class="attachment-remove" id="anexoRemover_foto" onclick="removerAnexo('foto')" hidden>Remover</button>
+          </div>
+          <input class="attachment-input" type="file" id="anexoFoto" accept="image/*" onchange="adicionarAnexo(this,'foto')">
+        </div>
+      </div>
+
+      <div id="anexosLista" class="attachment-summary" role="status" aria-live="polite">Nenhum documento associado. Selecione os arquivos que acompanham este produto.</div>
+
+      <div class="network-save">
+        <div class="network-save-grid">
+          <div class="field">
+            <label for="nomePastaAnexos">Nome da pasta do produto</label>
+            <input type="text" id="nomePastaAnexos" placeholder="Gerado automaticamente a partir do título SAP" readonly>
+            <span class="hint">Este nome acompanha automaticamente o título gerado para o material.</span>
+          </div>
+          <div class="field network-path">
+            <label for="diretorioDestinoAnexos">Diretório de destino</label>
+            <input class="network-path-value" id="diretorioDestinoAnexos" type="text" value="\\fileserver3\Engenharia de Desenvolvimento\Z-Publico\#PROJETOS ELETRICOS\CADASTRO DE MATERIAIS" title="\\fileserver3\Engenharia de Desenvolvimento\Z-Publico\#PROJETOS ELETRICOS\CADASTRO DE MATERIAIS" readonly>
+            <span class="hint">Estrutura automática: CADASTRO DE MATERIAIS \ Tipo do produto \ Título gerado.</span>
+          </div>
+        </div>
+        <div class="network-runtime-warning" id="avisoExecucaoRedeAnexos" hidden role="alert">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 2.9 1.8 17a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 2.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <div>
+            <strong>HTML aberto diretamente pelo fileserver</strong>
+            O navegador pode bloquear o seletor de pastas quando a aplicação é executada por um caminho de rede. Abra uma cópia local do HTML, por exemplo em Downloads; os anexos continuarão sendo gravados na pasta CADASTRO DE MATERIAIS do fileserver.
+          </div>
+        </div>
+        <div class="network-authorization-note" id="notaAutorizacaoAnexos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v6"/><path d="m9 14 3-3 3 3"/></svg>
+          <div>
+            <strong id="tituloAutorizacaoAnexos">Salvamento dos anexos</strong>
+            <span id="textoAutorizacaoAnexos">No portal, o servidor cria automaticamente as pastas do tipo de produto e do título. Ao abrir este HTML isoladamente, o navegador solicitará a pasta no primeiro uso.</span>
+          </div>
+        </div>
+        <div class="network-actions">
+          <button type="button" class="btn btn-ok btn-sm" onclick="salvarAnexosNaRede(this)">Criar Estrutura e Salvar Anexos</button>
+        </div>
+        <div class="network-status" id="statusPastaAnexos" role="status">Pronto para criar a estrutura e salvar os anexos.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 4. RESULTADO -->
+  <div class="result-card" id="resultCard">
+    <h2>
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Resultado -- Pronto para Cadastro SAP
+    </h2>
+    <div class="result-block">
+      <label>Descrição Curta - Campo Descrição no SAP (max. 40 caracteres)</label>
+      <div class="result-value">
+        <span id="resDescCurta"></span>
+        <span class="char-count" id="charCount">0/40</span>
+        <button class="copy-btn" onclick="copiar('resDescCurta',this)">Copiar</button>
+      </div>
+    </div>
+    <div class="result-block">
+      <label>Grupo de Materiais - MATKL</label>
+      <div class="matkl-badge" id="resMATKL">--</div>
+    </div>
+    <div class="result-block">
+      <label>Descrição Longa - Campo Texto de Material no SAP</label>
+      <div class="result-longa" id="resDescLonga"></div>
+      <div class="btn-row" style="margin-top:10px">
+        <button class="copy-btn" onclick="copiarTexto(document.getElementById('resDescLonga').innerText,this)">Copiar Descrição Longa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. HISTORICO -->
+  <div class="card" id="historyCard" style="display:none">
+    <h2 style="display:flex;justify-content:space-between;align-items:center">
+      <span>
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:8px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Historico da Sessao
+      </span>
+      <button class="btn btn-ghost btn-sm" onclick="limparHistorico()">Limpar tudo</button>
+    </h2>
+    <div class="history-list" id="historyList"></div>
+  </div>
+
+</div>
+
+<dialog class="config-dialog" id="produtoDialog" aria-labelledby="produtoDialogTitulo">
+  <div class="dialog-shell">
+    <div class="toast-container dialog-toast-container" id="dialogToastContainer" aria-live="assertive" aria-atomic="false"></div>
+    <div class="dialog-head">
+      <div>
+        <h2 id="produtoDialogTitulo">Produtos e Regras de Negocio</h2>
+        <p>Crie produtos locais sem alterar os produtos originais derivados da planilha.</p>
+      </div>
+      <button class="dialog-close" onclick="fecharGerenciadorProdutos()" aria-label="Fechar">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <section id="produtoListaView">
+        <div class="native-lock-note">
+          <span aria-hidden="true">&#128274;</span>
+          <span><strong>30 produtos originais protegidos.</strong> Eles continuam incorporados ao arquivo e não podem ser editados ou excluídos por este gerenciador.</span>
+        </div>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn btn-primary" onclick="abrirEditorProduto()">
+            <span aria-hidden="true">+</span> Novo Produto
+          </button>
+          <button class="btn btn-secondary" onclick="exportarRegrasPersonalizadas()">Exportar Backup</button>
+          <button class="btn btn-secondary" onclick="document.getElementById('inputImportarRegras').click()">Importar Backup</button>
+        </div>
+        <div class="custom-list" id="listaProdutosPersonalizados"></div>
+      </section>
+
+      <section id="produtoEditorView" hidden>
+        <div class="editor-section">
+          <h3>Identificação do Produto</h3>
+          <div class="field-grid">
+            <div class="field">
+              <label for="produtoNome">Nome do Produto <span class="req">*</span></label>
+              <input type="text" id="produtoNome" placeholder="Ex.: Fonte de Alimentação Auxiliar" oninput="atualizarIdProdutoSugerido()">
+            </div>
+            <div class="field">
+              <label for="produtoId">Identificador Interno <span class="req">*</span></label>
+              <input type="text" id="produtoId" placeholder="Ex.: fonte_auxiliar">
+              <span class="hint">Usado internamente e no arquivo de regras. Não use espaços.</span>
+            </div>
+            <div class="field">
+              <label for="produtoMatkl">Grupo de Materiais - MATKL <span class="req">*</span></label>
+              <input type="text" id="produtoMatkl" placeholder="Ex.: ELE-FONT">
+            </div>
+            <div class="field">
+              <label for="produtoCabecalho">Cabeçalho da Descrição</label>
+              <input type="text" id="produtoCabecalho" placeholder="Ex.: FONTE DE ALIMENTAÇÃO {{modelo}}">
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-section">
+          <h3>Padrão do Título SAP</h3>
+          <p>Monte o título com texto fixo e variáveis entre chaves. O limite existente de 40 caracteres continua sendo aplicado.</p>
+          <div class="field">
+            <label for="produtoTituloModelo">Modelo do Título <span class="req">*</span></label>
+            <input type="text" id="produtoTituloModelo" placeholder="Ex.: FONTE {{potencia}} {{tensaoSaida}}">
+          </div>
+          <div class="token-list" id="tokensTitulo"></div>
+        </div>
+
+        <div class="editor-section">
+          <h3>Campos e Ordem da Descrição</h3>
+          <p>Defina obrigatoriedade, exemplo, opcoes, unidade automatica, ordem de saida e uma condicao opcional para cada campo.</p>
+          <div class="rule-fields" id="camposEditor"></div>
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="adicionarCampoEditor()"><span aria-hidden="true">+</span> Adicionar Campo</button>
+          </div>
+        </div>
+
+        <div class="editor-section" id="previewRegra" hidden>
+          <h3>Pre-visualizacao com os exemplos</h3>
+          <div class="result-block">
+            <label>Título</label>
+            <div class="result-value"><span id="previewTitulo"></span></div>
+          </div>
+          <div class="result-block" style="margin-bottom:0">
+            <label>Descrição</label>
+            <div class="result-longa" id="previewDescricao"></div>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" onclick="voltarListaProdutos()">Voltar</button>
+          <div class="dialog-actions-side">
+            <button class="btn btn-secondary" onclick="previsualizarProdutoEditor()">Previsualizar Regra</button>
+            <button class="btn btn-primary" onclick="salvarProdutoEditor()">Salvar Produto</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="help-dialog" id="ajudaDialog" aria-labelledby="ajudaTitulo" aria-describedby="ajudaSubtitulo" onclick="fecharAjudaAoClicarFora(event)">
+  <div class="help-shell">
+    <header class="help-head">
+      <div class="help-head-main">
+        <span class="help-head-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 1 1 5.5 1.7c-.9.8-1.8 1.3-1.8 2.8"/><path d="M12 17h.01"/></svg>
+        </span>
+        <div>
+          <h2 id="ajudaTitulo">Manual Funcional do Gerador SAP</h2>
+          <p id="ajudaSubtitulo">Guia completo para cadastrar, documentar e compartilhar materiais.</p>
+        </div>
+      </div>
+      <button type="button" class="help-close" onclick="fecharAjuda()" aria-label="Fechar manual">&times;</button>
+    </header>
+
+    <main class="help-body" id="ajudaConteudo">
+      <section class="help-step" data-help-step="1">
+        <span class="help-step-eyebrow">Etapa 1 de 8 · Visão geral</span>
+        <h3>Do produto ao cadastro SAP em um fluxo único</h3>
+        <p class="help-step-intro">A aplicação organiza as informações técnicas, aplica as regras do produto e gera título, descrição e grupo de materiais padronizados. Os dados complementares e documentos acompanham o mesmo fluxo.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Fluxo em cinco etapas: produto, dados, documentos, gera e SAP">
+              <rect x="8" y="8" width="704" height="314" rx="18" fill="#F6F9FC" stroke="#D3E9F7"/>
+              <text x="34" y="46" fill="#0B4E86" font-size="16" font-weight="700">FLUXO RECOMENDADO</text>
+              <g font-family="Segoe UI,Arial" text-anchor="middle">
+                <g transform="translate(30 82)"><rect width="112" height="132" rx="14" fill="#fff" stroke="#CFD9E6"/><circle cx="56" cy="39" r="22" fill="#E8F4FB"/><path d="M45 31h22v17H45zM49 25h14v6H49z" fill="none" stroke="#0064A8" stroke-width="3"/><text x="56" y="87" fill="#13202F" font-size="14" font-weight="700">1. Produto</text><text x="56" y="108" fill="#54627A" font-size="11">Escolha o grupo</text></g>
+                <path d="M150 148h26m-7-7 7 7-7 7" fill="none" stroke="#0091D6" stroke-width="3"/>
+                <g transform="translate(184 82)"><rect width="112" height="132" rx="14" fill="#fff" stroke="#CFD9E6"/><circle cx="56" cy="39" r="22" fill="#E8F4FB"/><path d="M44 31h24M44 39h24M44 47h16" stroke="#0064A8" stroke-width="3" stroke-linecap="round"/><text x="56" y="87" fill="#13202F" font-size="14" font-weight="700">2. Dados</text><text x="56" y="108" fill="#54627A" font-size="11">Preencha os campos</text></g>
+                <path d="M304 148h26m-7-7 7 7-7 7" fill="none" stroke="#0091D6" stroke-width="3"/>
+                <g transform="translate(338 82)"><rect width="112" height="132" rx="14" fill="#fff" stroke="#CFD9E6"/><circle cx="56" cy="39" r="22" fill="#E8F4FB"/><path d="M42 34h12l5 5h12v14H42z" fill="none" stroke="#0064A8" stroke-width="3"/><text x="56" y="87" fill="#13202F" font-size="14" font-weight="700">3. Complementos</text><text x="56" y="108" fill="#54627A" font-size="11">EPLAN e anexos</text></g>
+                <path d="M458 148h26m-7-7 7 7-7 7" fill="none" stroke="#0091D6" stroke-width="3"/>
+                <g transform="translate(492 82)"><rect width="112" height="132" rx="14" fill="#fff" stroke="#CFD9E6"/><circle cx="56" cy="39" r="22" fill="#E8F4FB"/><path d="m45 40 8 8 16-18" fill="none" stroke="#15803D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><text x="56" y="87" fill="#13202F" font-size="14" font-weight="700">4. Gerar</text><text x="56" y="108" fill="#54627A" font-size="11">Validar e montar</text></g>
+                <path d="M612 148h26m-7-7 7 7-7 7" fill="none" stroke="#0091D6" stroke-width="3"/>
+                <g transform="translate(646 105)"><circle cx="28" cy="43" r="28" fill="#0064A8"/><text x="28" y="49" fill="#fff" font-size="16" font-weight="800">SAP</text><text x="28" y="91" fill="#13202F" font-size="12" font-weight="700">Cadastro</text></g>
+              </g>
+              <rect x="30" y="246" width="660" height="48" rx="12" fill="#E8F4FB" stroke="#D3E9F7"/>
+              <text x="360" y="267" text-anchor="middle" fill="#0B4E86" font-size="12" font-weight="700">As regras do produto controlam campos, ordem, título e descrição.</text>
+              <text x="360" y="284" text-anchor="middle" fill="#54627A" font-size="11">Nada precisa ser montado manualmente depois que o formulário estiver completo.</text>
+            </svg>
+            <figcaption>Visão resumida do processo completo dentro da aplicação.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Comece pelo grupo correto</strong><p>O grupo determina quais informações serão solicitadas e qual regra será usada na descrição.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Complete o que estiver marcado</strong><p>Campos com asterisco são obrigatórios. Campos técnicos opcionais entram na descrição somente quando preenchidos.</p></div>
+            <div class="help-info-card"><strong><span>3</span> Gere e revise</strong><p>Confira título, MATKL e descrição longa antes de copiar os dados para o SAP.</p></div>
+            <div class="help-callout ok"><strong>Dica:</strong> use a barra deslizante abaixo, os botões ou as setas do teclado para navegar por este manual.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="2" hidden>
+        <span class="help-step-eyebrow">Etapa 2 de 8 · Seleção</span>
+        <h3>Escolha o produto e carregue as regras corretas</h3>
+        <p class="help-step-intro">A primeira área da tela concentra os grupos originais, a importação de respostas de fornecedores e o gerenciamento dos produtos criados localmente.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Ilustracao do seletor de grupo e dos botoes de regras locais">
+              <rect x="18" y="14" width="684" height="302" rx="18" fill="#fff" stroke="#CFD9E6"/>
+              <rect x="18" y="14" width="6" height="302" rx="3" fill="#0091D6"/>
+              <text x="46" y="50" fill="#222A38" font-size="18" font-weight="700">Grupo de Material</text>
+              <text x="46" y="86" fill="#54627A" font-size="12" font-weight="600">Selecione o grupo para carregar o formulário</text>
+              <rect x="46" y="99" width="628" height="46" rx="10" fill="#F6F9FC" stroke="#0091D6" stroke-width="2"/>
+              <text x="64" y="128" fill="#13202F" font-size="14">Cabo</text><path d="m646 117 8 8 8-8" fill="none" stroke="#54627A" stroke-width="2"/>
+              <rect x="46" y="163" width="286" height="42" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="189" y="189" text-anchor="middle" fill="#222A38" font-size="12" font-weight="700">Importar Respostas do Fornecedor</text>
+              <line x1="46" y1="228" x2="674" y2="228" stroke="#E4EAF1"/>
+              <text x="46" y="251" fill="#0064A8" font-size="11" font-weight="800" letter-spacing="1">PRODUTOS E REGRAS LOCAIS</text>
+              <rect x="46" y="265" width="202" height="38" rx="10" fill="#0064A8"/><text x="147" y="289" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">Gerenciar Produtos e Regras</text>
+              <rect x="260" y="265" width="132" height="38" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="326" y="289" text-anchor="middle" fill="#222A38" font-size="12" font-weight="700">Exportar Regras</text>
+              <rect x="404" y="265" width="132" height="38" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="470" y="289" text-anchor="middle" fill="#222A38" font-size="12" font-weight="700">Importar Regras</text>
+            </svg>
+            <figcaption>O formulário técnico aparece automaticamente depois da seleção.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>A</span> Produtos originais</strong><p>Os 30 produtos derivados da planilha estão protegidos. Eles não podem ser excluídos nem alterados acidentalmente.</p></div>
+            <div class="help-info-card"><strong><span>B</span> Produtos personalizados</strong><p>Novos tipos aparecem no mesmo seletor depois de criados em <em>Gerenciar Produtos e Regras</em>.</p></div>
+            <div class="help-info-card"><strong><span>C</span> Respostas do fornecedor</strong><p>Use <em>Importar Respostas do Fornecedor</em> para preencher o formulário principal com um JSON recebido.</p></div>
+            <div class="help-callout">Ao trocar o grupo, o sistema limpa resultados e anexos da seleção anterior para evitar mistura de informações.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="3" hidden>
+        <span class="help-step-eyebrow">Etapa 3 de 8 · Preenchimento</span>
+        <h3>Campos, unidades e validação visual</h3>
+        <p class="help-step-intro">Digite somente o valor no campo principal e escolha a unidade ao lado quando ela existir. As listas são sugestões: você pode selecionar uma opção conhecida ou informar outro valor técnico.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Exemplos de campo normal, campo com unidade e estados vermelho e verde">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#F6F9FC" stroke="#D3E9F7"/>
+              <text x="34" y="46" fill="#0B4E86" font-size="15" font-weight="800">ATRIBUTOS TECNICOS</text>
+              <text x="34" y="82" fill="#54627A" font-size="12" font-weight="700">Fabricante *</text>
+              <rect x="34" y="92" width="300" height="44" rx="10" fill="#FEF2F2" stroke="#DC2626" stroke-width="2"/><text x="50" y="120" fill="#8995A8" font-size="13">Campo obrigatório vazio</text>
+              <text x="370" y="82" fill="#54627A" font-size="12" font-weight="700">Tensão de alimentacao *</text>
+              <rect x="370" y="92" width="200" height="44" rx="10" fill="#ECFDF3" stroke="#15803D" stroke-width="2"/><text x="386" y="120" fill="#13202F" font-size="14">24</text>
+              <rect x="580" y="92" width="104" height="44" rx="10" fill="#E8F4FB" stroke="#D3E9F7"/><text x="632" y="120" text-anchor="middle" fill="#0B4E86" font-size="13" font-weight="700">V DC</text>
+              <path d="M184 160v24" stroke="#DC2626" stroke-width="2"/><path d="m178 178 6 6 6-6" fill="none" stroke="#DC2626" stroke-width="2"/>
+              <path d="M527 160v24" stroke="#15803D" stroke-width="2"/><path d="m521 178 6 6 6-6" fill="none" stroke="#15803D" stroke-width="2"/>
+              <rect x="34" y="196" width="300" height="44" rx="10" fill="#ECFDF3" stroke="#15803D" stroke-width="2"/><text x="50" y="224" fill="#13202F" font-size="14">WEG</text>
+              <text x="184" y="265" text-anchor="middle" fill="#15803D" font-size="12" font-weight="700">Preenchido: verde</text>
+              <rect x="370" y="196" width="314" height="44" rx="10" fill="#fff" stroke="#CFD9E6"/><text x="386" y="224" fill="#13202F" font-size="14">Outra opção digitada livremente</text>
+              <text x="527" y="265" text-anchor="middle" fill="#54627A" font-size="12" font-weight="700">Sugestão ou texto livre</text>
+              <rect x="34" y="284" width="650" height="18" rx="9" fill="#E4EAF1"/><rect x="34" y="284" width="428" height="18" rx="9" fill="#0091D6"/>
+            </svg>
+            <figcaption>Vermelho indica pendência; verde confirma que o campo anteriormente pendente foi corrigido.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>*</span> Obrigatorios</strong><p>Ao clicar em <em>Gerar Descrição SAP</em>, os obrigatórios vazios ficam vermelhos e o aviso lista o que falta.</p></div>
+            <div class="help-info-card"><strong><span>✓</span> Correcao imediata</strong><p>Assim que um campo pendente recebe um valor válido, ele muda para verde. Se o valor for apagado, volta ao vermelho.</p></div>
+            <div class="help-info-card"><strong><span>U</span> Unidade separada</strong><p>Informe o número e selecione V, A, mm, kg ou outra unidade compatível. Se a unidade for digitada junto, o sistema tenta separá-la automaticamente.</p></div>
+            <div class="help-callout warn"><strong>Atencao:</strong> exemplos nos campos servem como orientacao e não são respostas preenchidas.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="4" hidden>
+        <span class="help-step-eyebrow">Etapa 4 de 8 · Cabos e sensores</span>
+        <h3>Quantidade, seção e cor de cada via</h3>
+        <p class="help-step-intro">Nos produtos que realmente possuem cabo fornecido, quantidade de vias e seção transversal são informações separadas. A quantidade digitada controla automaticamente quantos campos de cor serão exibidos.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Cabo com tr vias e campos individuais de cor">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#fff" stroke="#CFD9E6"/>
+              <text x="34" y="47" fill="#222A38" font-size="16" font-weight="800">CABO · COMPOSICAO DAS VIAS</text>
+              <text x="34" y="82" fill="#54627A" font-size="12" font-weight="700">Quantidade de Vias *</text>
+              <rect x="34" y="92" width="200" height="42" rx="9" fill="#F6F9FC" stroke="#CFD9E6"/><text x="51" y="119" fill="#13202F" font-size="14">3</text>
+              <text x="254" y="82" fill="#54627A" font-size="12" font-weight="700">Seção Transversal de Cada Via *</text>
+              <rect x="254" y="92" width="190" height="42" rx="9" fill="#F6F9FC" stroke="#CFD9E6"/><text x="271" y="119" fill="#13202F" font-size="14">1,5</text>
+              <rect x="454" y="92" width="94" height="42" rx="9" fill="#E8F4FB" stroke="#D3E9F7"/><text x="501" y="119" text-anchor="middle" fill="#0B4E86" font-size="13" font-weight="700">mm²</text>
+              <text x="34" y="173" fill="#54627A" font-size="12" font-weight="700">Cor de Cada Via *</text>
+              <rect x="34" y="184" width="650" height="104" rx="12" fill="#F6F9FC" stroke="#CFD9E6"/>
+              <g font-family="Segoe UI,Arial">
+                <text x="52" y="210" fill="#54627A" font-size="11">Via 1</text><rect x="52" y="218" width="184" height="42" rx="9" fill="#fff" stroke="#CFD9E6"/><circle cx="74" cy="239" r="8" fill="#222"/><text x="92" y="244" fill="#13202F" font-size="13">PRETO</text>
+                <text x="266" y="210" fill="#54627A" font-size="11">Via 2</text><rect x="266" y="218" width="184" height="42" rx="9" fill="#fff" stroke="#CFD9E6"/><circle cx="288" cy="239" r="8" fill="#2563EB"/><text x="306" y="244" fill="#13202F" font-size="13">AZUL</text>
+                <text x="480" y="210" fill="#54627A" font-size="11">Via 3</text><rect x="480" y="218" width="184" height="42" rx="9" fill="#fff" stroke="#CFD9E6"/><circle cx="502" cy="239" r="8" fill="#16A34A"/><text x="520" y="244" fill="#13202F" font-size="13">VERDE/AMARELO</text>
+              </g>
+            </svg>
+            <figcaption>Exemplo: 3 vias geram exatamente 3 campos individuais de cor.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Quantidade de vias</strong><p>Digite o número total de condutores. Alterar esse número recria a lista de cores correspondente.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Seção transversal</strong><p>Informe o valor e selecione a unidade, como mm² ou AWG. A seção participa do título padronizado do cabo.</p></div>
+            <div class="help-info-card"><strong><span>3</span> Cores individuais</strong><p>Selecione uma cor sugerida ou digite outra para cada via. Todas devem ser preenchidas antes da geração.</p></div>
+            <div class="help-callout">Em sensores, primeiro responda se existe cabo integrado. O detalhamento das vias aparece somente quando a resposta for <strong>SIM</strong>.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="5" hidden>
+        <span class="help-step-eyebrow">Etapa 5 de 8 · EPLAN</span>
+        <h3>Informe o cadastro e trate a ausência de macros</h3>
+        <p class="help-step-intro">O fluxo do EPLAN é condicional: a segunda pergunta aparece somente quando o produto possui cadastro no Data Portal. Se a Macro 3D não existir, o arquivo STEP passa a ser obrigatório. Quando a Macro 3D estiver disponível, o envio de STEP 3D fica bloqueado.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Fluxograma de decisao do EPLAN Data Portal">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#F6F9FC" stroke="#D3E9F7"/>
+              <g font-family="Segoe UI,Arial" text-anchor="middle">
+                <rect x="225" y="30" width="270" height="54" rx="12" fill="#fff" stroke="#0091D6" stroke-width="2"/><text x="360" y="53" fill="#13202F" font-size="13" font-weight="700">Possui cadastro no EPLAN</text><text x="360" y="70" fill="#13202F" font-size="13" font-weight="700">Data Portal?</text>
+                <path d="M300 84v42H170v24M420 84v42h130v24" fill="none" stroke="#8995A8" stroke-width="2"/>
+                <text x="277" y="107" fill="#DC2626" font-size="11" font-weight="700">NÃO</text><text x="443" y="107" fill="#15803D" font-size="11" font-weight="700">SIM</text>
+                <rect x="74" y="150" width="192" height="58" rx="12" fill="#fff" stroke="#CFD9E6"/><text x="170" y="174" fill="#13202F" font-size="13" font-weight="700">Continuar sem cadastro</text><text x="170" y="192" fill="#54627A" font-size="11">Nenhuma macro exigida</text>
+                <rect x="454" y="150" width="192" height="58" rx="12" fill="#fff" stroke="#0091D6" stroke-width="2"/><text x="550" y="174" fill="#13202F" font-size="13" font-weight="700">Possui Macro 3D?</text><text x="550" y="192" fill="#54627A" font-size="11">Confirme a disponibilidade</text>
+                <path d="M512 208v34H430v22M588 208v34h74v22" fill="none" stroke="#8995A8" stroke-width="2"/>
+                <text x="488" y="232" fill="#DC2626" font-size="11" font-weight="700">NÃO</text><text x="612" y="232" fill="#15803D" font-size="11" font-weight="700">SIM</text>
+                <rect x="342" y="264" width="176" height="42" rx="11" fill="#FEF6E7" stroke="#F6D38A"/><text x="430" y="290" fill="#B45309" font-size="12" font-weight="800">ANEXAR STEP / STP 3D</text>
+                <rect x="574" y="264" width="112" height="42" rx="11" fill="#ECFDF3" stroke="#A6F0C6"/><text x="630" y="290" fill="#15803D" font-size="12" font-weight="800">COMPLETO</text>
+              </g>
+            </svg>
+            <figcaption>A exigência do STEP e ativada automaticamente conforme as respostas.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Cadastro no portal</strong><p>Responda se o item pode ser localizado no EPLAN Data Portal. Não é necessário informar link.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Macro 3D disponível</strong><p>Quando houver cadastro, confirme se ele inclui a representação 3D necessária ao projeto.</p></div>
+            <div class="help-info-card"><strong><span>3</span> STEP substituto</strong><p>Sem a Macro 3D, associe um arquivo .STEP ou .STP na área de documentos antes de salvar. Com Macro 3D, o envio de STEP 3D fica bloqueado.</p></div>
+            <div class="help-callout warn">O sistema bloqueia o salvamento dos anexos enquanto um STEP obrigatório estiver ausente.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="6" hidden>
+        <span class="help-step-eyebrow">Etapa 6 de 8 · Documentos</span>
+        <h3>Associe arquivos e grave a estrutura na pasta CADASTRO DE MATERIAIS</h3>
+        <p class="help-step-intro">Manual, orçamento, desenho técnico e modelo 3D ficam associados ao formulário durante a sessão. Ao salvar, a aplicação cria a hierarquia do produto e do título dentro do diretório autorizado.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Cartoes de anexos e estrutura de pastas CADASTRO DE MATERIAIS, tipo de produto e título">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#fff" stroke="#CFD9E6"/>
+              <text x="32" y="46" fill="#0B4E86" font-size="14" font-weight="800">DOCUMENTOS ANEXOS</text>
+              <g font-family="Segoe UI,Arial">
+                <g transform="translate(32 65)"><rect width="200" height="91" rx="12" fill="#F6F9FC" stroke="#D3E9F7"/><circle cx="29" cy="28" r="15" fill="#E8F4FB"/><path d="M24 21h10v16H24z" fill="none" stroke="#0064A8" stroke-width="2"/><text x="53" y="27" fill="#13202F" font-size="12" font-weight="700">Manual do Fabricante</text><text x="53" y="44" fill="#15803D" font-size="10">manual_produto.pdf</text><rect x="17" y="61" width="166" height="20" rx="6" fill="#ECFDF3" stroke="#A6F0C6"/><text x="100" y="75" text-anchor="middle" fill="#15803D" font-size="10" font-weight="700">ARQUIVO ASSOCIADO</text></g>
+                <g transform="translate(248 65)"><rect width="200" height="91" rx="12" fill="#F6F9FC" stroke="#CFD9E6"/><circle cx="29" cy="28" r="15" fill="#E8F4FB"/><path d="m22 35 14-14m-10 0h10v10" fill="none" stroke="#0064A8" stroke-width="2"/><text x="53" y="27" fill="#13202F" font-size="12" font-weight="700">Desenho Tecnico</text><text x="53" y="44" fill="#8995A8" font-size="10">Nenhum arquivo associado</text><rect x="17" y="61" width="166" height="20" rx="6" fill="#fff" stroke="#CFD9E6"/><text x="100" y="75" text-anchor="middle" fill="#54627A" font-size="10" font-weight="700">ASSOCIAR ARQUIVO</text></g>
+                <g transform="translate(464 65)"><rect width="224" height="91" rx="12" fill="#FEF6E7" stroke="#F6D38A"/><circle cx="29" cy="28" r="15" fill="#FFF9EC"/><path d="m29 18 10 6-10 6-10-6zM19 31l10 6 10-6" fill="none" stroke="#B45309" stroke-width="2"/><text x="53" y="27" fill="#13202F" font-size="12" font-weight="700">Arquivo 3D</text><text x="53" y="44" fill="#B45309" font-size="10">STEP necessário neste caso</text><rect x="17" y="61" width="190" height="20" rx="6" fill="#fff" stroke="#F6D38A"/><text x="112" y="75" text-anchor="middle" fill="#B45309" font-size="10" font-weight="700">ASSOCIAR STEP / STP</text></g>
+              </g>
+              <path d="M360 169v28" stroke="#0091D6" stroke-width="3"/><path d="m353 190 7 7 7-7" fill="none" stroke="#0091D6" stroke-width="3"/>
+              <g font-family="Segoe UI,Arial">
+                <rect x="80" y="210" width="560" height="84" rx="14" fill="#F6F9FC" stroke="#D3E9F7"/>
+                <path d="M108 232h36l10 10h68v32H108z" fill="#E8F4FB" stroke="#0064A8" stroke-width="2"/><text x="165" y="263" text-anchor="middle" fill="#0B4E86" font-size="9" font-weight="800">CADASTRO DE MATERIAIS</text>
+                <path d="M233 252h35m-8-7 8 7-8 7" fill="none" stroke="#8995A8" stroke-width="2"/>
+                <path d="M282 232h58l10 10h72v32H282z" fill="#E8F4FB" stroke="#0064A8" stroke-width="2"/><text x="352" y="263" text-anchor="middle" fill="#0B4E86" font-size="12" font-weight="800">DISJUNTOR</text>
+                <path d="M433 252h35m-8-7 8 7-8 7" fill="none" stroke="#8995A8" stroke-width="2"/>
+                <path d="M482 232h66l10 10h58v32H482z" fill="#ECFDF3" stroke="#15803D" stroke-width="2"/><text x="549" y="256" text-anchor="middle" fill="#15803D" font-size="11" font-weight="800">TÍTULO SAP</text><text x="549" y="270" text-anchor="middle" fill="#15803D" font-size="9">arquivos salvos</text>
+              </g>
+            </svg>
+            <figcaption>Estrutura automática: CADASTRO DE MATERIAIS \ Tipo do produto \ Título gerado.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Associe os arquivos</strong><p>O nome aparece no próprio cartão. Você pode remover ou substituir o documento antes do salvamento.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Gere o título</strong><p>O nome da última pasta é obtido automaticamente do título SAP; ele não deve ser digitado manualmente.</p></div>
+            <div class="help-info-card"><strong><span>3</span> Autorize a pasta raiz</strong><p>Na primeira gravação, selecione a pasta <code>CADASTRO DE MATERIAIS</code> na rede (sem entrar em subpastas). Nas próximas vezes, a autorização é reutilizada automaticamente.</p></div>
+            <div class="help-callout warn">Se o HTML aberto diretamente pelo fileserver não exibir o seletor, abra uma cópia local, por exemplo em Downloads. O destino dos anexos continua sendo a rede.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="7" hidden>
+        <span class="help-step-eyebrow">Etapa 7 de 8 · Resultado e fornecedor</span>
+        <h3>Gere, revise, copie ou envie o formulário</h3>
+        <p class="help-step-intro">Depois da validação, a aplicação entrega os três dados centrais do cadastro: descrição curta, MATKL e descrição longa. Quando faltarem informações técnicas, exporte um formulário para o fabricante.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Resultado SAP com título, MATKL, descrição e fluxo do formulário do fornecedor">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#F6F9FC" stroke="#D3E9F7"/>
+              <rect x="32" y="32" width="414" height="266" rx="14" fill="#fff" stroke="#A6F0C6" stroke-width="2"/>
+              <text x="54" y="64" fill="#15803D" font-size="14" font-weight="800">RESULTADO · PRONTO PARA SAP</text>
+              <text x="54" y="94" fill="#54627A" font-size="10" font-weight="700">DESCRIÇÃO CURTA · MÁXIMO 40 CARACTERES</text>
+              <rect x="54" y="105" width="370" height="42" rx="9" fill="#F6F9FC" stroke="#CFD9E6"/><text x="69" y="131" fill="#0B4E86" font-size="12" font-weight="700">CABO BLINDADO 7X22AWG</text><rect x="368" y="116" width="43" height="20" rx="10" fill="#ECFDF3"/><text x="389" y="130" text-anchor="middle" fill="#15803D" font-size="9" font-weight="800">24/40</text>
+              <text x="54" y="172" fill="#54627A" font-size="10" font-weight="700">GRUPO DE MATERIAIS</text><rect x="54" y="181" width="190" height="31" rx="8" fill="#E8F4FB" stroke="#D3E9F7"/><text x="149" y="201" text-anchor="middle" fill="#0B4E86" font-size="11" font-weight="800">ELE-CABO · CABOS</text>
+              <text x="54" y="236" fill="#54627A" font-size="10" font-weight="700">DESCRIÇÃO LONGA</text><rect x="54" y="246" width="370" height="34" rx="8" fill="#F6F9FC" stroke="#CFD9E6"/><text x="69" y="267" fill="#13202F" font-size="10">TIPO · VIAS · SEÇÃO · CORES · FABRICANTE...</text>
+              <path d="M458 164h42m-9-8 9 8-9 8" fill="none" stroke="#0091D6" stroke-width="3"/>
+              <rect x="512" y="70" width="176" height="188" rx="14" fill="#fff" stroke="#CFD9E6"/>
+              <rect x="512" y="70" width="176" height="42" rx="14" fill="#0064A8"/><path d="M512 98h176v14H512z" fill="#0064A8"/><text x="600" y="96" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">FORMULARIO</text>
+              <text x="530" y="137" fill="#54627A" font-size="10" font-weight="700">FABRICANTE *</text><rect x="530" y="145" width="140" height="28" rx="7" fill="#F6F9FC" stroke="#CFD9E6"/>
+              <text x="530" y="195" fill="#54627A" font-size="10" font-weight="700">MODELO *</text><rect x="530" y="203" width="140" height="28" rx="7" fill="#F6F9FC" stroke="#CFD9E6"/>
+              <rect x="530" y="239" width="140" height="30" rx="8" fill="#15803D"/><text x="600" y="258" text-anchor="middle" fill="#fff" font-size="10" font-weight="800">EXPORTAR JSON</text>
+            </svg>
+            <figcaption>O fornecedor preenche os mesmos campos e devolve um JSON importável.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Gerar descrição</strong><p>Revise o contador do título. O limite SAP de 40 caracteres continua sendo aplicado automaticamente.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Copiar e recuperar</strong><p>Use os botões de cópia. Os resultados gerados na sessão aparecem no histórico e podem ser restaurados.</p></div>
+            <div class="help-info-card"><strong><span>3</span> Consultar o fabricante</strong><p>Exporte o HTML, envie-o ao fornecedor e receba o JSON. Depois, importe esse JSON na tela principal e gere o resultado.</p></div>
+            <div class="help-callout ok">O formulário exportado possui as mesmas regras condicionais, unidades, validações e campos de cores por via do sistema principal.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="help-step" data-help-step="8" hidden>
+        <span class="help-step-eyebrow">Etapa 8 de 8 · Produtos e regras</span>
+        <h3>Crie novos produtos sem alterar os originais</h3>
+        <p class="help-step-intro">O gerenciador permite modelar um novo tipo de material com campos, obrigatoriedade, exemplos, sugestões, unidades, condições e ordem de descrição. As regras ficam salvas no navegador e podem ser transportadas em backup.</p>
+        <div class="help-step-layout">
+          <figure class="help-figure">
+            <svg viewBox="0 0 720 330" role="img" aria-label="Editor de produto com título por variáveis, campos e botões de backup">
+              <rect x="12" y="12" width="696" height="306" rx="18" fill="#fff" stroke="#CFD9E6"/>
+              <rect x="12" y="12" width="696" height="54" rx="18" fill="#0064A8"/><path d="M12 48h696v18H12z" fill="#0064A8"/>
+              <text x="36" y="46" fill="#fff" font-size="16" font-weight="800">PRODUTOS E REGRAS DE NEGOCIO</text>
+              <text x="36" y="94" fill="#54627A" font-size="11" font-weight="700">NOME DO PRODUTO</text><rect x="36" y="102" width="256" height="38" rx="8" fill="#F6F9FC" stroke="#CFD9E6"/><text x="51" y="126" fill="#13202F" font-size="12">Fonte de Alimentação Auxiliar</text>
+              <text x="310" y="94" fill="#54627A" font-size="11" font-weight="700">MATKL</text><rect x="310" y="102" width="150" height="38" rx="8" fill="#F6F9FC" stroke="#CFD9E6"/><text x="325" y="126" fill="#13202F" font-size="12">ELE-FONT</text>
+              <text x="36" y="169" fill="#54627A" font-size="11" font-weight="700">MODELO DO TÍTULO</text><rect x="36" y="177" width="632" height="42" rx="8" fill="#E8F4FB" stroke="#D3E9F7"/><text x="52" y="203" fill="#0B4E86" font-size="12" font-weight="700">FONTE {{potencia}} {{tensaoSaida}} {{fabricante}}</text>
+              <g font-family="Segoe UI,Arial">
+                <rect x="36" y="238" width="190" height="48" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="52" y="258" fill="#13202F" font-size="11" font-weight="700">Campo: Potência *</text><text x="52" y="275" fill="#54627A" font-size="9">Unidade · W / kW</text>
+                <rect x="240" y="238" width="190" height="48" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="256" y="258" fill="#13202F" font-size="11" font-weight="700">Campo: Tensão de Saída *</text><text x="256" y="275" fill="#54627A" font-size="9">Condição · opcional</text>
+                <rect x="444" y="238" width="108" height="48" rx="10" fill="#0064A8"/><text x="498" y="267" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">SALVAR</text>
+                <rect x="560" y="238" width="108" height="48" rx="10" fill="#F6F9FC" stroke="#CFD9E6"/><text x="614" y="259" text-anchor="middle" fill="#222A38" font-size="10" font-weight="700">EXPORTAR</text><text x="614" y="274" text-anchor="middle" fill="#222A38" font-size="10" font-weight="700">BACKUP</text>
+              </g>
+            </svg>
+            <figcaption>Variáveis entre chaves inserem os valores dos campos no título.</figcaption>
+          </figure>
+          <div class="help-info">
+            <div class="help-info-card"><strong><span>1</span> Defina a identidade</strong><p>Informe nome, identificador interno e MATKL. O identificador deve ser único e não deve conter espaços.</p></div>
+            <div class="help-info-card"><strong><span>2</span> Modele título e descrição</strong><p>Use variáveis como <code>{{modelo}}</code>. Escolha quais campos entram na descrição e organize a ordem de saída.</p></div>
+            <div class="help-info-card"><strong><span>3</span> Configure cada campo</strong><p>Defina exemplo, obrigatoriedade, sugestões, unidade e condição baseada na resposta de outro campo.</p></div>
+            <div class="help-info-card"><strong><span>4</span> Proteja as regras</strong><p>Exporte um backup JSON regularmente. A importação permite restaurar ou levar os produtos personalizados para outro computador.</p></div>
+            <div class="help-callout ok"><strong>Pronto:</strong> feche este manual e comece escolhendo um grupo de material. Você pode reabrir a ajuda pelo botão <strong>?</strong> a qualquer momento.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="help-footer">
+      <div class="help-progress-track" aria-hidden="true"><div class="help-progress-bar" id="ajudaProgresso"></div></div>
+      <div class="help-controls">
+        <button type="button" class="btn btn-secondary help-nav-btn" id="ajudaAnterior" onclick="moverAjuda(-1)">Anterior</button>
+        <div class="help-range-wrap">
+          <label for="ajudaControle">Etapa</label>
+          <input class="help-range" type="range" id="ajudaControle" min="1" max="8" step="1" value="1" oninput="mostrarEtapaAjuda(this.value)" aria-label="Selecionar etapa do manual">
+          <span class="help-range-count" id="ajudaContador" aria-live="polite">1 / 8</span>
+        </div>
+        <button type="button" class="btn btn-primary help-nav-btn" id="ajudaProxima" onclick="moverAjuda(1)">Próxima</button>
+      </div>
+      <div class="help-keyboard">Navegue também com <kbd>←</kbd> <kbd>→</kbd> e feche com <kbd>Esc</kbd>.</div>
+    </footer>
+  </div>
+</dialog>
+
+<datalist id="listaUnidadesConfiguraveis">
+  <option value="V"></option><option value="VAC"></option><option value="VDC"></option>
+  <option value="A"></option><option value="MA"></option><option value="KA"></option>
+  <option value="W"></option><option value="KW"></option><option value="VA"></option><option value="KVA"></option>
+  <option value="HZ"></option><option value="KHZ"></option><option value="MM"></option><option value="MM²"></option>
+  <option value="M"></option><option value="G"></option><option value="KG"></option><option value="°C"></option>
+  <option value="MS"></option><option value="S"></option><option value="%"></option><option value="RPM"></option>
+</datalist>
+
+<footer class="rodape">
+  <p>Gerador de Materiais SAP V1.0 | Autor: Automação e Controle | Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a></p>
+</footer>
+
+<script type="module" src="/js/sap-init.js?v=sap-admin-20261104"></script>
+</body>
+</html>

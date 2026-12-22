@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparador de Lista de Material | Portal Automação</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root {
+    --navy:#222A38;
+    --brand:#0091D6;
+    --brand-600:#007CC5;
+    --brand-700:#0064A8;
+    --brand-800:#0B4E86;
+    --brand-050:#E8F4FB;
+    --brand-100:#D3E9F7;
+    --ink:#13202F;
+    --muted:#54627A;
+    --faint:#8995A8;
+    --line:#E4EAF1;
+    --line-strong:#CFD9E6;
+    --surface:#FFFFFF;
+    --surface-2:#F6F9FC;
+    --bg:#E9EEF4;
+    --danger:#D63031;
+    --danger-050:#FDECEC;
+    --success:#0AA06E;
+    --success-050:#E6F6EF;
+    --warn:#B7791F;
+    --warn-050:#FFF7E0;
+    --grid-ink:#0E1726;
+    --shadow-sm:0 2px 6px rgba(15,30,55,.05);
+    --shadow-md:0 4px 14px rgba(15,30,55,.06);
+    --font-sans:'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-mono:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r-lg:12px;
+    --r-xl:16px;
+    --footer-height:48px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html, body { height:100%; }
+  body {
+    font-family:var(--font-sans);
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  main.container {
+    width:95%;
+    max-width:1280px;
+    margin:0 auto;
+    padding:22px 0 calc(var(--footer-height) + 40px);
+    flex:1;
+  }
+
+  /* =========================================================
+     HEADER PRIX (mesmo padrao OMP): eyebrow + h1 + subtitle
+     + logo Prix a direita
+     ========================================================= */
+  #main-header.header {
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:22px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r-xl);
+    padding:18px 26px;
+    box-shadow:var(--shadow-md);
+    overflow:hidden;
+    margin-bottom:20px;
+  }
+  #main-header.header::before {
+    content:"";
+    position:absolute;
+    left:0; top:0; bottom:0;
+    width:5px;
+    background:linear-gradient(180deg, var(--brand), var(--brand-700));
+  }
+  .header-info { min-width:0; flex:1 1 auto; }
+  .header-info .eyebrow {
+    font-size:11px; font-weight:700; letter-spacing:1.8px;
+    text-transform:uppercase; color:var(--brand-700); margin-bottom:6px;
+  }
+  .header-info h1 {
+    margin:0;
+    font-size:clamp(22px, 3vw, 30px);
+    font-weight:800; letter-spacing:-0.6px;
+    color:var(--ink); line-height:1.15;
+  }
+  .header-info .subtitle {
+    margin-top:6px;
+    color:var(--muted);
+    font-size:13.5px;
+  }
+  .logo-wrap {
+    flex:0 1 267px;
+    width:min(267px, 38%);
+    min-width:190px;
+    display:flex; justify-content:flex-end;
+  }
+  .logo {
+    width:100%; height:auto;
+    max-height:142px;
+    object-fit:contain;
+    display:block;
+  }
+  @media (max-width: 600px) {
+    #main-header.header { flex-wrap:wrap; gap:14px; }
+    .logo-wrap { width:210px; justify-content:flex-start; }
+  }
+
+  /* Callout */
+  .callout {
+    background:var(--brand-050);
+    border:1px solid var(--brand-100);
+    color:var(--brand-800);
+    padding:12px 16px;
+    border-radius:12px;
+    font-size:13px;
+    margin-bottom:18px;
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .callout svg { flex:0 0 auto; width:18px; height:18px; margin-top:1px; }
+
+  /* Grid de listas */
+  .lists-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-bottom:20px;
+  }
+  @media (max-width: 900px) { .lists-grid { grid-template-columns:1fr; } }
+
+  .card {
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r-xl);
+    padding:20px 20px 18px;
+    box-shadow:var(--shadow-md);
+  }
+  .card-head {
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:6px;
+  }
+  .card-head .dot {
+    width:10px; height:10px; border-radius:50%;
+    background:linear-gradient(180deg, var(--brand), var(--brand-700));
+  }
+  .card-head h2 {
+    font-size:15px; font-weight:800; color:var(--navy);
+    letter-spacing:.2px;
+  }
+  .card-sub {
+    font-size:12px; color:var(--muted);
+    margin:0 0 14px;
+  }
+
+  /* Slot de arquivo */
+  .file-slot {
+    border:1px dashed var(--line-strong);
+    border-radius:12px;
+    padding:12px 12px;
+    margin-bottom:10px;
+    background:var(--surface-2);
+    transition:border-color .15s, background .15s;
+  }
+  .file-slot.has-file {
+    background:#fff;
+    border-style:solid;
+    border-color:var(--brand-100);
+    box-shadow:0 2px 8px rgba(0,100,168,.06);
+  }
+  .file-slot .slot-label {
+    font-size:11.5px; font-weight:700; color:var(--muted);
+    letter-spacing:.6px; text-transform:uppercase; margin-bottom:6px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .file-slot .slot-row {
+    display:flex; gap:8px; align-items:center;
+    flex-wrap:wrap;
+  }
+  .file-input-wrap {
+    flex:1; min-width:0;
+    position:relative;
+    display:inline-flex; align-items:center;
+    gap:8px;
+    padding:8px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:9px;
+    font-size:13px; color:var(--ink);
+    cursor:pointer;
+    overflow:hidden;
+  }
+  .file-input-wrap:hover { border-color:var(--brand-100); background:var(--brand-050); }
+  .file-input-wrap input[type="file"] {
+    position:absolute; inset:0;
+    opacity:0; cursor:pointer;
+  }
+  .file-input-wrap svg { width:16px; height:16px; color:var(--brand-700); flex:0 0 auto; }
+  .file-input-wrap .filename {
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    flex:1; min-width:0;
+  }
+  .file-input-wrap .filename.empty { color:var(--faint); font-weight:500; }
+
+  /* Botao */
+  .btn {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:8px 12px;
+    border-radius:9px;
+    font-family:inherit;
+    font-weight:700; font-size:12.5px;
+    letter-spacing:.2px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:background .15s, transform .1s, box-shadow .15s, border-color .15s;
+    text-decoration:none; color:inherit;
+    background:#fff;
+  }
+  .btn svg { width:14px; height:14px; }
+  .btn-ghost {
+    background:#fff; border-color:var(--line); color:var(--ink);
+  }
+  .btn-ghost:hover {
+    background:var(--brand-050); border-color:var(--brand-100); color:var(--brand-800);
+  }
+  .btn-ghost[disabled] { opacity:.55; cursor:not-allowed; }
+  .btn-primary {
+    background:linear-gradient(180deg, var(--brand), var(--brand-700));
+    border-color:var(--brand-700);
+    color:#fff;
+    box-shadow:0 6px 16px rgba(0,100,168,.24);
+    padding:10px 18px;
+    font-size:13px;
+  }
+  .btn-primary:hover:not([disabled]) {
+    background:linear-gradient(180deg, var(--brand-600), var(--brand-700));
+    transform:translateY(-1px);
+    box-shadow:0 10px 22px rgba(0,100,168,.30);
+  }
+  .btn-primary[disabled] {
+    opacity:.55; cursor:not-allowed; box-shadow:none;
+  }
+  .btn-danger-ghost {
+    background:#fff; border-color:var(--line); color:var(--danger);
+  }
+  .btn-danger-ghost:hover { background:var(--danger-050); border-color:#F4C7C7; }
+
+  /* Info do arquivo carregado */
+  .file-info {
+    margin-top:10px;
+    padding:10px 12px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:10px;
+    display:none;
+  }
+  .file-slot.has-file .file-info { display:block; }
+  .file-info .badge-row {
+    display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+    margin-bottom:8px;
+  }
+  .badge {
+    display:inline-flex; align-items:center; gap:6px;
+    padding:4px 10px;
+    border-radius:999px;
+    font-size:11.5px; font-weight:700;
+    letter-spacing:.3px;
+    border:1px solid transparent;
+  }
+  .badge svg { width:12px; height:12px; }
+  .badge.eplan   { background:var(--brand-050); color:var(--brand-800); border-color:var(--brand-100); }
+  .badge.autocad { background:#F1EBFB; color:#4B2AB3; border-color:#DCCEF5; }
+  .badge.err     { background:var(--danger-050); color:var(--danger); border-color:#F4C7C7; }
+  .badge.ok      { background:var(--success-050); color:var(--success); border-color:#BFE9D6; }
+  .badge.muted   { background:var(--surface-2); color:var(--muted); border-color:var(--line); }
+
+  .file-info .info-text {
+    font-size:12px; color:var(--muted);
+  }
+  .file-info .info-text b { color:var(--ink); font-weight:700; }
+  .file-info .err-detail {
+    font-size:12px; color:var(--danger); margin-top:4px;
+  }
+
+  .file-preview {
+    margin-top:8px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    overflow:hidden;
+    max-height:130px;
+    overflow-y:auto;
+    font-size:11.5px;
+  }
+  .file-preview table { width:100%; border-collapse:collapse; }
+  .file-preview th {
+    background:var(--surface-2);
+    color:var(--muted);
+    text-align:left; padding:5px 8px;
+    font-weight:700; font-size:10.5px;
+    letter-spacing:.4px; text-transform:uppercase;
+    border-bottom:1px solid var(--line);
+    position:sticky; top:0;
+  }
+  .file-preview td {
+    padding:4px 8px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+  }
+  .file-preview tr:last-child td { border-bottom:none; }
+
+  /* Barra de acoes */
+  .actions {
+    display:flex; flex-wrap:wrap; gap:8px;
+    padding:14px 16px;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r-xl);
+    box-shadow:var(--shadow-md);
+    margin-bottom:20px;
+    align-items:center;
+  }
+  .actions .spacer { flex:1; }
+
+  /* Resultado */
+  #result:empty { display:none; }
+  .result-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+  }
+  @media (max-width: 900px) { .result-grid { grid-template-columns:1fr; } }
+  .result-card {
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--r-xl);
+    padding:18px 18px 14px;
+    box-shadow:var(--shadow-md);
+  }
+  .result-card h3 {
+    font-size:15px; font-weight:800;
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:12px;
+  }
+  .result-card h3 .r-badge {
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:26px; height:22px; padding:0 8px;
+    border-radius:999px;
+    font-size:11.5px; font-weight:800;
+  }
+  .result-card.removidos h3 { color:var(--danger); }
+  .result-card.removidos h3 .r-badge { background:var(--danger-050); color:var(--danger); }
+  .result-card.incluidos h3 { color:var(--success); }
+  .result-card.incluidos h3 .r-badge { background:var(--success-050); color:var(--success); }
+
+  .result-table-wrap { max-height:420px; overflow:auto; border:1px solid var(--line); border-radius:10px; }
+  .result-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .result-table th {
+    position:sticky; top:0;
+    background:var(--navy);
+    color:#fff;
+    text-align:left;
+    padding:9px 10px;
+    font-weight:700; font-size:12px;
+    letter-spacing:.3px;
+  }
+  .result-table td {
+    padding:8px 10px;
+    border-bottom:1px solid var(--line);
+    color:var(--ink);
+  }
+  .result-table tr:nth-child(even) td { background:var(--surface-2); }
+  .result-table tr:last-child td { border-bottom:none; }
+  .result-empty { color:var(--muted); font-style:italic; font-size:13px; padding:14px; text-align:center; }
+
+  /* Toast */
+  .toast {
+    position:fixed;
+    bottom:calc(var(--footer-height) + 16px);
+    right:20px;
+    background:var(--navy);
+    color:#fff;
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13px; font-weight:600;
+    box-shadow:0 10px 30px rgba(15,30,55,.24);
+    opacity:0; pointer-events:none;
+    transform:translateY(6px);
+    transition:opacity .2s, transform .2s;
+    z-index:9999;
+    max-width:360px;
+  }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.err { background:var(--danger); }
+  .toast.ok  { background:var(--success); }
+
+  /* Rodape */
+  .rodape {
+    position:fixed;
+    left:0; bottom:0;
+    width:100%;
+    height:var(--footer-height);
+    background:linear-gradient(180deg, #28313F, var(--grid-ink));
+    color:#C5D0DE;
+    font-size:12.5px;
+    letter-spacing:.2px;
+    border-top:1px solid rgba(255,255,255,.07);
+    box-shadow:0 -6px 18px rgba(15,30,55,.16);
+    text-align:center;
+    padding:0 16px;
+    display:flex; align-items:center; justify-content:center;
+    z-index:100;
+  }
+  .rodape p { margin:0; line-height:1.35; }
+  .rodape a { color:#56C2EE; font-weight:600; text-decoration:none; }
+  .rodape a:hover { text-decoration:underline; }
+
+  @media (max-width: 700px) {
+    :root { --footer-height:64px; }
+    .rodape { padding:6px 12px; font-size:12.5px; }
+  }
+</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/application-theme.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/application-help.css?v=20261207-manual">
+</head>
+<body>
+<script type="module" src="/js/other-app-init.js?v=20261207-manual"></script>
+
+
+<main class="container">
+
+  <header id="main-header" class="header">
+    <div class="header-info">
+      <div class="eyebrow">Toledo do Brasil · PRIX · Portal de Aplicações</div>
+      <h1>Comparador de Lista de Material</h1>
+      <p class="subtitle">Compare a lista antiga com a nova e obtenha exatamente o que foi <b>incluído</b> e <b>removido</b>.</p>
+    </div>
+    <div class="logo-wrap">
+      <img class="logo" src="/omp-assets/logo-prix-header.webp" alt="Logo Prix" onerror="this.style.display='none'">
+    </div>
+  </header>
+
+  <div class="callout">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <div>
+      <b>Detecção automática.</b> Anexe as listas do <b>Eplan</b> ou do <b>AutoCAD</b> e o sistema identifica o formato sozinho.
+    </div>
+  </div>
+
+  <div class="lists-grid">
+    <!-- LISTA ANTIGA -->
+    <section class="card">
+      <div class="card-head">
+        <span class="dot"></span>
+        <h2>Lista Antiga</h2>
+      </div>
+      <p class="card-sub">Situação existente (antes da atualização). Aceita 1 ou 2 arquivos (ex.: Painel + Campo).</p>
+
+      <div class="file-slot" data-slot="A1"></div>
+      <div class="file-slot" data-slot="A2"></div>
+    </section>
+
+    <!-- LISTA NOVA -->
+    <section class="card">
+      <div class="card-head">
+        <span class="dot"></span>
+        <h2>Lista Nova</h2>
+      </div>
+      <p class="card-sub">Nova situação (depois da atualização). Aceita 1 ou 2 arquivos (ex.: Painel + Campo).</p>
+
+      <div class="file-slot" data-slot="B1"></div>
+      <div class="file-slot" data-slot="B2"></div>
+    </section>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" id="btnCompare" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 3 21 3 21 7"/><line x1="14" y1="10" x2="21" y2="3"/><polyline points="7 21 3 21 3 17"/><line x1="10" y1="14" x2="3" y2="21"/></svg>
+      <span>Comparar</span>
+    </button>
+    <button class="btn btn-ghost" id="btnClear">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      <span>Limpar resultado</span>
+    </button>
+    <div class="spacer"></div>
+    <button class="btn btn-ghost" id="btnDownloadTxt" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Baixar TXT</span>
+    </button>
+    <button class="btn btn-ghost" id="btnCopyEmail" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+      <span>Copiar (e-mail)</span>
+    </button>
+    <button class="btn btn-ghost" id="btnCopyTxt" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span>Copiar (texto)</span>
+    </button>
+  </div>
+
+  <div id="result"></div>
+
+</main>
+
+<footer class="rodape">
+  <p>Comparador de Lista de Material - Toledo do Brasil - Prix · V1.0 |
+    Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a>
+  </p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ============================================================
+  // Estado por slot
+  //   file, workbook, sheetName, headers, rows
+  //   items  -> lista ja normalizada [{codigo, descricao, quantidade, unidade}]
+  //   format -> "eplan" | "autocad" | "error"
+  //   error  -> string
+  // ============================================================
+  const SLOTS = ["A1", "A2", "B1", "B2"];
+  const SLOT_LABEL = { A1: "Painel", A2: "Campo", B1: "Painel", B2: "Campo" };
+
+  const state = {};
+  SLOTS.forEach(s => state[s] = emptySlot());
+
+  let diffText = "";
+  let _retirados = [];
+  let _incluidos = [];
+
+  function emptySlot() {
+    return { file:null, workbook:null, sheetName:null,
+      headers:[], rows:[], items:[], format:null, error:null, preview:[] };
+  }
+
+  function normalize(s) {
+    return String(s || "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().trim();
+  }
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+  function toast(msg, kind) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = "toast show " + (kind || "");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.className = "toast " + (kind || ""); }, 2600);
+  }
+
+  function parseQty(v) {
+    if (v === null || v === undefined || v === "") return 0;
+    if (typeof v === "number") return v;
+    let s = String(v).trim();
+    if (/,\d+$/.test(s) && /\./.test(s)) s = s.replace(/\./g, "");
+    s = s.replace(",", ".");
+    const n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+  function round3(n) { return Math.round(n * 1000) / 1000; }
+  function formatQty(n) {
+    if (Number.isInteger(n)) return String(n);
+    return String(round3(n));
+  }
+
+  // ============================================================
+  // Deteccao de coluna por padroes de cabecalho
+  // ============================================================
+  const PATTERNS = {
+    code: [/^codigo$/, /^cod$/, /^cod\./, /^codigo\b/, /material/, /sku/, /part[\s_-]*number/, /partno/, /^tag$/, /^item$/],
+    desc: [/^descricao$/, /descricao/, /descric/, /^desc\b/, /especifica/, /denomina/],
+    qty:  [/^quantidade$/, /^qtd$/, /^qtde$/, /^qty$/, /^quant\b/, /quantidade/, /qtd/],
+    unit: [/^unidade$/, /^unid$/, /^un$/, /^und$/, /^u\.m\.$/, /^um$/, /^uom$/, /unidade/],
+  };
+  function matchPattern(norm, key) {
+    return PATTERNS[key].some(rx => rx.test(norm));
+  }
+
+  // ============================================================
+  // Leitura + interpretacao do Excel
+  // ============================================================
+  function readWorkbook(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          resolve(XLSX.read(data, { type:"array" }));
+        } catch (err) { reject(err); }
+      };
+      reader.onerror = () => reject(new Error("Falha ao ler arquivo."));
+      reader.readAsArrayBuffer(file);
+    });
+  }
+
+  function findHeaderRow(aoa) {
+    // Percorre as primeiras linhas procurando algo com "codigo" + "descric"
+    const MAX = Math.min(aoa.length, 25);
+    let best = { idx:-1, score:-1 };
+    for (let i = 0; i < MAX; i++) {
+      const row = (aoa[i] || []).map(c => normalize(c));
+      const joined = row.join("|");
+      let score = 0;
+      if (/codigo|^cod$|material|item/.test(joined)) score += 2;
+      if (/descric|denomina|especifica/.test(joined)) score += 2;
+      if (/quantidade|^qtd\b|^qty\b/.test(joined))     score += 1;
+      if (/unidade|^un$|^und$|^u\.m\.$/.test(joined))  score += 1;
+      const nonEmpty = row.filter(c => c !== "").length;
+      if (nonEmpty < 2) score = 0;
+      if (score > best.score) best = { idx:i, score };
+    }
+    return best.score >= 3 ? best.idx : (best.idx >= 0 ? best.idx : 0);
+  }
+
+  function detectMapping(headers) {
+    const norm = headers.map(h => normalize(h));
+    const map = { code:-1, desc:-1, qty:-1, unit:-1 };
+    for (let i = 0; i < norm.length; i++) {
+      if (map.code < 0 && matchPattern(norm[i], "code")) { map.code = i; continue; }
+      if (map.desc < 0 && matchPattern(norm[i], "desc")) { map.desc = i; continue; }
+      if (map.qty  < 0 && matchPattern(norm[i], "qty"))  { map.qty  = i; continue; }
+      if (map.unit < 0 && matchPattern(norm[i], "unit")) { map.unit = i; continue; }
+    }
+    return map;
+  }
+
+  // Regex para "N XX" no mesmo campo — quantidade + unidade juntas.
+  //   "1 PC", "2,5 KG", "10 UN", "0.500 M"
+  const QTY_UNIT_RE = /^\s*([+-]?\d{1,3}(?:[.\s]\d{3})*(?:[.,]\d+)?|\d+(?:[.,]\d+)?)\s+([A-Za-zµΩ°%]{1,6})\s*$/;
+
+  function splitQtyUnit(cell) {
+    if (cell === null || cell === undefined) return null;
+    const s = String(cell).trim();
+    if (!s) return null;
+    const m = s.match(QTY_UNIT_RE);
+    if (!m) return null;
+    return { qty: parseQty(m[1]), unit: m[2].toUpperCase() };
+  }
+
+  function analyzeSheet(wb, sheetName) {
+    const ws = wb.Sheets[sheetName];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header:1, defval:"", raw:true });
+    if (!aoa.length) return { error:"Planilha vazia." };
+
+    const headerIdx = findHeaderRow(aoa);
+    const rawHeaders = aoa[headerIdx] || [];
+
+    // IMPORTANTE: nao truncar a lista de colunas usando apenas a linha de
+    // cabecalho, porque em exports do AutoCAD o cabecalho "QUANTIDADE" e
+    // uma celula mesclada (ex.: C1:D1), deixando a coluna D com header
+    // vazio mas com dados uteis ("PC") nas linhas abaixo. Contamos o
+    // maximo de colunas considerando TODAS as linhas.
+    let maxCols = rawHeaders.length;
+    const scanRows = aoa.slice(headerIdx, Math.min(aoa.length, headerIdx + 200));
+    for (const r of scanRows) {
+      if (r && r.length > maxCols) maxCols = r.length;
+    }
+    // Ignora colunas totalmente vazias no cabecalho E nos dados
+    while (maxCols > 0) {
+      const lastIdx = maxCols - 1;
+      const anyValue = scanRows.some(r => String((r && r[lastIdx]) ?? "").trim() !== "");
+      if (anyValue) break;
+      maxCols--;
+    }
+
+    const headers = [];
+    for (let i = 0; i < maxCols; i++) {
+      const v = String(rawHeaders[i] ?? "").trim();
+      headers.push(v || `Coluna ${i + 1}`);
+    }
+
+    const dataRows = aoa.slice(headerIdx + 1)
+      .map(r => {
+        const arr = (r || []).slice(0, maxCols);
+        while (arr.length < maxCols) arr.push("");
+        return arr;
+      })
+      .filter(r => r.some(c => String(c).trim() !== ""));
+
+    const map = detectMapping(headers);
+    // Sinaliza se a coluna de unidade foi identificada pelo próprio
+    // cabeçalho ("UNIDADE", "UN", etc.) — usado depois para diferenciar
+    // Eplan de AutoCAD com cabeçalho mesclado.
+    const unitFromHeader = map.unit >= 0;
+
+    if (map.code < 0 || map.desc < 0 || map.qty < 0) {
+      return {
+        error:"Não foi possível identificar Código, Descrição e Quantidade no cabeçalho.",
+        headers, rows:dataRows.slice(0, 3),
+      };
+    }
+
+    // Se não houve detecção de coluna de unidade pelo cabeçalho, tenta a
+    // coluna imediatamente à direita de Quantidade (comum em exports do
+    // AutoCAD onde o cabeçalho "QUANTIDADE" fica mesclado sobre 2 colunas
+    // e a unidade ocupa uma coluna sem nome).
+    let unitFromFallback = false;
+    if (map.unit < 0 && map.qty + 1 < headers.length) {
+      const candIdx = map.qty + 1;
+      const sample = dataRows.slice(0, Math.min(30, dataRows.length))
+        .map(r => String(r[candIdx] ?? "").trim())
+        .filter(v => v !== "");
+      if (sample.length >= 3) {
+        const unitLike = sample.filter(v => /^[A-Za-zµΩ°%]{1,6}$/.test(v)).length;
+        if (unitLike / sample.length >= 0.7) {
+          map.unit = candIdx;
+          unitFromFallback = true;
+        }
+      }
+    }
+
+    // Amostra a coluna de quantidade para decidir formato
+    const sampled = dataRows.slice(0, Math.min(30, dataRows.length))
+      .map(r => r[map.qty]).filter(v => String(v).trim() !== "");
+    const withUnit = sampled.filter(v => splitQtyUnit(v));
+    const asPure   = sampled.filter(v => !isNaN(parseQty(v)));
+    const combinedRatio = sampled.length ? withUnit.length / sampled.length : 0;
+    const pureRatio     = sampled.length ? asPure.length   / sampled.length : 0;
+
+    // Regra de decisão:
+    //  1) Se a célula de quantidade já tem "N XX" combinado (>60%) e o
+    //     cabeçalho NÃO tem coluna de unidade nomeada -> AutoCAD.
+    //  2) Se a unidade foi encontrada via fallback (coluna à direita sem
+    //     cabeçalho, cabeçalho "QUANTIDADE" mesclado) -> AutoCAD.
+    //  3) Se a unidade veio do cabeçalho ("UNIDADE"/"UN"/"UND") -> Eplan.
+    //  4) Senão, se a quantidade é numérica pura -> Eplan (sem unidade).
+    let format;
+    if (combinedRatio >= 0.6 && !unitFromHeader) {
+      format = "autocad";
+    } else if (unitFromFallback) {
+      format = "autocad";
+    } else if (unitFromHeader) {
+      format = "eplan";
+    } else if (pureRatio >= 0.6) {
+      format = "eplan";
+    } else {
+      return {
+        error:"Não foi possível determinar o formato da coluna de quantidade.",
+        headers, rows:dataRows.slice(0, 3), map, format:null,
+      };
+    }
+
+    // Monta os items normalizados
+    const items = [];
+    for (const r of dataRows) {
+      const codigo = String(r[map.code] ?? "").trim();
+      if (!codigo) continue;
+      const descricao = String(r[map.desc] ?? "").trim();
+      let qtd = 0, un = "";
+      if (format === "autocad") {
+        // Duas variantes do AutoCAD:
+        //   a) quantidade e unidade em MESMA celula ("1 PC") -> split
+        //   b) quantidade em uma coluna e unidade na coluna ao lado
+        //      (cabecalho "QUANTIDADE" mesclado sobre 2 colunas)
+        const parsed = splitQtyUnit(r[map.qty]);
+        if (parsed) {
+          qtd = parsed.qty; un = parsed.unit;
+        } else {
+          qtd = parseQty(r[map.qty]);
+          un  = map.unit >= 0 ? String(r[map.unit] ?? "").trim() : "";
+        }
+      } else {
+        qtd = parseQty(r[map.qty]);
+        un  = map.unit >= 0 ? String(r[map.unit] ?? "").trim() : "";
+      }
+      items.push({ codigo, descricao, quantidade: round3(qtd), unidade: un });
+    }
+
+    return {
+      format, map, headers,
+      rows: dataRows.slice(0, 3),
+      items,
+    };
+  }
+
+  function pickBestSheet(wb) {
+    // Escolhe a primeira aba que produzir items validos; senao, a primeira.
+    for (const name of wb.SheetNames) {
+      const r = analyzeSheet(wb, name);
+      if (!r.error && r.items && r.items.length) return { name, result:r };
+    }
+    const first = wb.SheetNames[0];
+    return { name:first, result:analyzeSheet(wb, first) };
+  }
+
+  // ============================================================
+  // Render por slot
+  // ============================================================
+  function renderSlot(slot) {
+    const el = document.querySelector(`.file-slot[data-slot="${slot}"]`);
+    const st = state[slot];
+    const hasFile = !!st.file;
+    el.classList.toggle("has-file", hasFile);
+
+    const label = SLOT_LABEL[slot];
+    const filename = st.file ? st.file.name : "";
+
+    let badgeHtml = "", infoHtml = "", errHtml = "", previewHtml = "";
+    if (hasFile) {
+      if (st.error) {
+        badgeHtml = badge("err", "iconAlert", "Formato não reconhecido");
+        errHtml = `<div class="err-detail">${escapeHtml(st.error)}</div>`;
+      } else if (st.format === "eplan") {
+        badgeHtml = badge("eplan", "iconGrid", "Formato: Eplan");
+        infoHtml = `<div class="info-text"><b>${st.items.length}</b> item(ns) identificado(s). Aba: <b>${escapeHtml(st.sheetName)}</b>.</div>`;
+      } else if (st.format === "autocad") {
+        badgeHtml = badge("autocad", "iconLayers", "Formato: AutoCAD");
+        infoHtml = `<div class="info-text"><b>${st.items.length}</b> item(ns) identificado(s). Aba: <b>${escapeHtml(st.sheetName)}</b>.</div>`;
+      }
+      previewHtml = renderPreview(st);
+    }
+
+    el.innerHTML = `
+      <div class="slot-label">${escapeHtml(label)}</div>
+      <div class="slot-row">
+        <label class="file-input-wrap" for="file-${slot}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="filename ${hasFile ? "" : "empty"}">${hasFile ? escapeHtml(filename) : "Selecionar arquivo Excel..."}</span>
+          <input type="file" id="file-${slot}" accept=".xlsx,.xls,.xlsm,.csv" data-slot="${slot}">
+        </label>
+        <button type="button" class="btn btn-danger-ghost" data-clear="${slot}" ${hasFile ? "" : "disabled"} title="Remover arquivo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="file-info">
+        <div class="badge-row">${badgeHtml}</div>
+        ${infoHtml}
+        ${errHtml}
+        ${previewHtml}
+      </div>
+    `;
+  }
+
+  function badge(kind, iconKey, text) {
+    const icons = {
+      iconGrid:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>',
+      iconLayers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+      iconAlert:  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    };
+    return `<span class="badge ${kind}">${icons[iconKey] || ""}${escapeHtml(text)}</span>`;
+  }
+
+  function renderPreview(st) {
+    if (!st.rows || !st.rows.length) return "";
+    const th = st.headers.map(h => `<th>${escapeHtml(String(h))}</th>`).join("");
+    const trs = st.rows.map(r => {
+      const tds = st.headers.map((_, i) => `<td>${escapeHtml(String(r[i] ?? ""))}</td>`).join("");
+      return `<tr>${tds}</tr>`;
+    }).join("");
+    return `<div class="file-preview"><table><thead><tr>${th}</tr></thead><tbody>${trs}</tbody></table></div>`;
+  }
+
+  // ============================================================
+  // Eventos
+  // ============================================================
+  document.addEventListener("change", (ev) => {
+    const t = ev.target;
+    if (t.matches('input[type="file"][data-slot]')) {
+      const slot = t.getAttribute("data-slot");
+      const file = t.files && t.files[0];
+      if (!file) return;
+      handleFileChosen(slot, file);
+    }
+  });
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-clear]");
+    if (btn) {
+      const slot = btn.getAttribute("data-clear");
+      state[slot] = emptySlot();
+      renderSlot(slot);
+      updateCompareEnabled();
+    }
+  });
+
+  async function handleFileChosen(slot, file) {
+    const st = state[slot] = emptySlot();
+    st.file = file;
+    renderSlot(slot);
+    try {
+      const wb = await readWorkbook(file);
+      const picked = pickBestSheet(wb);
+      st.workbook = wb;
+      st.sheetName = picked.name;
+      const r = picked.result;
+      st.headers = r.headers || [];
+      st.rows    = r.rows || [];
+      if (r.error) {
+        st.error = r.error;
+        st.format = null;
+        st.items = [];
+      } else {
+        st.format = r.format;
+        st.items = r.items;
+      }
+    } catch (err) {
+      console.error(err);
+      st.error = "Não foi possível ler o arquivo Excel.";
+    }
+    renderSlot(slot);
+    updateCompareEnabled();
+  }
+
+  function updateCompareEnabled() {
+    const validA = ["A1","A2"].some(s => state[s].file && state[s].items && state[s].items.length);
+    const validB = ["B1","B2"].some(s => state[s].file && state[s].items && state[s].items.length);
+    const anyErr = SLOTS.some(s => state[s].file && state[s].error);
+    document.getElementById("btnCompare").disabled = !(validA && validB && !anyErr);
+  }
+
+  // ============================================================
+  // Comparacao
+  // ============================================================
+  function addToMap(map, item) {
+    if (!map[item.codigo]) {
+      map[item.codigo] = { ...item };
+    } else {
+      map[item.codigo].quantidade = round3(map[item.codigo].quantidade + item.quantidade);
+      if (!map[item.codigo].descricao && item.descricao) map[item.codigo].descricao = item.descricao;
+      if (!map[item.codigo].unidade && item.unidade) map[item.codigo].unidade = item.unidade;
+    }
+  }
+
+  function runCompare() {
+    const listaA = [];
+    const listaB = [];
+    ["A1","A2"].forEach(s => { if (state[s].items) listaA.push(...state[s].items); });
+    ["B1","B2"].forEach(s => { if (state[s].items) listaB.push(...state[s].items); });
+
+    if (!listaA.length || !listaB.length) {
+      toast("Selecione ao menos um arquivo válido em cada lista.", "err");
+      return;
+    }
+
+    const mapA = {}, mapB = {};
+    listaA.forEach(i => addToMap(mapA, i));
+    listaB.forEach(i => addToMap(mapB, i));
+
+    _incluidos = []; _retirados = [];
+
+    for (const c in mapB) {
+      if (!mapA[c]) {
+        _incluidos.push(mapB[c]);
+      } else {
+        const diff = round3(mapB[c].quantidade - mapA[c].quantidade);
+        if (diff > 0) _incluidos.push({ ...mapB[c], quantidade: diff });
+        if (diff < 0) _retirados.push({ ...mapB[c], quantidade: round3(Math.abs(diff)) });
+      }
+    }
+    for (const c in mapA) {
+      if (!mapB[c]) _retirados.push(mapA[c]);
+    }
+
+    _incluidos.sort((a,b) => a.codigo.localeCompare(b.codigo, "pt-BR", { numeric:true }));
+    _retirados.sort((a,b) => a.codigo.localeCompare(b.codigo, "pt-BR", { numeric:true }));
+
+    renderResult();
+    gerarTXT();
+    setActionsEnabled(true);
+    toast(`Comparação concluída: ${_incluidos.length} incluído(s), ${_retirados.length} removido(s).`, "ok");
+  }
+
+  function renderResult() {
+    const html = `
+      <div class="result-grid">
+        <div class="result-card removidos">
+          <h3>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Removidos <span class="r-badge">${_retirados.length}</span>
+          </h3>
+          ${tableHTML(_retirados)}
+        </div>
+        <div class="result-card incluidos">
+          <h3>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            Incluídos <span class="r-badge">${_incluidos.length}</span>
+          </h3>
+          ${tableHTML(_incluidos)}
+        </div>
+      </div>
+    `;
+    document.getElementById("result").innerHTML = html;
+  }
+
+  function tableHTML(lista) {
+    if (!lista.length) return `<div class="result-empty">Nenhuma alteração</div>`;
+    const rows = lista.map(i => `
+      <tr>
+        <td>${escapeHtml(i.codigo)}</td>
+        <td>${escapeHtml(i.descricao)}</td>
+        <td style="text-align:right; white-space:nowrap;">${formatQty(i.quantidade)}${i.unidade ? " " + escapeHtml(i.unidade) : ""}</td>
+      </tr>
+    `).join("");
+    return `<div class="result-table-wrap">
+      <table class="result-table">
+        <thead><tr><th>Código</th><th>Descrição</th><th style="text-align:right;">Quantidade</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  }
+
+  function gerarTXT() {
+    // Larguras fixas para alinhamento em fonte proporcional.
+    // Codigo | Descricao | Qtd + Un
+    const CW = 10;     // codigo
+    const DW = 46;     // descricao
+    const pad = (s, n) => {
+      s = String(s ?? "");
+      if (s.length >= n) return s.slice(0, n - 1) + "…";
+      return s + " ".repeat(n - s.length);
+    };
+    const linhaItem = (i) => {
+      const qtdUn = `${formatQty(i.quantidade)}${i.unidade ? " " + i.unidade : ""}`;
+      return `${pad(i.codigo, CW)} ${pad(i.descricao, DW)} ${qtdUn}`;
+    };
+
+    const NL = "\r\n";
+    const secoes = [];
+
+    if (_retirados.length) {
+      const linhas = [
+        `FOI REMOVIDO (${_retirados.length} item(ns)):`,
+        "-".repeat(72),
+        ..._retirados.map(linhaItem),
+      ];
+      secoes.push(linhas.join(NL));
+    }
+    if (_incluidos.length) {
+      const linhas = [
+        `FOI ADICIONADO (${_incluidos.length} item(ns)):`,
+        "-".repeat(72),
+        ..._incluidos.map(linhaItem),
+      ];
+      secoes.push(linhas.join(NL));
+    }
+    if (!secoes.length) {
+      secoes.push("Nenhuma alteração entre as listas.");
+    }
+    diffText = secoes.join(NL + NL) + NL;
+  }
+
+  function setActionsEnabled(v) {
+    ["btnDownloadTxt","btnCopyEmail","btnCopyTxt"].forEach(id => {
+      document.getElementById(id).disabled = !v;
+    });
+  }
+
+  // A API moderna da área de transferência costuma ser bloqueada quando o
+  // portal é acessado por IP em HTTP. Estes auxiliares mantêm a cópia
+  // funcionando também nesse cenário, sempre dentro do clique do usuário.
+  function legacyCopyText(text) {
+    const field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.setAttribute("aria-hidden", "true");
+    Object.assign(field.style, {
+      position: "fixed",
+      top: "0",
+      left: "-9999px",
+      width: "1px",
+      height: "1px",
+      opacity: "0",
+      pointerEvents: "none",
+    });
+    document.body.appendChild(field);
+    try { field.focus({ preventScroll: true }); }
+    catch (_) { field.focus(); }
+    field.select();
+    field.setSelectionRange(0, field.value.length);
+    let copied = false;
+    try { copied = document.execCommand("copy"); }
+    finally { field.remove(); }
+    return copied;
+  }
+
+  function legacyCopyHtml(html, plainText) {
+    const holder = document.createElement("div");
+    holder.contentEditable = "true";
+    holder.setAttribute("aria-hidden", "true");
+    holder.innerHTML = html;
+    Object.assign(holder.style, {
+      position: "fixed",
+      top: "0",
+      left: "-9999px",
+      width: "700px",
+      opacity: "0",
+      pointerEvents: "none",
+    });
+    document.body.appendChild(holder);
+
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(holder);
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    const handleCopy = event => {
+      if (!event.clipboardData) return;
+      event.clipboardData.setData("text/html", html);
+      event.clipboardData.setData("text/plain", plainText);
+      event.preventDefault();
+    };
+    document.addEventListener("copy", handleCopy);
+    let copied = false;
+    try { copied = document.execCommand("copy"); }
+    finally {
+      document.removeEventListener("copy", handleCopy);
+      selection.removeAllRanges();
+      holder.remove();
+    }
+    return copied;
+  }
+
+  async function copyPlainText(text) {
+    if (window.isSecureContext && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        return;
+      } catch (_) {
+        // Alguns navegadores expõem a API, mas ainda recusam a permissão.
+      }
+    }
+    if (!legacyCopyText(text)) throw new Error("O navegador bloqueou o acesso à área de transferência.");
+  }
+
+  async function copyRichContent(html, plainText) {
+    if (
+      window.isSecureContext &&
+      navigator.clipboard &&
+      typeof navigator.clipboard.write === "function" &&
+      typeof window.ClipboardItem === "function"
+    ) {
+      try {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/html": new Blob([html], { type: "text/html" }),
+            "text/plain": new Blob([plainText], { type: "text/plain" }),
+          }),
+        ]);
+        return "rich";
+      } catch (_) {
+        // Continua no modo compatível para HTTP, IP e navegadores restritivos.
+      }
+    }
+    if (legacyCopyHtml(html, plainText)) return "rich";
+    await copyPlainText(plainText);
+    return "plain";
+  }
+
+  // ============================================================
+  // Botoes de acao
+  // ============================================================
+  document.getElementById("btnCompare").addEventListener("click", runCompare);
+
+  document.getElementById("btnClear").addEventListener("click", () => {
+    _retirados = []; _incluidos = []; diffText = "";
+    document.getElementById("result").innerHTML = "";
+    setActionsEnabled(false);
+  });
+
+  document.getElementById("btnDownloadTxt").addEventListener("click", () => {
+    if (!diffText) { toast("Faça a comparação primeiro.", "err"); return; }
+    const b = new Blob([diffText], { type:"text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = "diferencas.txt";
+    a.click();
+  });
+
+  document.getElementById("btnCopyTxt").addEventListener("click", async () => {
+    if (!diffText) { toast("Faça a comparação primeiro.", "err"); return; }
+    try {
+      await copyPlainText(diffText);
+      toast("Texto copiado — cole com Ctrl+V.", "ok");
+    } catch (err) {
+      toast(err.message || "Não foi possível copiar o texto.", "err");
+    }
+  });
+
+  document.getElementById("btnCopyEmail").addEventListener("click", async () => {
+    if (!_retirados.length && !_incluidos.length) {
+      toast("Faça a comparação primeiro.", "err"); return;
+    }
+    const tbl = (titulo, lista) => {
+      if (!lista.length) return "";
+      let h = `<h3 style="font-family:Arial;color:#000;margin:0 0 6px;">${titulo}</h3>`;
+      h += `<table border="1" cellpadding="5" cellspacing="0"
+              style="border-collapse:collapse;font-family:Arial;width:700px;table-layout:fixed;color:#000;">
+              <tr>
+                <th style="width:100px;font-weight:bold;">Código</th>
+                <th style="width:420px;font-weight:bold;">Descrição</th>
+                <th style="width:100px;font-weight:bold;">Quantidade</th>
+                <th style="width:80px;font-weight:bold;">Unidade</th>
+              </tr>`;
+      lista.forEach(i => {
+        h += `<tr>
+          <td style="word-wrap:break-word;">${escapeHtml(i.codigo)}</td>
+          <td style="word-wrap:break-word;">${escapeHtml(i.descricao)}</td>
+          <td style="text-align:right;">${formatQty(i.quantidade)}</td>
+          <td style="text-align:center;">${escapeHtml(i.unidade)}</td>
+        </tr>`;
+      });
+      h += `</table><br>`;
+      return h;
+    };
+    const htmlFinal = `<div style="font-family:Arial;">${tbl("FOI REMOVIDO", _retirados)}${tbl("FOI ADICIONADO", _incluidos)}</div>`;
+    try {
+      const format = await copyRichContent(htmlFinal, diffText);
+      toast(
+        format === "rich"
+          ? "Copiado — cole no e-mail com Ctrl+V."
+          : "Copiado como texto — cole no e-mail com Ctrl+V.",
+        "ok"
+      );
+    } catch (err) {
+      toast(err.message || "Não foi possível copiar para o e-mail.", "err");
+    }
+  });
+
+  // Render inicial
+  SLOTS.forEach(renderSlot);
+  updateCompareEnabled();
+})();
+</script>
+
+</body>
+</html>

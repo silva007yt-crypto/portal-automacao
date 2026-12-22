@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dimensionamento de Eletrodutos e Cabos — NBR 5410</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="/vendor/jspdf-2.5.1.min.js"></script>
+<script src="/vendor/jspdf-autotable-3.8.2.min.js"></script>
+
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #161820;
+    --surface2: #1e2029;
+    --border: #2a2d3a;
+    --accent: #f59e0b;
+    --accent2: #3b82f6;
+    --green: #22c55e;
+    --red: #ef4444;
+    --orange: #f97316;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --head: 'Barlow Condensed', sans-serif;
+    --body: 'Barlow', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 14px;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 2px solid var(--accent);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  .logo {
+    font-family: var(--head);
+    font-size: 40px;
+    font-weight: 850;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .logo span { color: var(--text); }
+
+  .norma-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── NAV TABS ── */
+  .tabs {
+    display: flex;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    gap: 2px;
+    overflow-x: auto;
+  }
+  .tabs::-webkit-scrollbar { height: 3px; }
+  .tabs::-webkit-scrollbar-thumb { background: var(--accent); }
+
+  .tab {
+    font-family: var(--head);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    border: none;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-family: var(--head);
+    font-size: 28px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .section-sub {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 28px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-family: var(--head);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── GRID INPUTS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .grid-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    font-family: var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .field input, .field select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 13px;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--accent); }
+  .field select option { background: var(--surface2); }
+
+  /* ── CABO ROWS (eletrodutos) ── */
+  .cabo-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 10px;
+    padding: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    transition: border-color 0.2s;
+  }
+  .cabo-row:hover { border-color: var(--accent2); }
+
+  .btn-remove {
+    background: none;
+    border: 1px solid #ef444440;
+    color: var(--red);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 16px;
+    height: 36px;
+    transition: all 0.2s;
+  }
+  .btn-remove:hover { background: #ef444420; border-color: var(--red); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    font-family: var(--head);
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 5px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+  .btn-primary:hover { background: #d97706; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+  }
+  .btn-secondary:hover { background: #3b82f620; }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid var(--red);
+  }
+
+  .btn-green {
+    background: var(--green);
+    color: #000;
+  }
+  .btn-green:hover { background: #16a34a; }
+
+  .btn-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+
+  /* ── RESULT TABLE ── */
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .result-table th {
+    background: var(--surface2);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10px;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .result-table td {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .result-table tr:hover td { background: var(--surface2); }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .badge-ok { background: #22c55e20; color: var(--green); border: 1px solid #22c55e40; }
+  .badge-warn { background: #f97316;  color: #000; }
+  .badge-err { background: #ef444420; color: var(--red); border: 1px solid #ef444440; }
+  .badge-rec { background: #f59e0b20; color: var(--accent); border: 1px solid #f59e0b40; }
+
+  /* ── RESULT SUMMARY ── */
+  .result-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-val {
+    font-family: var(--head);
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+
+  /* ── NORMA BOX ── */
+  .norma-box {
+    background: #1e2029;
+    border-left: 3px solid var(--accent2);
+    padding: 14px 18px;
+    border-radius: 0 6px 6px 0;
+    margin-bottom: 20px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .norma-box strong { color: var(--text); }
+
+  /* ── ALERT ── */
+  .alert {
+    padding: 12px 16px;
+    border-radius: 5px;
+    font-size: 13px;
+    margin-top: 16px;
+    display: none;
+  }
+  .alert-success { background: #22c55e15; border: 1px solid #22c55e40; color: var(--green); }
+  .alert-error   { background: #ef444415; border: 1px solid #ef444440; color: var(--red); }
+  .alert-warn    { background: #f59e0b15; border: 1px solid #f59e0b40; color: var(--accent); }
+  .alert.show { display: block; }
+
+  /* ── QUEDA TENSÃO ── */
+  .queda-result {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px;
+    margin-top: 16px;
+  }
+  .queda-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .queda-row:last-child { border-bottom: none; }
+  .queda-key { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .queda-val { color: var(--accent); font-weight: 600; font-size: 15px; }
+
+  /* ── TABELAS REFERENCIA ── */
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .ref-table th {
+    background: #1e2029;
+    color: var(--muted);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .ref-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .ref-table tr:hover td { background: var(--surface2); }
+
+  /* ── PDF PRINT ── */
+  .print-header { display: none; }
+
+  @media print {
+    body { background: #fff !important; color: #000; font-size: 11px; }
+    .top-wrapper, .btn-row, .norma-box, #manual-tipo, #manual-report-card > .btn-row,
+    .btn-remove, .btn-secondary { display: none !important; }
+    /* Esconder card seletor de tipo na impressão */
+    #panel-manual > .container > .card:first-of-type { display: none !important; }
+    .panel.active { display: block !important; }
+    .manual-circuits { display: block !important; }
+    .card { border: 1px solid #ccc !important; break-inside: avoid; background: #fff !important; box-shadow: none !important; }
+    .card-title { color: #0064A8; }
+    .card-title::before { background: #0064A8 !important; }
+    .result-table th { background: #f1f5f9; color: #475569; }
+    .result-table td { color: #1e293b; }
+    .badge-ok  { background: #dcfce7 !important; color: #166534 !important; border: 1px solid #a7f3d0 !important; }
+    .badge-err { background: #fee2e2 !important; color: #991b1b !important; border: 1px solid #fca5a5 !important; }
+    .badge-warn{ background: #fef3c7 !important; color: #92400e !important; border: 1px solid #fde68a !important; }
+    .stat-box  { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; }
+    .stat-val  { color: #0064A8 !important; }
+    .print-header { display: block; text-align: left; margin-bottom: 20px; }
+    .queda-result { background: #f8fafc !important; border: 1px solid #e2e8f0 !important; }
+    .queda-key { color: #64748b !important; }
+    .queda-val { color: #0064A8 !important; }
+    /* Card do relatório: mostrar só o cabeçalho de info, ocultar botão */
+    #manual-report-card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+    #manual-report-card .card-title { display: none !important; }
+    #manual-report-card .grid { display: none !important; }
+    @page { margin: 20mm 15mm; }
+  }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin: 6px 0; }
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.4s ease;
+  }
+
+  /* ── SEARCH BOX ── */
+  .search-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 14px;
+    border-radius: 5px;
+    font-family: var(--mono);
+    font-size: 13px;
+    width: 100%;
+    margin-bottom: 16px;
+    outline: none;
+  }
+  .search-box:focus { border-color: var(--accent); }
+
+  /* responsive */
+  @media (max-width: 700px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .cabo-row { grid-template-columns: 1fr 1fr 40px; }
+  }
+
+  /* ── EPLAN DROP ZONE ── */
+  .eplan-dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--bg);
+  }
+  .eplan-dropzone:hover, .eplan-dropzone.drag-over {
+    border-color: var(--accent);
+    background: rgba(245,158,11,0.05);
+  }
+
+  /* ── EPLAN TABLE ── */
+  .eplan-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  .eplan-table th {
+    background: var(--surface2);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 10px;
+    padding: 8px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .eplan-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    vertical-align: middle;
+  }
+  .eplan-table tr:hover td { background: var(--surface2); }
+
+  /* ── COL MAP GRID ── */
+  .col-map-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  /* ── PRINT for EPLAN ── */
+  @media print {
+    #panel-eplan .eplan-dropzone,
+    #panel-eplan #eplan-step1,
+    #panel-eplan #eplan-step2,
+    #panel-eplan #eplan-search-bar,
+    #panel-eplan #eplan-step3 .btn-row,
+    #panel-eplan .eplan-print-hide,
+    #panel-eplan .btn-remove { display: none !important; }
+    #panel-eplan .eplan-print-header { display: block !important; }
+    #panel-eplan { display: block !important; }
+    .eplan-table th { background: #f1f5f9; color: #475569; }
+    .eplan-table td { color: #1e293b; }
+    #eplan-step3 { display: block !important; }
+    #eplan-grupos .card { break-inside: avoid; border: 1px solid #ccc; background: #fff; }
+    #eplan-report-area { display: none !important; }
+  }
+
+  /* ================================================================
+     TOLEDO DO BRASIL · PRIX — Design System
+     Aplicado sobre a paleta original. Último declarado prevalece.
+     ================================================================ */
+
+  :root {
+    /* Tokens PRIX */
+    --navy:#222A38;
+    --brand:#0091D6; --brand-600:#007CC5; --brand-700:#0064A8; --brand-800:#0B4E86;
+    --brand-050:#E8F4FB; --brand-100:#D3E9F7;
+    --ink:#13202F; --muted:#54627A; --faint:#8995A8;
+    --line:#E4EAF1; --line-strong:#CFD9E6;
+    --surface:#FFFFFF; --surface-2:#F6F9FC; --bg:#E9EEF4; --grid-ink:#0E1726;
+    --ok:#15803D; --ok-bg:#ECFDF3; --ok-line:#A6F0C6;
+    --warn:#B45309; --warn-bg:#FEF6E7; --warn-line:#F6D38A;
+    --err:#DC2626; --err-bg:#FEF2F2; --err-line:#FCA5A5;
+    --shadow-sm:0 1px 2px rgba(15,30,55,.06),0 1px 1px rgba(15,30,55,.04);
+    --shadow-md:0 8px 22px rgba(15,30,55,.07),0 2px 6px rgba(15,30,55,.04);
+    --shadow-lg:0 20px 50px rgba(15,30,55,.16);
+    --ring:0 0 0 3px rgba(0,145,214,.20);
+    --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:22px;
+    --font-sans:'Inter',system-ui,'Segoe UI',Roboto,-apple-system,Arial,sans-serif;
+    --font-mono:ui-monospace,'SF Mono','JetBrains Mono','Roboto Mono','Cascadia Code',Consolas,monospace;
+    /* Aliases de compatibilidade com variáveis legadas */
+    --surface2:var(--surface-2); --border:var(--line);
+    --accent:var(--brand); --accent2:var(--brand-700);
+    --green:var(--ok); --red:var(--err); --orange:var(--warn);
+    --text:var(--ink); --mono:var(--font-mono); --head:var(--font-sans); --body:var(--font-sans);
+  }
+
+  * { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+
+  body {
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(1200px 540px at 78% -8%, rgba(0,145,214,.07), transparent 60%),
+      var(--bg);
+    color: var(--ink);
+  }
+
+  /* ── Top wrapper ── */
+  .top-wrapper { max-width:1280px; margin:0 auto; padding:28px 24px 0; }
+
+  /* ── Header PRIX ── */
+  .header {
+    display:flex; flex-wrap:wrap; gap:16px;
+    justify-content:space-between; align-items:center;
+    width:100%; margin-bottom:20px;
+    background:linear-gradient(180deg,#FFFFFF,#FCFDFF);
+    border:1px solid var(--line); border-radius:var(--r-xl);
+    box-shadow:var(--shadow-md);
+    padding:26px 34px; position:relative; overflow:hidden;
+  }
+  .header::before {
+    content:""; position:absolute; left:0; top:0; bottom:0; width:5px;
+    background:linear-gradient(180deg,var(--brand),var(--brand-700));
+  }
+  .header-id { display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .eyebrow {
+    font-size:11px; font-weight:700; letter-spacing:1.8px;
+    text-transform:uppercase; color:var(--brand-700);
+  }
+  .header h1 {
+    margin:0; font-size:clamp(22px,3.2vw,30px);
+    font-weight:800; letter-spacing:-0.6px; line-height:1.04; color:var(--navy);
+  }
+  .header h1 span {
+    font-family:var(--font-mono); font-weight:700; letter-spacing:-1px; color:var(--brand);
+  }
+  .header-sub { margin:0; font-size:14px; line-height:1.45; color:var(--muted); max-width:52ch; }
+  .logo { height:clamp(80px,9vw,110px); width:auto; max-width:100%; object-fit:contain; display:block; }
+  .header-actions { display:flex; flex-direction:column; align-items:flex-end; gap:12px; }
+
+  /* ── Tabs PRIX ── */
+  .tabs {
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--r-md); box-shadow:var(--shadow-sm);
+    padding:6px 8px; gap:4px; margin-bottom:0; border-bottom:none; flex-wrap:wrap;
+  }
+  .tabs::-webkit-scrollbar-thumb { background:var(--brand); border-radius:2px; }
+  .tab {
+    font-family:var(--font-sans); font-size:13px; font-weight:600;
+    letter-spacing:0.2px; padding:9px 16px; border:none; background:none;
+    color:var(--muted); cursor:pointer; border-radius:var(--r-sm);
+    white-space:nowrap; transition:all 0.2s; box-shadow:none; margin-top:0;
+    border-bottom:none; text-transform:none;
+  }
+  .tab:hover { color:var(--ink); background:var(--surface-2); transform:none; }
+  .tab.active { color:var(--brand-700); background:var(--brand-050); font-weight:700; border-bottom-color:transparent; }
+
+  /* ── Container ── */
+  .container { max-width:1280px; padding:24px 24px 60px; }
+
+  /* ── Section titles ── */
+  .section-title {
+    font-size:18px; font-weight:800; color:var(--brand-700);
+    margin-bottom:4px; text-transform:none; font-family:var(--font-sans); letter-spacing:0.3px;
+  }
+  .section-sub { font-size:11.5px; color:var(--muted); font-family:var(--font-mono); margin-bottom:22px; }
+  #panel-manual .section-title {
+    margin: 0 0 4px;
+    font: 800 15px/1.4 var(--font-sans);
+    color: var(--navy);
+    letter-spacing: .2px;
+  }
+  #manual-sub {
+    margin: 0 0 22px;
+    font: 400 12px/1.5 var(--font-sans);
+    letter-spacing: normal;
+  }
+
+  /* ── Card PRIX ── */
+  .card {
+    background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--r-lg); box-shadow:var(--shadow-md);
+  }
+  .card-title {
+    display:flex; align-items:center; gap:10px;
+    font-size:15px; font-weight:700; letter-spacing:0.2px; color:var(--navy);
+    border-bottom:1px solid var(--line); padding-bottom:11px; margin-bottom:16px;
+    font-family:var(--font-sans); text-transform:none;
+  }
+  .card-title::before {
+    content:""; width:7px; height:17px; border-radius:3px;
+    background:linear-gradient(180deg,var(--brand),var(--brand-700));
+    flex:0 0 auto; display:block;
+  }
+
+  /* ── Fields PRIX ── */
+  .field label {
+    font-size:12.5px; font-weight:600; color:var(--muted);
+    text-transform:none; font-family:var(--font-sans); margin-bottom:7px; letter-spacing:0.1px;
+  }
+  .field input, .field select {
+    background:var(--surface-2); border:1px solid var(--line-strong);
+    color:var(--ink); border-radius:10px; font-family:var(--font-sans);
+  }
+  .field input[type=number] { font-family:var(--font-mono); font-variant-numeric:tabular-nums; letter-spacing:-0.2px; }
+  ::placeholder { color:var(--faint); opacity:1; }
+  .field input:hover:not(:focus):not(:disabled):not([readonly]),
+  .field select:hover:not(:focus) { border-color:#AFC3D8; background:#FFFFFF; }
+  .field input:focus, .field select:focus { border-color:var(--brand); background:#fff; box-shadow:var(--ring); }
+  .field input[readonly] { background:#EDF1F6; color:var(--muted); font-weight:500; }
+  .field select option { background:var(--surface); color:var(--ink); }
+
+  /* ── Cabo rows PRIX ── */
+  .cabo-row { background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-sm); }
+  .cabo-row:hover { border-color:var(--brand-100); box-shadow:var(--shadow-sm); }
+
+  /* ── Buttons PRIX ── */
+  button {
+    font-family:var(--font-sans); font-weight:600; font-size:14px;
+    padding:10px 20px; border-radius:var(--r-sm); margin-top:0; width:auto;
+    background:var(--brand); color:white;
+    box-shadow:0 4px 12px rgba(0,124,197,0.25);
+  }
+  button:hover { background:var(--brand-600); transform:translateY(-1px); box-shadow:0 8px 18px rgba(0,124,197,0.32); }
+  .btn { display:inline-flex; align-items:center; gap:8px; letter-spacing:0.2px; text-transform:none; }
+  .btn-primary {
+    background:linear-gradient(180deg,var(--brand),var(--brand-700)) !important; color:white !important;
+    box-shadow:0 6px 18px rgba(0,100,168,.25),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-primary:hover {
+    background:linear-gradient(180deg,var(--brand-600),var(--brand-700)) !important; transform:translateY(-1px);
+    box-shadow:0 10px 22px rgba(0,100,168,.30),inset 0 1px 0 rgba(255,255,255,.18);
+  }
+  .btn-secondary {
+    background:transparent !important; color:var(--brand-700) !important;
+    border:1px solid var(--brand-100) !important; box-shadow:none;
+  }
+  .btn-secondary:hover { background:var(--brand-050) !important; border-color:var(--brand) !important; transform:translateY(-1px); box-shadow:var(--shadow-sm); }
+  .btn-danger { background:transparent !important; color:var(--err) !important; border:1px solid var(--err-line) !important; box-shadow:none; }
+  .btn-danger:hover { background:var(--err-bg) !important; border-color:var(--err) !important; transform:translateY(-1px); }
+  .btn-green {
+    background:linear-gradient(180deg,#16A34A,#15803D) !important; color:white !important;
+    box-shadow:0 4px 12px rgba(21,128,61,0.25);
+  }
+  .btn-green:hover { background:linear-gradient(180deg,#22C55E,#16A34A) !important; transform:translateY(-1px); box-shadow:0 8px 18px rgba(21,128,61,0.30); }
+  .btn-remove {
+    background:none !important; border:1px solid rgba(220,38,38,0.3) !important;
+    color:var(--err) !important; border-radius:var(--r-sm); cursor:pointer;
+    font-size:15px; height:36px; box-shadow:none !important; margin-top:0; width:auto; padding:0;
+  }
+  .btn-remove:hover { background:var(--err-bg) !important; border-color:var(--err) !important; transform:none; box-shadow:none !important; }
+
+  /* ── Tables PRIX ── */
+  .result-table th, .ref-table th, .eplan-table th {
+    background:var(--surface-2); color:var(--muted); border-bottom:2px solid var(--line); font-family:var(--font-sans);
+  }
+  .result-table td, .ref-table td, .eplan-table td { color:var(--ink); border-bottom:1px solid var(--line); }
+  .result-table tr:hover td, .ref-table tr:hover td, .eplan-table tr:hover td { background:var(--surface-2); }
+
+  /* ── Badges PRIX ── */
+  .badge { font-family:var(--font-sans); border-radius:var(--r-sm); }
+  .badge-ok { background:var(--ok-bg) !important; color:var(--ok) !important; border:1px solid var(--ok-line) !important; }
+  .badge-warn { background:var(--warn-bg) !important; color:var(--warn) !important; border:1px solid var(--warn-line) !important; }
+  .badge-err { background:var(--err-bg) !important; color:var(--err) !important; border:1px solid var(--err-line) !important; }
+  .badge-rec { background:var(--brand-050) !important; color:var(--brand-700) !important; border:1px solid var(--brand-100) !important; }
+
+  /* ── Stat boxes PRIX ── */
+  .stat-box { background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); }
+  .stat-val { font-family:var(--font-mono); color:var(--brand-700); font-variant-numeric:tabular-nums; }
+  .stat-label { font-family:var(--font-sans); color:var(--muted); }
+
+  /* ── Norma box → aviso PRIX ── */
+  .norma-box {
+    background:var(--warn-bg); border-left:5px solid var(--warn);
+    border-radius:0 var(--r-sm) var(--r-sm) 0; color:var(--ink); font-size:13px; line-height:1.7;
+  }
+  .norma-box strong { color:var(--warn); }
+
+  /* ── Alerts PRIX ── */
+  .alert-success { background:var(--ok-bg) !important; border:1px solid var(--ok-line) !important; color:var(--ok) !important; }
+  .alert-error   { background:var(--err-bg) !important; border:1px solid var(--err-line) !important; color:var(--err) !important; }
+  .alert-warn    { background:var(--warn-bg) !important; border:1px solid var(--warn-line) !important; color:var(--warn) !important; }
+
+  /* ── Queda tensão PRIX ── */
+  .queda-result { background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); }
+  .queda-row { border-bottom:1px solid var(--line); }
+  .queda-key { color:var(--muted); font-family:var(--font-sans); font-weight:600; }
+  .queda-val { color:var(--brand-700); font-variant-numeric:tabular-nums; }
+
+  /* ── Progress bar PRIX ── */
+  .progress-bar { background:var(--line); }
+
+  /* ── Search box PRIX ── */
+  .search-box {
+    background:var(--surface); border:1px solid var(--line-strong); color:var(--ink);
+    border-radius:10px; font-family:var(--font-sans);
+  }
+  .search-box:focus { border-color:var(--brand); box-shadow:var(--ring); }
+
+  /* ── EPLAN dropzone PRIX ── */
+  .eplan-dropzone { border:2px dashed var(--line-strong); background:var(--surface-2); border-radius:var(--r-md); }
+  .eplan-dropzone:hover, .eplan-dropzone.drag-over { border-color:var(--brand); background:var(--brand-050); }
+  .eplan-dropzone .drop-icon { color:var(--brand); }
+
+  /* ── Toasts ── */
+  .toast-container {
+    position:fixed; top:20px; left:50%; transform:translateX(-50%);
+    z-index:10000; display:flex; flex-direction:column; gap:10px;
+    width:min(440px,calc(100% - 32px)); pointer-events:none;
+  }
+  .toast {
+    display:flex; align-items:flex-start; gap:12px;
+    background:var(--surface); border:1px solid var(--line);
+    border-left:5px solid var(--brand); border-radius:10px;
+    padding:14px 16px; box-shadow:0 12px 28px rgba(20,40,70,.16);
+    pointer-events:auto; opacity:0; transform:translateY(-8px);
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast-error   { border-left-color:var(--err); }
+  .toast-warning { border-left-color:var(--warn); }
+  .toast-success { border-left-color:var(--ok); }
+  .toast-info    { border-left-color:var(--brand); }
+  .toast-error   .toast-title { color:var(--err); }
+  .toast-warning .toast-title { color:#92400e; }
+  .toast-success .toast-title { color:#065f46; }
+  .toast-info    .toast-title { color:var(--brand-700); }
+  .toast-title { font-size:13px; font-weight:800; letter-spacing:0.3px; text-transform:uppercase; margin-bottom:3px; }
+  .toast-msg   { font-size:13.5px; line-height:1.45; color:var(--ink); }
+  .toast-icon  { flex-shrink:0; }
+  .toast-body  { flex:1; }
+  .toast-close {
+    background:none !important; border:none !important; box-shadow:none !important;
+    cursor:pointer; color:var(--muted); font-size:16px; font-weight:700;
+    padding:0 !important; margin:0 !important; width:auto !important; transform:none !important;
+  }
+  .toast-close:hover { color:var(--ink); background:none !important; transform:none !important; box-shadow:none !important; }
+
+  /* ── Rodapé ── */
+  .rodape {
+    background:linear-gradient(180deg,#28313F,var(--grid-ink));
+    color:#C5D0DE; font-size:12.5px; letter-spacing:0.2px;
+    text-align:center; padding:22px 24px; margin-top:20px;
+  }
+  .rodape strong { color:#E5ECF4; }
+
+  /* ── Print PRIX ── */
+  @media print {
+    body { background:#fff !important; }
+    .top-wrapper { display:block !important; }
+    .header { box-shadow:none; border:1px solid #ddd; page-break-inside:avoid; }
+    .tabs, .header-actions { display:none !important; }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width:700px) {
+    .header { padding:20px; }
+    .tabs { gap:3px; }
+  }
+
+
+  .prensa-options { margin-top:16px; }
+  .prensa-options-heading { margin:0 0 10px;color:var(--navy);font:600 14px var(--font-sans); }
+  .prensa-options-heading small { display:block;margin-top:4px;font-size:12px;font-weight:400;color:var(--muted); }
+  .prensa-options .result-table { margin:0; }
+  .prensa-option { cursor:pointer;transition:background .15s; }
+  .prensa-options .prensa-option:hover { background:var(--brand-050); }
+  .prensa-options .prensa-option.is-selected { background:var(--brand-050); }
+  .prensa-option.is-selected td:first-child { box-shadow:inset 3px 0 var(--brand); }
+  .prensa-option:focus-within { outline:2px solid var(--brand);outline-offset:-2px; }
+  .prensa-choice { display:flex;align-items:center;gap:10px;cursor:pointer;min-height:40px; }
+  .prensa-choice input { appearance:auto;width:18px;height:18px;flex:0 0 18px;margin:0;accent-color:var(--brand);cursor:pointer; }
+  .prensa-choice-code { display:block;color:var(--brand-700);font-weight:700;white-space:nowrap; }
+  .prensa-choice-state { display:block;color:var(--brand-700);font:500 10px var(--font-sans);margin-top:4px;visibility:hidden; }
+  .is-selected .prensa-choice-state { visibility:visible; }
+
+  /* Integração visual com o portal: os mesmos eixos, logo e rodapé do TSR. */
+  :root { --footer-height:48px; --sapger-content-width:1280px; }
+  body { padding-bottom:calc(var(--footer-height) + 28px); }
+  .top-wrapper, .panel > .container { width:95%; max-width:1280px; padding-left:0; padding-right:0; }
+  .header-actions { flex:0 0 auto; max-width:46%; }
+  .header .logo { height:clamp(104px,11vw,138px); width:auto; max-width:100%; }
+  .header-id { flex:1 1 440px; }
+  .cabo-row { grid-template-columns:minmax(0,1.2fr) minmax(0,1.8fr) minmax(0,1.8fr) repeat(3,minmax(0,1fr)) 36px; }
+  .field { min-width:0; }
+  .field input, .field select, .field textarea { width:100%; min-width:0 !important; }
+  .card select { max-width:100%; }
+  .table-scroll { width:100%; overflow-x:auto; }
+  .rodape { position:fixed; left:0; bottom:0; width:100%; height:var(--footer-height);
+    margin:0; padding:0 16px; display:flex; align-items:center; justify-content:center;
+    border-top:1px solid rgba(255,255,255,.07); box-shadow:0 -6px 18px rgba(15,30,55,.16); z-index:100; }
+  .rodape p { margin:0; line-height:1.35; }
+  .rodape a { color:#56C2EE; font-weight:600; text-decoration:none; }
+  .rodape a:hover { text-decoration:underline; }
+  @media(max-width:1000px) {
+    .cabo-row { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .header-id { flex-basis:300px; }
+  }
+  @media(max-width:700px) {
+    :root { --footer-height:64px; }
+    .card { padding:16px; }
+    .header-id { flex-basis:100%; }
+    .header-actions { max-width:100%; }
+    .header .logo { height:104px; }
+    .cabo-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns:minmax(0,1fr); }
+    #manual-report-card .grid { grid-template-columns:minmax(0,1fr) !important; }
+    .result-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .rodape { font-size:11px; }
+  }
+  @media print { #sapger-topbar, .rodape { display:none !important; } body { padding-bottom:0; } }
+
+  /* Revisão de alinhamento: rótulos e campos na mesma linha visual. */
+  #manual-report-card .grid { align-items:start; }
+  #manual-report-card .field { margin-top:0 !important; }
+  #manual-report-card .field label,
+  #eplan-report-area .field label,
+  #panel-queda .grid-3 .field label,
+  #panel-queda .grid-4 .field label {
+    display:flex; align-items:flex-end; min-height:30px;
+    line-height:1.25; margin:0 0 7px;
+  }
+  #manual-report-card .field input,
+  #eplan-report-area .field input,
+  #panel-queda .field input,
+  #panel-queda .field select { height:42px; }
+  .eplan-help { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.5; }
+  @media (max-width:700px) {
+    #panel-queda .grid-3 .field label,
+    #panel-queda .grid-4 .field label { min-height:0; }
+  }
+
+</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/application-theme.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/dimensionador-visual.css?v=20261206-3">
+<script src="/js/dimensionador-3d.js?v=20261207"></script>
+<script src="/js/dimensionador-visual.js?v=20261206-3"></script>
+<link rel="stylesheet" href="/static/application-help.css?v=20261207-manual">
+<link rel="stylesheet" href="/static/queda-tensao.css?v=20261207-horizontal">
+<script defer src="/js/queda-cenario.js?v=20261207-live"></script>
+<script defer src="/js/queda-tensao.js?v=20261207-live"></script>
+</head>
+<body>
+<script type="module" src="/js/other-app-init.js?v=20261207-manual"></script>
+
+
+<div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+<div class="top-wrapper">
+  <div class="header">
+    <div class="header-id">
+      <span class="eyebrow">Toledo do Brasil · PRIX</span>
+      <h1>Dimensionamento de <span>Eletrodutos</span></h1>
+      <p class="header-sub">Dimensione cabos, eletrodutos e eletrocalhas em poucos passos.</p>
+    </div>
+    <div class="header-actions">
+      <img src="data:image/png;base64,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" alt="Logo Toledo do Brasil" class="logo">
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('manual')">Dimensionamento Manual</button>
+    <button class="tab" onclick="showTab('eplan')">Importar EPLAN</button>
+    <button class="tab" onclick="showTab('queda')">Queda de Tensão</button>
+    <button class="tab" onclick="showTab('tabelas')">Tabelas de Referência</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAINEL 1 – DIMENSIONAMENTO MANUAL
+═══════════════════════════════════════════════════════ -->
+<div class="panel active" id="panel-manual">
+<div class="container">
+
+  <!-- Cabeçalho de impressão -->
+  <div class="print-header" id="manual-print-header">
+    <h2 style="font-size:18px;font-weight:bold;margin-bottom:2px">Dimensionamento de Eletrodutos — NBR 5410 / NBR 5597</h2>
+    <p id="manual-print-sub" style="font-size:12px;color:#555;margin-bottom:6px"></p>
+    <hr style="border:1px solid #ccc;margin-bottom:14px">
+  </div>
+
+  <h2 class="section-title">Dimensionamento Manual</h2>
+  <p class="section-sub" id="manual-sub">Informe os cabos e clique em Calcular.</p>
+
+  <!-- Seletor de tipo -->
+  <div class="card" style="margin-bottom:20px;display:none" id="manual-tipo-card">
+    <div class="card-title">Tipo de Eletroduto / Condução</div>
+  </div>
+
+  <!-- Norma box dinâmica: agora cada circuito exibe a sua própria -->
+
+  <!-- Container único de circuitos -->
+  <div id="circuits-manual"></div>
+
+  <!-- Botão adicionar circuito -->
+  <div class="btn-row" style="margin-bottom:24px">
+    <button class="btn btn-secondary" onclick="addCircuito()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      Adicionar Circuito
+    </button>
+  </div>
+
+  <!-- Card de relatório / PDF -->
+  <div class="card" id="manual-report-card">
+    <div class="card-title">Gerar Relatório PDF</div>
+    <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin-bottom:26px">
+      <div class="field"><label>Nome do Projeto</label><input type="text" id="manual-proj-nome" placeholder="Ex.: 701XXXX-XX PAINEL TC400 BELT E"></div>
+      <div class="field"><label>CT</label><input type="text" id="manual-proj-ct" placeholder="10032559"></div>
+      <div class="field"><label>Autor</label><input type="text" id="manual-proj-autor" placeholder="Nome do Autor"></div>
+      <div class="field"><label>Revisão do Relatório</label><input type="text" id="manual-proj-revisao" placeholder="Rev.00"></div>
+      <div class="field" style="grid-column:1 / -1">
+        <label>Observação geral</label>
+        <textarea id="manual-observacao" rows="3" style="width:100%;min-height:84px;resize:vertical;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff" placeholder="Informe algum detalhe relevante, ressalva, condição ou observação para constar no relatório."></textarea>
+      </div>
+    </div>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-green" onclick="imprimirRelatorioManual()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg>
+        Gerar PDF
+      </button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAINEL 5 – QUEDA DE TENSÃO
+═══════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-queda">
+  <div class="container">
+    <div class="section-title">Queda de Tensão</div>
+    <div class="section-sub">SIMULE O CIRCUITO E ACOMPANHE A QUEDA DE TENSÃO</div>
+    <div class="qt-workspace">
+    <form class="card qt-form" id="queda-form">
+      <div class="card-title">Parâmetros do circuito</div>
+      <div class="qt-fields">
+        <div class="field">
+          <label for="q-sistema">Sistema em corrente alternada</label>
+          <select id="q-sistema">
+            <option value="mono">Monofásico · fase e neutro</option>
+            <option value="bi">Bifásico · fase e fase</option>
+            <option value="tri">Trifásico equilibrado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-uso">Uso do circuito</label>
+          <select id="q-uso">
+            <option value="forca">Força e tomadas</option>
+            <option value="luz">Iluminação</option>
+            <option value="controle">Sinalização e controle</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-tipo-trecho">Tipo de trecho</label>
+          <select id="q-tipo-trecho">
+            <option value="terminal">Circuito terminal</option>
+            <option value="alimentador">Alimentador / distribuição</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-origem">Origem da alimentação</label>
+          <select id="q-origem">
+            <option value="rede">Entrega em baixa tensão</option>
+            <option value="trafoProprio">Transformador próprio</option>
+            <option value="trafoDistribuidora">Entrega no trafo da distribuidora</option>
+            <option value="gerador">Gerador próprio</option>
+          </select>
+        </div>
+      </div>
+      <div class="qt-fields">
+        <div class="field"><label for="q-comp">Comprimento de ida (m)</label><input id="q-comp" type="number" value="90" min="0.001" step="any" required></div>
+        <div class="field">
+          <label for="q-carga">Tipo de carga</label>
+          <select id="q-carga">
+            <option value="generica">Equipamento</option>
+            <option value="motor">Motor elétrico</option>
+            <option value="iluminacao">Luminária</option>
+            <option value="aquecimento">Aquecedor resistivo</option>
+            <option value="painel">Painel de automação</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="q-modo-carga">Como informar a carga</label>
+          <select id="q-modo-carga"><option value="corrente">Pela corrente (A)</option><option value="potencia">Pela potência elétrica (kW)</option></select>
+        </div>
+        <div class="field" id="queda-entrada-corrente"><label for="q-corrente">Corrente de projeto (A)</label><input id="q-corrente" type="number" value="10" min="0.001" step="any" required></div>
+        <div class="field" id="queda-entrada-potencia" hidden>
+          <label for="q-potencia">Potência elétrica ativa (kW)</label>
+          <input id="q-potencia" type="number" value="2.2" min="0.001" step="any" required disabled>
+          <small>Para motores, informe a potência elétrica de entrada.</small>
+        </div>
+        <div class="field">
+          <label for="q-tensao">Tensão nominal (V)</label>
+          <input id="q-tensao" type="number" value="220" min="0.001" max="1000" step="any" required aria-describedby="queda-tensao-info">
+          <small id="queda-tensao-info">Informe a tensão fase–neutro no monofásico ou entre fases nos demais sistemas.</small>
+        </div>
+        <div class="field">
+          <label for="q-fp">Fator de potência (cos φ)</label>
+          <input id="q-fp" type="number" value="1" min="0.001" max="1" step="any" required>
+          <small id="queda-fp-info">Use o fator de potência do equipamento.</small>
+        </div>
+        <div class="field">
+          <label for="q-material">Material do condutor</label>
+          <select id="q-material">
+            <option value="cobre">Cobre classe 5</option>
+            <option value="aluminio">Alumínio classe 2</option>
+          </select>
+        </div>
+        <div class="field"><label for="q-secao">Seção nominal a verificar (mm²)</label><select id="q-secao"><option value="6">6 mm²</option></select></div>
+      </div>
+      <details class="qt-advanced">
+        <summary>Temperatura, reatância e limites de projeto</summary>
+        <div class="qt-fields">
+        <div class="field"><label for="q-temp">Temperatura do condutor (°C)</label><input id="q-temp" type="number" value="70" min="20" max="90" step="any" required></div>
+        <div class="field">
+          <label for="q-reatancia">Reatância do condutor (Ω/km)</label>
+          <input id="q-reatancia" type="number" value="0.08" min="0" step="any" required aria-describedby="queda-x-info">
+          <small id="queda-x-info">0,08 Ω/km é um valor de referência. Ajuste conforme o cabo e o arranjo.</small>
+        </div>
+        <div class="field">
+          <label for="q-outros">Queda nos demais trechos (%)</label>
+          <input id="q-outros" type="number" value="0" min="0" max="100" step="any" required aria-describedby="queda-outros-info">
+          <small id="queda-outros-info">Some a queda já utilizada ou reservada fora deste trecho.</small>
+        </div>
+        <div class="field">
+          <label for="q-maxqueda">Limite de projeto para o trecho (%)</label>
+          <input id="q-maxqueda" type="number" min="0.001" max="100" step="any" placeholder="Opcional" aria-describedby="queda-limite-info">
+          <small id="queda-limite-info">Use para adotar um limite mais restritivo.</small>
+        </div>
+      </div>
+      </details>
+      <div id="queda-aluminio" class="qt-aluminum" hidden>
+        <div class="field">
+          <label for="q-al-perfil">Condições de uso do alumínio</label>
+          <select id="q-al-perfil" aria-describedby="queda-al-info" disabled>
+            <option value="">Condições ainda não confirmadas</option>
+            <option value="industrial">Indústria com fonte admitida e equipe BA5</option>
+            <option value="comercial">Comércio exclusivamente BD1 com equipe BA5</option>
+          </select>
+          <small id="queda-al-info">Confirme a instalação e a manutenção por equipe qualificada (BA5) e as restrições locais da NBR 5410, item 6.2.3.8. Alumínio é vedado em locais BD4.</small>
+        </div>
+      </div>
+      <a class="qt-see-scene" href="#queda-cenario">Ver cenário e resultado ↓</a>
+    </form>
+    <div class="qt-feedback">
+      <div id="queda-cenario" class="card qt-preview">
+        <div class="card-title">Cenário do circuito</div>
+        <div id="queda-simulacao" class="qt-scene"></div>
+        <div id="queda-resumo"></div>
+        <p id="queda-erro" class="qt-bad" role="status"></p>
+      </div>
+      <div id="res-queda" class="card" hidden>
+        <div class="card-title">Seção e detalhes da verificação</div>
+        <div id="queda-detalhes"></div>
+      </div>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAINEL 6 – TABELAS DE REFERÊNCIA
+═══════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-tabelas">
+<div class="container">
+  <div class="section-title">Tabelas de Referência</div>
+  <div class="section-sub">DADOS DE CABOS E CONDUTORES</div>
+
+  <input class="search-box" id="search-cabos" placeholder="Buscar cabo (ex: Ficom, Cat6, FlexSil…)" aria-label="Buscar cabo nas tabelas de referência" aria-controls="tabela-cabos" oninput="filtrarCabos(event)" onkeydown="if(event.key === 'Enter' && !event.isComposing){ event.preventDefault(); filtrarCabos(); }">
+  <p id="search-cabos-status" role="status" hidden></p>
+
+  <div class="card">
+    <div class="card-title">Corrente Máxima Admissível — Condutores de Cobre</div>
+    <div class="table-scroll"><table class="ref-table">
+      <thead><tr><th>Seção (mm²)</th><th>Diâmetro (mm)</th><th>Corrente Máx (A)</th></tr></thead>
+      <tbody>
+        <tr><td>0,5</td><td>0,8</td><td>5</td></tr>
+        <tr><td>0,75</td><td>0,98</td><td>8</td></tr>
+        <tr><td>1</td><td>1,13</td><td>10</td></tr>
+        <tr><td>1,5</td><td>1,38</td><td>15</td></tr>
+        <tr><td>2,5</td><td>1,78</td><td>21</td></tr>
+        <tr><td>4</td><td>2,25</td><td>28</td></tr>
+        <tr><td>6</td><td>2,76</td><td>36</td></tr>
+        <tr><td>10</td><td>3,57</td><td>50</td></tr>
+        <tr><td>16</td><td>4,51</td><td>68</td></tr>
+        <tr><td>25</td><td>5,64</td><td>88</td></tr>
+        <tr><td>35</td><td>6,68</td><td>108</td></tr>
+        <tr><td>50</td><td>8,05</td><td>132</td></tr>
+        <tr><td>70</td><td>9,48</td><td>167</td></tr>
+        <tr><td>95</td><td>11,00</td><td>202</td></tr>
+        <tr><td>120</td><td>12,37</td><td>230</td></tr>
+        <tr><td>150</td><td>13,88</td><td>259</td></tr>
+        <tr><td>185</td><td>15,30</td><td>302</td></tr>
+        <tr><td>240</td><td>17,32</td><td>360</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="card" id="card-cabos-tabela">
+    <div class="card-title">Dados dos Cabos — Ficom-F / FlexSil / Ethernet / Outros</div>
+    <div class="table-scroll"><table class="ref-table" id="tabela-cabos">
+      <thead><tr><th>Nome</th><th>Condutores</th><th>Seção (mm²)</th><th>Ø Ext (mm)</th><th>Massa (kg/km)</th><th>AWG</th><th>Tipo</th></tr></thead>
+      <tbody id="tbody-cabos"></tbody>
+    </table></div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PAINEL 7 – IMPORTAR EPLAN / LISTA DE CABOS
+═══════════════════════════════════════════════════════ -->
+<div class="panel" id="panel-eplan">
+<div class="container">
+
+  <!-- Print header (hidden on screen) -->
+  <div class="eplan-print-header" style="display:none">
+    <h2 style="font-size:18px;font-weight:bold;margin-bottom:4px">Dimensionamento de Eletrodutos — Lista de Cabos EPLAN</h2>
+    <p id="eplan-print-sub" style="font-size:12px;color:#555;margin-bottom:8px"></p>
+    <hr style="border:1px solid #ccc;margin-bottom:16px">
+  </div>
+
+  <div class="section-title">Importar Lista EPLAN</div>
+  <div class="section-sub">IMPORTAR PLANILHA → AGRUPAR CABOS → DIMENSIONAR → RELATÓRIO PDF</div>
+
+  <!-- ── STEP 1: UPLOAD ── -->
+  <div class="card" id="eplan-step1">
+    <div class="card-title">1 — Importar Planilha Excel (EPLAN)</div>
+    <p class="eplan-help">Padrão da planilha: <strong>TAG do cabo | Código SAP | Descrição | Distância Máxima | Diâmetro externo (mm) | Função do cabo</strong>. O sistema detecta automaticamente as colunas — nenhum mapeamento necessário. Aceita títulos com ou sem acentos e colunas em outra ordem.</p>
+
+    <div class="eplan-dropzone" id="eplan-dropzone"
+         onclick="document.getElementById('eplan-file-input').click()"
+         ondragover="eplanDragOver(event)" ondragleave="eplanDragLeave()" ondrop="eplanDrop(event)">
+      <div style="margin-bottom:16px">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 17v-3"/><path d="M12 17v-5"/><path d="M15 17v-2"/></svg>
+      </div>
+      <div style="font-family:var(--head);font-size:18px;font-weight:800;letter-spacing:0.04em;margin-bottom:8px">
+        Clique ou arraste o arquivo Excel aqui
+      </div>
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted)">
+        Formatos suportados: .xlsx &nbsp;·&nbsp; .xls &nbsp;·&nbsp; .csv
+      </div>
+    </div>
+    <input type="file" id="eplan-file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="eplanFileSelected(this)">
+
+    <div id="eplan-upload-info" style="margin-top:12px;display:none">
+      <span class="badge badge-ok" id="eplan-file-badge"></span>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: CABLE TABLE ── -->
+  <div class="card" id="eplan-step2" style="display:none">
+    <div class="card-title">2 — Cabos Importados</div>
+
+    <div id="eplan-search-bar" style="display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap">
+      <input class="search-box" id="eplan-search" placeholder="Buscar por TAG, SAP, descrição, função…"
+             oninput="eplanFilterCabos()" style="margin:0;flex:1;min-width:200px">
+      <button class="btn btn-secondary eplan-print-hide" style="padding:9px 14px" onclick="eplanSelectAll2(true)">Sel. Tudo</button>
+      <button class="btn btn-secondary eplan-print-hide" style="padding:9px 14px" onclick="eplanSelectAll2(false)">Desmarcar</button>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table class="eplan-table">
+        <thead>
+          <tr>
+            <th style="width:32px" class="eplan-print-hide">
+              <input type="checkbox" id="eplan-check-all" onchange="eplanSelectAll(this)">
+            </th>
+            <th>Cód. SAP</th>
+            <th>TAG</th>
+            <th>Descrição</th>
+            <th>Ø Ext (mm)</th>
+            <th>Função</th>
+            <th>Grupo</th>
+          </tr>
+        </thead>
+        <tbody id="eplan-cabos-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="btn-row eplan-print-hide">
+      <button class="btn btn-primary" onclick="criarGrupoComSelecionados()">+ Criar Grupo com Selecionados</button>
+      <span id="eplan-sel-count" style="color:var(--muted);font-family:var(--mono);font-size:12px">0 cabo(s) selecionado(s)</span>
+    </div>
+  </div>
+
+  <!-- ── DYNAMIC GROUPS ── -->
+  <div id="eplan-grupos"></div>
+
+  <!-- ── REPORT ── -->
+  <div id="eplan-report-area" style="display:none">
+    <div class="card" style="border-color:var(--green)">
+      <div class="card-title" style="color:var(--green)">Gerar Relatório PDF</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;align-items:end">
+        <div class="field">
+          <label>Nome do Projeto</label>
+          <input type="text" id="eplan-proj-nome" placeholder="Ex.: Planta Toledo — Linha 3">
+        </div>
+        <div class="field">
+          <label>CT</label>
+          <input type="text" id="eplan-proj-ct" placeholder="10032559">
+        </div>
+        <div class="field">
+          <label>Autor</label>
+          <input type="text" id="eplan-proj-autor" placeholder="Nome do Autor">
+        </div>
+        <div class="field">
+          <label>Revisão do Relatório</label>
+          <input type="text" id="eplan-proj-revisao" placeholder="Rev.00">
+        </div>
+        <button class="btn btn-green" style="align-self:flex-end" onclick="imprimirRelatorioEPLAN()">⬇ Gerar PDF</button>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Observação geral</label>
+        <textarea id="eplan-observacao" rows="3" style="width:100%;min-height:84px;resize:vertical;border:1px solid var(--line-strong);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff" placeholder="Informe algum detalhe relevante, ressalva, condição ou observação para constar no relatório."></textarea>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// Armazena resultados dos circuitos para o PDF
+const circuitResults = {};
+
+// ═══════════════════════════════════════════════
+// ÍCONES E NOTIFICAÇÕES — Toledo do Brasil · PRIX
+// ═══════════════════════════════════════════════
+const ICONS = {
+  check:'<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>',
+  warn: '<path d="M12 4.5l8.5 15a1 1 0 0 1-.9 1.5H4.4a1 1 0 0 1-.9-1.5z"/><path d="M12 10v4.5"/><path d="M12 17.8h.01"/>',
+  ban:  '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M6.3 6.3l11.4 11.4"/>',
+  info: '<path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/><path d="M12 11.5v4.5"/><path d="M12 8h.01"/>'
+};
+function ic(name, size, sw) {
+  size = size || 20; sw = sw || 1.8;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+    +' stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+    +(ICONS[name]||'')+'</svg>';
+}
+function notificar(mensagem, tipo, titulo) {
+  const cfg = {
+    error:   { icon: ic('ban',22),   titulo: 'Erro' },
+    warning: { icon: ic('warn',22),  titulo: 'Atenção' },
+    success: { icon: ic('check',22), titulo: 'Tudo certo' },
+    info:    { icon: ic('info',22),  titulo: 'Informação' }
+  };
+  const t = cfg[tipo] || cfg.info;
+  const container = document.getElementById('toastContainer');
+  if (!container) { alert(mensagem); return; }
+  const toast = document.createElement('div');
+  toast.className = 'toast toast-' + (tipo || 'info');
+  toast.setAttribute('role', tipo === 'error' ? 'alert' : 'status');
+  toast.innerHTML =
+    '<span class="toast-icon">'+t.icon+'</span>'
+    + '<div class="toast-body">'
+    +   '<div class="toast-title">'+(titulo || t.titulo)+'</div>'
+    +   '<div class="toast-msg"></div>'
+    + '</div>'
+    + '<button class="toast-close" aria-label="Fechar aviso">&times;</button>';
+  toast.querySelector('.toast-msg').textContent = mensagem;
+  const remover = () => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 200); };
+  toast.querySelector('.toast-close').addEventListener('click', remover);
+  container.appendChild(toast);
+  requestAnimationFrame(() => toast.classList.add('show'));
+  setTimeout(remover, tipo === 'error' ? 7000 : 5500);
+}
+
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const ELETRODUTOS = {
+  galv: [
+    { pol:'3/8"',   area:127   },
+    { pol:'1/2"',   area:212   },
+    { pol:'3/4"',   area:374   },
+    { pol:'1"',     area:604   },
+    { pol:'1.1/2"', area:1380  },
+    { pol:'2"',     area:2225  },
+    { pol:'3"',     area:5122  },
+    { pol:'4"',     area:8685  },
+    { pol:'5"',     area:13334 },
+    { pol:'6"',     area:19286 },
+  ],
+  seal: [
+    { pol:'3/8"',   area:66.48   },
+    { pol:'1/2"',   area:122.72  },
+    { pol:'3/4"',   area:274.65  },
+    { pol:'1"',     area:498.76  },
+    { pol:'1.1/2"', area:1086.87 },
+    { pol:'2"',     area:1979.23 },
+    { pol:'3"',     area:4441.46 },
+    { pol:'4"',     area:7948.51 },
+  ],
+  pead: [
+    { pol:'3/4"',   area:314.16  },
+    { pol:'1"',     area:530.93  },
+    { pol:'1.1/2"', area:1452.20 },
+    { pol:'2"',     area:2026.83 },
+    { pol:'3"',     area:4417.86 },
+    { pol:'4"',     area:8332.29 },
+  ]
+};
+
+const ELETROCALHAS = [
+  { larg:30,  alt:30,  area:784   },
+  { larg:30,  alt:80,  area:1764  },
+  { larg:50,  alt:50,  area:2304  },
+  { larg:100, alt:100, area:9604  },
+  { larg:150, alt:75,  area:10404 },
+  { larg:150, alt:100, area:14504 },
+  { larg:200, alt:100, area:19404 },
+];
+
+const CABOS_DB = [
+  {nome:'Ficom-F (2 x 1)',   nc:2, s:1,   de:7.1, massa:'65',  awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (2 x 1.5)', nc:2, s:1.5, de:8.4, massa:'95',  awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (2 x 2.5)', nc:2, s:2.5, de:9.5, massa:'131', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (2 x 4)',   nc:2, s:4,   de:11.3,massa:'189', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (3 x 1)',   nc:3, s:1,   de:7.4, massa:'80',  awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (3 x 1.5)', nc:3, s:1.5, de:9.1, massa:'118', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (3 x 2.5)', nc:3, s:2.5, de:10.1,massa:'160', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (3 x 4)',   nc:3, s:4,   de:12.2,massa:'239', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (4 x 1)',   nc:4, s:1,   de:8.1, massa:'97',  awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (4 x 1.5)', nc:4, s:1.5, de:10.0,massa:'143', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (4 x 2.5)', nc:4, s:2.5, de:11.0,massa:'200', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (4 x 4)',   nc:4, s:4,   de:13.3,massa:'304', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (5 x 1)',   nc:5, s:1,   de:9.1, massa:'120', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (5 x 1.5)', nc:5, s:1.5, de:11.1,massa:'178', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (5 x 2.5)', nc:5, s:2.5, de:12.2,massa:'246', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (5 x 4)',   nc:5, s:4,   de:15.0,massa:'368', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (6 x 1)',   nc:6, s:1,   de:9.8, massa:'144', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (6 x 1.5)', nc:6, s:1.5, de:11.6,massa:'212', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (6 x 2.5)', nc:6, s:2.5, de:13.8,massa:'298', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (6 x 4)',   nc:6, s:4,   de:16.2,massa:'441', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (7 x 1)',   nc:7, s:1,   de:9.8, massa:'151', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (7 x 1.5)', nc:7, s:1.5, de:11.8,massa:'218', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (7 x 2.5)', nc:7, s:2.5, de:13.4,massa:'311', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (7 x 4)',   nc:7, s:4,   de:16.2,massa:'468', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (8 x 1)',   nc:8, s:1,   de:11.3,massa:'191', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (8 x 1.5)', nc:8, s:1.5, de:14.3,massa:'292', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (8 x 2.5)', nc:8, s:2.5, de:16.0,massa:'404', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (8 x 4)',   nc:8, s:4,   de:19.3,massa:'608', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (9 x 1)',   nc:9, s:1,   de:12.5,massa:'225', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (9 x 1.5)', nc:9, s:1.5, de:15.3,massa:'332', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (9 x 2.5)', nc:9, s:2.5, de:17.4,massa:'467', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (9 x 4)',   nc:9, s:4,   de:20.9,massa:'695', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ficom-F (10 x 1)',  nc:10,s:1,   de:12.6,massa:'222', awg:18, tipo:'Ficom-F'},
+  {nome:'Ficom-F (10 x 1.5)',nc:10,s:1.5, de:15.2,massa:'337', awg:15, tipo:'Ficom-F'},
+  {nome:'Ficom-F (10 x 2.5)',nc:10,s:2.5, de:17.2,massa:'467', awg:10, tipo:'Ficom-F'},
+  {nome:'Ficom-F (10 x 4)',  nc:10,s:4,   de:21.1,massa:'707', awg:6,  tipo:'Ficom-F'},
+  {nome:'Ethernet Cat6 Fast-Lan', nc:'4p',s:1, de:5.5, massa:'34g/m', awg:24, tipo:'Ethernet Cat6'},
+  {nome:'Ethernet Cat6 Nonbonded', nc:'4p',s:1,de:5.71,massa:'N/D',   awg:23, tipo:'Ethernet Cat6'},
+  {nome:'Ethernet Cat5e F/UTP',    nc:'4p',s:1,de:6.5, massa:'42,7',  awg:'', tipo:'Ethernet Cat5'},
+  {nome:'Cabo Óptico Geleado MM',  nc:'1p',s:'N/D',de:4.9,massa:'',  awg:'', tipo:'Cabo Óptico'},
+  {nome:'Cabo Norlides 1mm 130°C', nc:1, s:1,  de:3.65,massa:'21,1', awg:18, tipo:'Cabo Norlides'},
+  {nome:'Cabo Norlides 1.5mm 130°C',nc:1,s:1.5,de:3.9, massa:'26,5', awg:15, tipo:'Cabo Norlides'},
+  {nome:'Cabo Norlides 2.5mm 130°C',nc:1,s:2.5,de:4.4, massa:'36,1', awg:10, tipo:'Cabo Norlides'},
+  {nome:'Cabo Norlides 4mm 130°C', nc:1, s:4,  de:4.9, massa:'49,5', awg:6,  tipo:'Cabo Norlides'},
+  {nome:'FlexSil 750V Azul 1mm',   nc:1, s:1,  de:2.4, massa:'1,4/m',awg:18, tipo:'Cabo Flex. Azul'},
+  {nome:'FlexSil 750V Azul 1.5mm', nc:1, s:1.5,de:2.9, massa:'1,9/m',awg:15, tipo:'Cabo Flex. Azul'},
+  {nome:'FlexSil 750V Azul 2.5mm', nc:1, s:2.5,de:3.4, massa:'3/m',  awg:10, tipo:'Cabo Flex. Azul'},
+  {nome:'FlexSil 750V Azul 4mm',   nc:1, s:4,  de:4.0, massa:'4,4/m',awg:6,  tipo:'Cabo Flex. Azul'},
+  {nome:'FlexSil 750V Preto 1mm',  nc:1, s:1,  de:2.4, massa:'1,4/m',awg:18, tipo:'Cabo Flex. Preto'},
+  {nome:'FlexSil 750V Preto 1.5mm',nc:1, s:1.5,de:2.9, massa:'1,9/m',awg:15, tipo:'Cabo Flex. Preto'},
+  {nome:'FlexSil 750V Preto 2.5mm',nc:1, s:2.5,de:3.4, massa:'3/m',  awg:10, tipo:'Cabo Flex. Preto'},
+  {nome:'FlexSil 750V Preto 4mm',  nc:1, s:4,  de:4.0, massa:'4,4/m',awg:6,  tipo:'Cabo Flex. Preto'},
+  {nome:'FlexSil Brasl. 1mm',      nc:1, s:1,  de:2.4, massa:'1,4/m',awg:18, tipo:'Cabo Flex. Brasileirinho'},
+  {nome:'FlexSil Brasl. 1.5mm',    nc:1, s:1.5,de:2.9, massa:'1,9/m',awg:15, tipo:'Cabo Flex. Brasileirinho'},
+  {nome:'FlexSil Brasl. 2.5mm',    nc:1, s:2.5,de:3.4, massa:'3/m',  awg:10, tipo:'Cabo Flex. Brasileirinho'},
+  {nome:'FlexSil Brasl. 4mm',      nc:1, s:4,  de:4.0, massa:'4,4/m',awg:6,  tipo:'Cabo Flex. Brasileirinho'},
+];
+
+// Condutividade por material e temperatura
+
+// ═══════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  const painel = document.getElementById('panel-'+id);
+  if (!painel) return;
+  painel.classList.add('active');
+  const tab = Array.from(document.querySelectorAll('.tab')).find(t =>
+    (t.getAttribute('onclick') || '').includes("'" + id + "'"));
+  if (tab) tab.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════
+// CIRCUITOS DINÂMICOS (antiga função addCircuito - mantida para EPLAN)
+// ═══════════════════════════════════════════════
+const circuitCounters = {};
+
+// ═══════════════════════════════════════════════
+// CABO ROWS
+// ═══════════════════════════════════════════════
+const caboCounters = {};
+
+function addCabo(circKey) {
+  if (!caboCounters[circKey]) caboCounters[circKey] = 0;
+  caboCounters[circKey]++;
+  const id = circKey + '_' + caboCounters[circKey];
+  const container = document.getElementById('cabos-' + circKey);
+  if (!container) return;
+
+  const row = document.createElement('div');
+  row.className = 'cabo-row';
+  row.id = 'row-' + id;
+  row.innerHTML = `
+    <div class="field">
+      <label for="sap-${id}">Código SAP do cabo</label>
+      <input type="text" id="sap-${id}" placeholder="Ex.: 00012345" maxlength="64" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Descrição do Cabo</label>
+      <select onchange="autoFillDiam(this,'${id}')" id="sel-${id}">
+        <option value="">— Digite o diâmetro manualmente —</option>
+        ${CABOS_DB.map(c => `<option value="${c.de}">${c.nome} (Ø${c.de}mm)</option>`).join('')}
+      </select>
+    </div>
+    <div class="field">
+      <label>Texto do Cabo</label>
+      <input type="text" id="txt-${id}" placeholder="Ex.: Cabo 3x2.5 + 1x1.5" style="min-width:180px">
+    </div>
+    <div class="field">
+      <label>Ø Externo (mm)</label>
+      <input type="number" id="de-${id}" value="0" min="0" step="0.01">
+    </div>
+    <div class="field">
+      <label>Quantidade</label>
+      <input type="number" id="qt-${id}" value="1" min="0" step="1" title="Quantidade 0 desconsidera este cabo no cálculo">
+    </div>
+    <div class="field">
+      <label>Seção cab. (mm²)</label>
+      <input type="number" id="sc-${id}" value="0" min="0" step="0.01" readonly style="opacity:0.5">
+    </div>
+    <button class="btn-remove" onclick="document.getElementById('row-${id}').remove(); invalidarResultadoCircuito('${circKey}')">&#x2715;</button>
+  `;
+  container.appendChild(row);
+  invalidarResultadoCircuito(circKey);
+  row.addEventListener('input', () => invalidarResultadoCircuito(circKey));
+}
+
+function atualizarSelecaoPrensa(container, index) {
+  container?.querySelectorAll('[data-prensa-index]').forEach(row => {
+    const selected = Number(row.dataset.prensaIndex) === index;
+    row.classList.toggle('is-selected', selected);
+    row.querySelector('input[type="radio"]').checked = selected;
+  });
+}
+function selecionarLinhaPrensa(event, row) {
+  if (event.target.closest('input, label')) return;
+  row.querySelector('input[type="radio"]').click();
+}
+function renderPrensaOpcoes(options, selectedIndex, mode, key, diameter) {
+  if (!options.length) return '<p class="alert alert-warn show">Nenhum prensa-cabo compatível para Ø ' + diameter + ' mm.</p>';
+  const group = 'prensa-' + mode + '-' + key;
+  const rows = options.map((p, index) => {
+    const change = mode === 'manual'
+      ? "selecionarPrensaManual('" + key + "'," + index + ")"
+      : 'eplanSelecionarPrensa(' + key + ',' + index + ')';
+    return `<tr class="prensa-option ${index===selectedIndex?'is-selected':''}" data-prensa-index="${index}" onclick="selecionarLinhaPrensa(event,this)">
+      <td><label class="prensa-choice">
+        <input type="radio" name="${group}" value="${index}" ${index===selectedIndex?'checked':''} onchange="${change}" aria-label="Selecionar prensa-cabo SAP ${eHtml(p.sap)}, ${eHtml(p.pg)}, ${eHtml(p.mat)}">
+        <span><span class="prensa-choice-code">${eHtml(p.sap)}</span><span class="prensa-choice-state" aria-hidden="true">Selecionado</span></span>
+      </label></td>
+      <td><strong>${eHtml(p.pg)}</strong></td>
+      <td>${p.dMin} – ${p.dMax} mm</td>
+      <td><span class="badge ${p.mat==='Metálico'?'badge-ok':'badge-rec'}">${eHtml(p.mat)}</span> ${eHtml(p.desc)}</td>
+    </tr>`;
+  }).join('');
+  return `<div class="prensa-options"><p class="prensa-options-heading">Modelos compatíveis<small>Selecione um modelo.</small></p>
+    <div class="table-scroll"><table class="result-table" aria-label="Modelos de prensa-cabo"><thead><tr><th>SAP</th><th>Padrão PG</th><th>Faixa Ø</th><th>Descrição</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+
+function selecionarPrensaManual(key, index) {
+  const result = circuitResults[key];
+  const choice = result?.prensaResult?.[Number(index)];
+  if (!choice || result.tipo !== 'prensacabo') return;
+  result.selectedPrensa = choice;
+  atualizarSelecaoPrensa(document.getElementById('res-' + key), Number(index));
+  atualizarVisualManual(key);
+}
+
+function getManualCaboSap(id) {
+  return document.getElementById('sap-' + id)?.value.trim() || '';
+}
+
+function getManualCaboNome(id) {
+  const txt = document.getElementById('txt-' + id);
+  if (txt && txt.value.trim()) return txt.value.trim();
+
+  const sel = document.getElementById('sel-' + id);
+  if (sel && sel.selectedIndex > 0) {
+    return sel.options[sel.selectedIndex].text.split(' (Ø')[0].trim();
+  }
+
+  return 'Cabo manual';
+}
+
+// ═══════════════════════════════════════════════
+// CALC CIRCUITO (manual)
+// ═══════════════════════════════════════════════
+// Quantidade zero exclui a linha; nunca converter zero ou entrada inválida em um cabo.
+function lerCabosManuais(rows) {
+  const cabos = [];
+  for (const row of rows) {
+    const id = row.id.replace('row-', '');
+    const quantidade = document.getElementById('qt-' + id);
+    const diametro = document.getElementById('de-' + id);
+    const qt = Number(quantidade.value);
+    if (quantidade.validity.badInput || !quantidade.value.trim() || !Number.isSafeInteger(qt) || qt < 0) {
+      notificar('Informe uma quantidade inteira maior ou igual a zero. Quantidade zero desconsidera o cabo.', 'warning');
+      return null;
+    }
+    if (qt === 0) continue;
+    const de = Number(diametro.value);
+    if (diametro.validity.badInput || !Number.isFinite(de) || de < 0) {
+      notificar('Informe um diâmetro externo válido, maior que zero.', 'warning');
+      return null;
+    }
+    if (de === 0) continue;
+    cabos.push({nome: getManualCaboNome(id), sap: getManualCaboSap(id), de, qt});
+  }
+  return cabos;
+}
+
+
+// A visualização só consome os resultados; não participa do dimensionamento.
+function renderVisualInstalacao(targetId, tipo, result) {
+  const target = document.getElementById(targetId);
+  if (!target) return;
+  let count = result ? result.nCond : 0, model = '', occupancy = null;
+  if (result) {
+    if (tipo === 'prensacabo') {
+      count = 1;
+      const p = result.selectedPrensa;
+      model = p ? p.pg + ' · ' + p.mat + ' · SAP ' + p.sap : '';
+    } else {
+      const limit = tipo === 'elc' ? .5 : count === 1 ? .53 : count === 2 ? .31 : .4;
+      const options = tipo === 'elc' ? ELETROCALHAS : ELETRODUTOS[tipo];
+      const recommended = options.find(item => result.secTotal <= item.area * limit);
+      if (recommended) {
+        model = tipo === 'elc' ? recommended.larg + ' × ' + recommended.alt + ' mm' : recommended.pol;
+        occupancy = (result.secTotal / recommended.area * 100).toFixed(1).replace('.',',');
+      }
+    }
+  }
+  const cables = (result?.detalhes ?? result?.det ?? []).map(cable => ({
+    diameter: cable.de ?? cable.diam,
+    quantity: cable.qt ?? 1,
+  }));
+  const material = result?.selectedPrensa?.mat;
+  DimensionadorVisual.render(target,{type:tipo,count,model,occupancy,cables,material,warning:!!result&&!model});
+}
+function controleModelo3D(key) {
+  return `<div id="modelo-3d-${key}" hidden>
+    <div class="btn-row eplan-print-hide">
+      <button type="button" class="btn btn-secondary" aria-expanded="false"
+        aria-controls="painel-3d-${key}">Mostrar 3D</button>
+    </div>
+    <div id="painel-3d-${key}" hidden><div id="visual-${key}"></div></div>
+  </div>`;
+}
+function atualizarControle3D(key, result, recolher = false) {
+  const section = document.getElementById('modelo-3d-' + key);
+  const button = section.querySelector('button');
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  section.hidden = !result;
+  function exibir(expanded) {
+    button.setAttribute('aria-expanded', String(expanded));
+    button.textContent = expanded ? 'Ocultar 3D' : 'Mostrar 3D';
+    panel.hidden = !expanded;
+    if (expanded) {
+      renderVisualInstalacao('visual-' + key, result.tipo, result);
+    } else {
+      document.getElementById('visual-' + key).replaceChildren();
+    }
+  }
+  button.onclick = result ? () => exibir(panel.hidden) : null;
+  exibir(Boolean(result) && !recolher && !panel.hidden);
+}
+function atualizarVisualManual(key) {
+  atualizarControle3D(key, circuitResults[key]);
+}
+function atualizarVisualGrupo(gid, recolher = false) {
+  const g = eplanGrupos.find(x=>x.id===gid);
+  if (g) atualizarControle3D('grupo-' + gid, g.resultado, recolher);
+}
+function invalidarGruposDoCabo(cid) {
+  eplanGrupos.filter(g=>g.cabosIds.includes(cid)).forEach(g=>alterarTipoGrupoEPLAN(g.id,g.tipo));
+}
+
+function calcCircuito(key) {
+  const previousPrensa = circuitResults[key]?.selectedPrensa;
+  invalidarResultadoCircuito(key);
+  const tipo = document.getElementById('tipo-' + key).value;
+  const container = document.getElementById('cabos-' + key);
+  const rows = container.querySelectorAll('.cabo-row');
+  // ── Nome de exibição do circuito
+  const _card = document.getElementById('card-' + key);
+  const _circNum = _card ? (_card.dataset.circnum || key.replace('c','')) : key;
+  const _tituloEl = document.getElementById('nome-' + key);
+  const _titulo = _tituloEl ? _tituloEl.value.trim() : '';
+  const nomeCirc = _titulo ? 'Circuito ' + _circNum + ': ' + _titulo : 'Circuito ' + _circNum;
+  const tipoLabel = TIPO_INFO[tipo] ? TIPO_INFO[tipo].titulo : tipo;
+
+  // ── Prensa-Cabo ──
+  if (tipo === 'prensacabo') {
+    if (rows.length === 0) { notificar('Adicione um cabo para determinar o modelo do prensa-cabo!', 'warning'); return; }
+    const _pcRow = rows[0];
+    const _pcId = _pcRow.id.replace('row-','');
+    const _pcCabos = lerCabosManuais([_pcRow]);
+    if (!_pcCabos) return;
+    if (_pcCabos.length === 0) { notificar('Informe um cabo com diâmetro e quantidade maiores que zero.', 'warning'); return; }
+    if (_pcCabos[0].qt !== 1) { notificar('O dimensionamento de prensa-cabo é individual. Informe quantidade 1.', 'warning'); return; }
+    const _pcDe = parseFloat(document.getElementById('de-' + _pcId).value) || 0;
+    const _pcNome = getManualCaboNome(_pcId);
+    if (_pcDe <= 0) { notificar('Informe o diâmetro externo do cabo!', 'warning'); return; }
+    const _compativeis = PRENSA_CABO.filter(function(p){ return _pcDe >= p.dMin && _pcDe <= p.dMax; });
+    const _previousPrensa = previousPrensa;
+    const _selectedPrensa = _compativeis.find(p => p.sap === _previousPrensa?.sap && p.pg === _previousPrensa?.pg) || _compativeis[0] || null;
+    const _selectedIndex = _compativeis.indexOf(_selectedPrensa);
+    const _pcSec = Math.PI / 4 * _pcDe * _pcDe;
+    const _pcDetalhes = [{nome: _pcNome, sap: getManualCaboSap(_pcId), de: _pcDe, qt: 1, sec: _pcSec.toFixed(3), secTot: _pcSec.toFixed(3)}];
+    const _prensaHtml = '<div style="margin-top:20px">'
+      + '<div class="result-summary">'
+      + '<div class="stat-box"><div class="stat-val">' + _pcDe + ' mm</div><div class="stat-label">Diâm. Externo</div></div>'
+      + '<div class="stat-box"><div class="stat-val">' + _compativeis.length + '</div><div class="stat-label">Opções Compatíveis</div></div>'
+      + '</div>'
+      + renderPrensaOpcoes(_compativeis, _selectedIndex, 'manual', key, _pcDe)
+      + '<div class="table-scroll"><table class="result-table" style="margin-top:12px">'
+      + '<thead><tr><th>Código SAP do cabo</th><th>Cabo</th><th>Ø Ext (mm)</th><th>Qtd</th><th>Seção (mm²)</th></tr></thead>'
+      + '<tbody><tr><td>' + eHtml(getManualCaboSap(_pcId) || '—') + '</td><td>' + eHtml(_pcNome) + '</td><td>' + _pcDe + '</td><td>1</td><td>' + _pcSec.toFixed(3) + '</td></tr></tbody>'
+      + '</table></div></div>';
+    document.getElementById('res-' + key).innerHTML = _prensaHtml;
+    circuitResults[key] = { nome: nomeCirc, tipoLabel: tipoLabel, tipo: tipo, secTotal: _pcSec, nCond: 1, detalhes: _pcDetalhes, prensaResult: _compativeis, selectedPrensa: _selectedPrensa };
+    atualizarVisualManual(key);
+    if (_compativeis.length > 0) notificar(_compativeis.length + ' prensa(s)-cabo compatível(eis) encontrada(s)!', 'success');
+    else notificar('Nenhum prensa-cabo compatível para Ø ' + _pcDe + ' mm', 'warning');
+    return;
+  }
+
+
+  const cabos = lerCabosManuais(rows);
+  if (!cabos) return;
+
+  if (cabos.length === 0) {
+    notificar('Informe pelo menos um cabo com diâmetro e quantidade maiores que zero.', 'warning');
+    return;
+  }
+
+  let secTotal = 0;
+  let nCond = 0;
+  const detalhes = cabos.map(c => {
+    const sec = Math.PI / 4 * c.de * c.de;
+    const secTot = sec * c.qt;
+    nCond += c.qt;
+    secTotal += secTot;
+    return {...c, sec: sec.toFixed(3), secTot: secTot.toFixed(3)};
+  });
+
+  let resHtml;
+
+  if (tipo === 'elc') {
+    // — Eletrocalha —
+    let recomendado = null;
+    let rows2 = ELETROCALHAS.map((e, i) => {
+      const lim = e.area * 0.5;
+      const taxa = (secTotal / e.area) * 100;
+      const ok = secTotal <= lim;
+      if (ok && recomendado === null) recomendado = i;
+      const clr = taxa <= 50 ? 'var(--ok)' : 'var(--err)';
+      const badge = !ok
+        ? '<span class="badge badge-err">Excede</span>'
+        : (i === recomendado
+          ? '<span class="badge badge-warn">✓ Recomendado</span>'
+          : '<span class="badge badge-ok">OK</span>');
+      return `<tr style="${!ok?'opacity:0.4':''}"><td><strong>${e.larg} × ${e.alt}</strong></td><td>${e.area}</td><td>${lim.toFixed(0)}</td>
+        <td><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;color:${clr}">${taxa.toFixed(1)}%</span>
+        <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${Math.min(taxa,100).toFixed(0)}%;background:${clr}"></div></div></div></td>
+        <td>${badge}</td></tr>`;
+    }).join('');
+    const recBox = recomendado !== null
+      ? `<div class="stat-box" style="border-color:var(--brand)"><div class="stat-val">${ELETROCALHAS[recomendado].larg}×${ELETROCALHAS[recomendado].alt}</div><div class="stat-label">Recomendada</div></div>` : '';
+    resHtml = `<div style="margin-top:20px">
+      <div class="result-summary">
+        <div class="stat-box"><div class="stat-val">${nCond}</div><div class="stat-label">Condutores</div></div>
+        <div class="stat-box"><div class="stat-val">${secTotal.toFixed(2)} mm²</div><div class="stat-label">Seção Total</div></div>
+        <div class="stat-box"><div class="stat-val">50%</div><div class="stat-label">Taxa Máxima</div></div>
+        ${recBox}
+      </div>
+      <div class="table-scroll"><table class="result-table" style="margin-top:16px">
+        <thead><tr><th>Eletrocalha (mm)</th><th>Área Útil (mm²)</th><th>50% da Área</th><th>Taxa Ocup.</th><th>Status</th></tr></thead>
+        <tbody>${rows2}</tbody>
+      </table></div>`;
+  } else {
+    // — Eletroduto —
+    const limPct = nCond === 1 ? 53 : nCond === 2 ? 31 : 40;
+    const limFrac = limPct / 100;
+    const lista = ELETRODUTOS[tipo];
+    let recomendado = null;
+    let rows2 = lista.map((e, i) => {
+      const lim = e.area * limFrac;
+      const taxa = (secTotal / e.area) * 100;
+      const ok = secTotal <= lim;
+      if (ok && recomendado === null) recomendado = i;
+      const clr = taxa <= limPct ? 'var(--ok)' : 'var(--err)';
+      const badge = !ok
+        ? '<span class="badge badge-err">Excede</span>'
+        : (i === recomendado
+          ? '<span class="badge badge-warn">✓ Recomendado</span>'
+          : '<span class="badge badge-ok">OK</span>');
+      return `<tr style="${!ok?'opacity:0.4':''}"><td><strong>${e.pol}</strong></td><td>${e.area.toFixed(0)}</td><td>${lim.toFixed(0)}</td>
+        <td><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:600;color:${clr}">${taxa.toFixed(1)}%</span>
+        <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${Math.min(taxa,100).toFixed(0)}%;background:${clr}"></div></div></div></td>
+        <td>${badge}</td></tr>`;
+    }).join('');
+    const recBox = recomendado !== null
+      ? `<div class="stat-box" style="border-color:var(--brand)"><div class="stat-val">${lista[recomendado].pol}</div><div class="stat-label">Recomendado</div></div>` : '';
+    resHtml = `<div style="margin-top:20px">
+      <div class="result-summary">
+        <div class="stat-box"><div class="stat-val">${nCond}</div><div class="stat-label">Condutores</div></div>
+        <div class="stat-box"><div class="stat-val">${secTotal.toFixed(2)} mm²</div><div class="stat-label">Seção Total</div></div>
+        <div class="stat-box"><div class="stat-val">${limPct}%</div><div class="stat-label">Limite NBR 5410</div></div>
+        ${recBox}
+      </div>
+      <div class="table-scroll"><table class="result-table" style="margin-top:16px">
+        <thead><tr><th>Eletroduto</th><th>Área Útil (mm²)</th><th>${limPct}% da Área</th><th>Taxa Ocup.</th><th>Status</th></tr></thead>
+        <tbody>${rows2}</tbody>
+      </table></div>`;
+  }
+
+  // Tabela de detalhes dos cabos
+  resHtml += `
+    <div class="table-scroll"><table class="result-table" style="margin-top:12px">
+      <thead><tr><th>Código SAP do cabo</th><th>Cabo</th><th>Ø Ext (mm)</th><th>Qtd</th><th>Seção Unit (mm²)</th><th>Seção Total (mm²)</th></tr></thead>
+      <tbody>
+        ${detalhes.map(c => `<tr><td>${eHtml(c.sap || '—')}</td><td>${eHtml(c.nome)}</td><td>${c.de}</td><td>${c.qt}</td><td>${c.sec}</td><td>${c.secTot}</td></tr>`).join('')}
+        <tr style="font-weight:700;background:var(--surface-2)">
+          <td colspan="4">TOTAL</td><td>—</td><td style="color:var(--brand-700)">${secTotal.toFixed(3)}</td>
+        </tr>
+      </tbody>
+    </table></div></div>`;
+
+  document.getElementById('res-' + key).innerHTML = resHtml;
+
+  circuitResults[key] = { nome: nomeCirc, tipoLabel: tipoLabel, tipo: tipo, secTotal: secTotal, nCond: nCond, detalhes: detalhes };
+  atualizarVisualManual(key);
+}
+// ═══════════════════════════════════════════════
+function autoFillDiam(sel, id) {
+  const de = parseFloat(sel.value) || 0;
+  document.getElementById('de-'+id).value = de;
+  const cabo = CABOS_DB[sel.selectedIndex - 1];
+  if (cabo && typeof cabo.s === 'number') {
+    document.getElementById('sc-'+id).value = cabo.s;
+  }
+  const txt = document.getElementById('txt-' + id);
+  if (txt && (!txt.value.trim() || txt.value === txt.dataset.catalogName)) {
+    txt.value = cabo ? cabo.nome : '';
+  }
+  if (txt) txt.dataset.catalogName = cabo ? cabo.nome : '';
+}
+
+// ═══════════════════════════════════════════════
+// CALC ELETRODUTO (usado pelo EPLAN)
+// ═══════════════════════════════════════════════
+function calcEletroduto(tipo, circ) {
+  const key = tipo + circ;
+  const container = document.getElementById('cabos-'+tipo+'-'+circ);
+  const rows = container.querySelectorAll('.cabo-row');
+
+  const resultBox = document.getElementById('res-'+tipo+'-'+circ);
+  if (resultBox) resultBox.innerHTML = '';
+  const cabos = lerCabosManuais(rows);
+  if (!cabos) return;
+
+  if (cabos.length === 0) {
+    notificar('Informe pelo menos um cabo com diâmetro e quantidade maiores que zero.', 'warning');
+    return;
+  }
+
+  // Calcular seção transversal total (π/4 × d²) × quantidade
+  let secTotal = 0;
+  let nCond = 0;
+  const detalhes = cabos.map(c => {
+    const sec = Math.PI / 4 * c.de * c.de;
+    const secTot = sec * c.qt;
+    nCond += c.qt;
+    secTotal += secTot;
+    return {...c, sec: sec.toFixed(3), secTot: secTot.toFixed(3)};
+  });
+
+  // Taxa limite conforme NBR5410
+  let limPct = nCond === 1 ? 53 : nCond === 2 ? 31 : 40;
+  const limFrac = limPct / 100;
+
+  // Encontrar eletroduto mínimo
+  const lista = ELETRODUTOS[tipo];
+  let resHtml = `
+    <div style="margin-top:20px">
+    <div class="result-summary">
+      <div class="stat-box"><div class="stat-val">${nCond}</div><div class="stat-label">Condutores</div></div>
+      <div class="stat-box"><div class="stat-val">${secTotal.toFixed(2)} mm²</div><div class="stat-label">Seção Total Cabos</div></div>
+      <div class="stat-box"><div class="stat-val">${limPct}%</div><div class="stat-label">Taxa Máxima NBR5410</div></div>
+    </div>
+
+    <div class="table-scroll"><table class="result-table" style="margin-top:20px">
+      <thead><tr>
+        <th>Eletroduto</th>
+        <th>Área Útil (mm²)</th>
+        <th>${limPct}% da Área</th>
+        <th>Taxa Ocupação</th>
+        <th>Status</th>
+      </tr></thead>
+      <tbody>
+  `;
+
+  let recomendado = null;
+  lista.forEach((e, i) => {
+    const limite = e.area * limFrac;
+    const taxa = (secTotal / e.area) * 100;
+    const ok = secTotal <= limite;
+    if (ok && recomendado === null) recomendado = i;
+
+    const taxaStr = taxa.toFixed(1) + '%';
+    const bar = Math.min(taxa, 100);
+    const barColor = taxa <= limPct ? '#22c55e' : '#ef4444';
+
+    let badge, rowStyle = '';
+    if (!ok) {
+      badge = '<span class="badge badge-err">Excede</span>';
+      rowStyle = 'opacity:0.45';
+    } else if (i === recomendado) {
+      badge = '<span class="badge badge-warn" style="background:#f59e0b;color:#000">✓ Recomendado</span>';
+      rowStyle = '';
+    } else {
+      badge = '<span class="badge badge-ok">OK</span>';
+    }
+
+    resHtml += `<tr style="${rowStyle}">
+      <td><strong>${e.pol}</strong></td>
+      <td>${e.area.toFixed(2)}</td>
+      <td>${limite.toFixed(2)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-weight:600;color:${barColor}">${taxaStr}</span>
+          <div class="progress-bar" style="width:80px">
+            <div class="progress-fill" style="width:${bar}%;background:${barColor}"></div>
+          </div>
+        </div>
+      </td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+
+  resHtml += '</tbody></table></div>';
+
+  // Detalhes dos cabos
+  resHtml += `
+    <div style="margin-top:16px">
+    <div class="table-scroll"><table class="result-table">
+      <thead><tr><th>Cabo</th><th>Ø Ext (mm)</th><th>Qtd</th><th>Seção Unit (mm²)</th><th>Seção Total (mm²)</th></tr></thead>
+      <tbody>
+        ${detalhes.map(c => `<tr>
+          <td>${eHtml(c.nome)}</td>
+          <td>${c.de}</td>
+          <td>${c.qt}</td>
+          <td>${c.sec}</td>
+          <td>${c.secTot}</td>
+        </tr>`).join('')}
+        <tr style="background:var(--surface2);font-weight:600">
+          <td colspan="3">TOTAL</td>
+          <td>—</td>
+          <td style="color:var(--accent)">${secTotal.toFixed(3)}</td>
+        </tr>
+      </tbody>
+    </table></div>
+    </div></div>
+  `;
+
+  document.getElementById('res-'+tipo+'-'+circ).innerHTML = resHtml;
+}
+
+// ═══════════════════════════════════════════════
+// CALC ELETROCALHA
+// ═══════════════════════════════════════════════
+// Segundo addCabo duplicado — removido, usado somente o novo acima
+function _addCabo_legacy(tipo, circ) {
+  // esta função não é mais chamada
+}
+
+function calcEletrocalha(circ) {
+  circ = circ || 1;
+  const container = document.getElementById('cabos-elc-' + circ);
+  const rows = container.querySelectorAll('.cabo-row');
+
+  const resultBox = document.getElementById('res-elc-'+circ);
+  if (resultBox) resultBox.innerHTML = '';
+  const cabos = lerCabosManuais(rows);
+  if (!cabos) return;
+
+  if (cabos.length === 0) {
+    notificar('Adicione pelo menos um cabo!', 'warning');
+    return;
+  }
+
+  let secTotal = 0;
+  const detalhes = cabos.map(c => {
+    const sec = Math.PI / 4 * c.de * c.de;
+    const secTot = sec * c.qt;
+    secTotal += secTot;
+    return {...c, sec: sec.toFixed(3), secTot: secTot.toFixed(3)};
+  });
+
+  let resHtml = `
+    <div style="margin-top:20px">
+    <div class="result-summary">
+      <div class="stat-box"><div class="stat-val">${secTotal.toFixed(2)} mm²</div><div class="stat-label">Seção Total Cabos</div></div>
+      <div class="stat-box"><div class="stat-val">50%</div><div class="stat-label">Taxa Máxima</div></div>
+    </div>
+
+    <div class="table-scroll"><table class="result-table" style="margin-top:20px">
+      <thead><tr>
+        <th>Eletrocalha / Canaleta (mm)</th>
+        <th>Área Útil (mm²)</th>
+        <th>50% da Área</th>
+        <th>Taxa Ocupação</th>
+        <th>Status</th>
+      </tr></thead>
+      <tbody>
+  `;
+
+  let recomendado = null;
+  ELETROCALHAS.forEach((e, i) => {
+    const limite = e.area * 0.5;
+    const taxa = (secTotal / e.area) * 100;
+    const ok = secTotal <= limite;
+    if (ok && recomendado === null) recomendado = i;
+
+    const taxaStr = taxa.toFixed(1) + '%';
+    const bar = Math.min(taxa, 100);
+    const barColor = taxa <= 50 ? '#22c55e' : '#ef4444';
+
+    let badge, rowStyle = '';
+    if (!ok) {
+      badge = '<span class="badge badge-err">Excede</span>';
+      rowStyle = 'opacity:0.45';
+    } else if (i === recomendado) {
+      badge = '<span class="badge badge-warn" style="background:#f59e0b;color:#000">✓ Recomendado</span>';
+    } else {
+      badge = '<span class="badge badge-ok">OK</span>';
+    }
+
+    resHtml += `<tr style="${rowStyle}">
+      <td><strong>${e.larg} × ${e.alt}</strong></td>
+      <td>${e.area}</td>
+      <td>${limite.toFixed(0)}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-weight:600;color:${barColor}">${taxaStr}</span>
+          <div class="progress-bar" style="width:80px">
+            <div class="progress-fill" style="width:${bar}%;background:${barColor}"></div>
+          </div>
+        </div>
+      </td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+
+  resHtml += `</tbody></table></div>
+    <div class="table-scroll"><table class="result-table" style="margin-top:12px">
+      <thead><tr><th>Cabo</th><th>Ø Ext (mm)</th><th>Qtd</th><th>Seção Unit (mm²)</th><th>Seção Total (mm²)</th></tr></thead>
+      <tbody>
+        ${detalhes.map(c => `<tr>
+          <td>${eHtml(c.nome)}</td><td>${c.de}</td><td>${c.qt}</td><td>${c.sec}</td><td>${c.secTot}</td>
+        </tr>`).join('')}
+        <tr style="background:var(--surface2);font-weight:600">
+          <td colspan="3">TOTAL</td><td>—</td>
+          <td style="color:var(--accent)">${secTotal.toFixed(3)}</td>
+        </tr>
+      </tbody>
+    </table></div>
+    </div>`;
+
+  document.getElementById('res-elc-' + circ).innerHTML = resHtml;
+}
+
+// ═══════════════════════════════════════════════
+// QUEDA DE TENSÃO
+// ═══════════════════════════════════════════════
+
+
+// ═══════════════════════════════════════════════
+// TABELA DE CABOS
+// ═══════════════════════════════════════════════
+function renderTabelaCabos(lista) {
+  const tbody = document.getElementById('tbody-cabos');
+  tbody.innerHTML = lista.map(c => `
+    <tr>
+      <td>${eHtml(c.nome)}</td>
+      <td>${c.nc}</td>
+      <td>${c.s}</td>
+      <td>${c.de}</td>
+      <td>${c.massa}</td>
+      <td>${c.awg}</td>
+      <td><span class="badge badge-ok" style="font-size:9px">${c.tipo}</span></td>
+    </tr>
+  `).join('');
+}
+
+let buscaCabosTimer;
+function filtrarCabos(event) {
+  clearTimeout(buscaCabosTimer);
+  if (event && event.isComposing) return;
+  const q = document.getElementById('search-cabos').value.trim().toLowerCase();
+  const filtrado = q ? CABOS_DB.filter(c =>
+    c.nome.toLowerCase().includes(q) ||
+    c.tipo.toLowerCase().includes(q)
+  ) : CABOS_DB;
+  renderTabelaCabos(filtrado);
+  const aviso = document.getElementById('search-cabos-status');
+  aviso.hidden = !q || filtrado.length > 0;
+  aviso.textContent = aviso.hidden ? '' : 'Nenhum cabo encontrado. Tente outro nome ou tipo.';
+  if (!q || !filtrado.length) return;
+
+  // Aguarda a digitação antes de levar a tabela para baixo do cabeçalho fixo.
+  const mostrarResultado = () => {
+    if (!document.getElementById('panel-tabelas').classList.contains('active')) return;
+    const tabela = document.getElementById('card-cabos-tabela');
+    const barra = document.getElementById('sapger-topbar');
+    const margem = (barra ? barra.getBoundingClientRect().height : 0) + 16;
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + tabela.getBoundingClientRect().top - margem),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+    });
+  };
+  if (event) buscaCabosTimer = setTimeout(mostrarResultado, 500);
+  else mostrarResultado();
+}
+
+// ═══════════════════════════════════════════════
+// EXPORT PDF
+// ═══════════════════════════════════════════════
+
+// ── Catálogo de prensas-cabo Toledo ──
+const PRENSA_CABO = [
+  { sap: '5023738', desc: 'CJ PRENSA CABO PG7 (3-6,5 MM) METALICO',    pg: 'PG7',    dMin: 3.0,  dMax: 6.5,  mat: 'Metálico' },
+  { sap: '5023739', desc: 'CJ PRENSA CABO PG7 (3-7 MM) PLASTICO',      pg: 'PG7',    dMin: 3.0,  dMax: 7.0,  mat: 'Plástico' },
+  { sap: '5022877', desc: 'CJ PRENSA CABO PG9 (4-8 MM) METALICO',      pg: 'PG9',    dMin: 4.0,  dMax: 8.0,  mat: 'Metálico' },
+  { sap: '5023740', desc: 'CJ PRENSA CABO PG9 (4-8 MM) PLASTICO',      pg: 'PG9',    dMin: 4.0,  dMax: 8.0,  mat: 'Plástico' },
+  { sap: '5023741', desc: 'CJ PRENSA CABO PG13,5 (6-12 MM) METALICO',  pg: 'PG13.5', dMin: 6.0,  dMax: 12.0, mat: 'Metálico' },
+  { sap: '5023742', desc: 'CJ PRENSA CABO PG13,5 (6-12 MM) PLASTICO',  pg: 'PG13.5', dMin: 6.0,  dMax: 12.0, mat: 'Plástico' },
+  { sap: '5023743', desc: 'CJ PRENSA CABO PG16 (10-14 MM) METALICO',   pg: 'PG16',   dMin: 10.0, dMax: 14.0, mat: 'Metálico' },
+];
+
+// ── Dados de cada tipo para norma-box dinâmica por circuito ──
+const TIPO_INFO = {
+  galv: {
+    titulo:  'Eletroduto Galvanizado',
+    sub:     'TIPO PESADO COM ROSCA NPT — NBR 5597 / NBR 5410',
+    norma:   '<strong>NBR 5410 – 6.2.11.1.6:</strong> Taxa de ocupação máxima: <strong style="color:var(--warn)"> 53%</strong> para 1 condutor &nbsp;|&nbsp;<strong style="color:var(--warn)"> 31%</strong> para 2 condutores &nbsp;|&nbsp;<strong style="color:var(--warn)"> 40%</strong> para 3 ou mais condutores. <strong style="color:var(--warn)">Separar circuitos de potência e sinal.</strong>'
+  },
+  seal: {
+    titulo:  'Sealtubo Flexível',
+    sub:     'AÇO ZINCADO COM REVESTIMENTO DE PVC — S.P.T.F.',
+    norma:   '<strong>NBR 5410 – 6.2.11.1.6:</strong> Taxa de ocupação máxima: <strong style="color:var(--warn)"> 53%</strong> → 1 condutor &nbsp;|&nbsp;<strong style="color:var(--warn)"> 31%</strong> → 2 condutores &nbsp;|&nbsp;<strong style="color:var(--warn)"> 40%</strong> → 3 ou mais. <strong style="color:var(--warn)">Separar circuitos de potência e sinal.</strong>'
+  },
+  pead: {
+    titulo:  'Corrugado PEAD',
+    sub:     'KANAFLEX / TECHDUTO — NBR 5410',
+    norma:   '<strong>NBR 5410 – 6.2.11.1.6:</strong> Taxa de ocupação máxima: <strong style="color:var(--warn)"> 53%</strong> → 1 condutor &nbsp;|&nbsp;<strong style="color:var(--warn)"> 31%</strong> → 2 condutores &nbsp;|&nbsp;<strong style="color:var(--warn)"> 40%</strong> → 3 ou mais condutores. <strong style="color:var(--warn)">Separar circuitos de potência e sinal.</strong>'
+  },
+  elc: {
+    titulo:  'Eletrocalha / Canaleta',
+    sub:     'TAXA DE OCUPAÇÃO MÁXIMA: 50% DA ÁREA ÚTIL',
+    norma:   '<strong>Eletrocalha / Canaleta:</strong> A seção total dos cabos não deve ultrapassar <strong style="color:var(--warn)">50%</strong> da área útil da eletrocalha / canaleta. '
+  },
+  prensacabo: {
+    titulo:  'Prensa-Cabo',
+    sub:     'SELEÇÃO POR DIÂMETRO EXTERNO DO CABO',
+    norma:   '<strong>Prensa-Cabo:</strong> Selecione <strong style="color:var(--warn)">1 cabo</strong> e o sistema indicará os prensas-cabo da Toledo do Brasil compatíveis com o diâmetro externo informado. Apenas um cabo por prensa-cabo.'
+  }
+};
+
+function onCircuitoTipoChange(key) {
+  const tipo = document.getElementById('tipo-' + key).value;
+  document.getElementById('res-' + key).innerHTML = '';
+  delete circuitResults[key]; // Não exportar resultado de um tipo diferente
+  atualizarVisualManual(key);
+  // Prensa-cabo: ocultar botão "Adicionar Cabo" e limitar a 1 linha de cabo
+  const addBtn = document.getElementById('addcabo-btn-' + key);
+  const isPrensa = tipo === 'prensacabo';
+  if (addBtn) addBtn.style.display = isPrensa ? 'none' : '';
+  if (isPrensa) {
+    const cabosContainer = document.getElementById('cabos-' + key);
+    if (cabosContainer) {
+      const caboRows = cabosContainer.querySelectorAll('.cabo-row');
+      for (let i = 1; i < caboRows.length; i++) caboRows[i].remove();
+    }
+  }
+}
+
+function renumberCircuitos() {
+  const cards = document.querySelectorAll('#circuits-manual > .card');
+  cards.forEach(function(card, i) {
+    card.dataset.circnum = i + 1;
+    const badge = card.querySelector('.circ-badge');
+    if (badge) badge.textContent = 'Circuito ' + (i + 1);
+  });
+}
+
+function invalidarResultadoCircuito(key) {
+  const el = document.getElementById('res-' + key);
+  if (el) el.innerHTML = '';
+  delete circuitResults[key];
+  atualizarVisualManual(key);
+}
+function limparCircuito(key) {
+  invalidarResultadoCircuito(key);
+  notificar('Cálculo do circuito limpo.', 'success');
+}
+
+function addCircuito() {
+  if (!window._circN) window._circN = 0;
+  window._circN++;
+  const n = window._circN;
+  const key = 'c' + n;
+  const container = document.getElementById('circuits-manual');
+
+  const tipoOpts = [
+    {v:'galv', l:'Eletroduto Galvanizado'},
+    {v:'seal', l:'Sealtubo Flexível'},
+    {v:'pead', l:'Corrugado PEAD (Kanaflex / Techduto)'},
+    {v:'elc',  l:'Eletrocalha / Canaleta'},
+    {v:'prensacabo', l:'Prensa-Cabo'},
+  ];
+  const optsHtml = tipoOpts.map(o => '<option value="'+o.v+'">'+o.l+'</option>').join('');
+
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.id = 'card-' + key;
+  card.dataset.circnum = n;
+  card.style.marginBottom = '20px';
+  card.innerHTML =
+    '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:16px">'
+    + '<div style="width:7px;height:17px;border-radius:3px;background:linear-gradient(180deg,var(--brand),var(--brand-700));flex:0 0 auto"></div>'
+    + '<span style="font-size:12px;font-weight:700;color:#fff;background:var(--brand-700);border-radius:6px;padding:4px 10px;white-space:nowrap;flex:0 0 auto;letter-spacing:0.3px" class="circ-badge">Circuito '+n+'</span>'
+    + '<input type="text" id="nome-'+key+'" placeholder="Título do circuito (opcional)"'
+    + ' style="flex:1;min-width:140px;border:1px solid var(--line-strong);background:var(--surface-2);font-size:13px;font-weight:500;color:var(--navy);font-family:var(--font-sans);padding:6px 10px;border-radius:8px;outline:none"'
+    + ' onfocus="this.style.borderColor=\'var(--brand)\';this.style.boxShadow=\'0 0 0 3px rgba(0,145,214,.15)\'"'
+    + ' onblur="this.style.borderColor=\'var(--line-strong)\';this.style.boxShadow=\'none\'" >'
+    + '<select id="tipo-'+key+'" onchange="onCircuitoTipoChange(\''+key+'\')"'
+    + ' style="padding:7px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--ink);font-family:var(--font-sans);font-size:13px;font-weight:600;flex:0 0 auto">'
+    + optsHtml
+    + '</select>'
+    + '<button class="btn-remove" onclick="removeCircuito(\''+key+'\')" title="Remover circuito" style="width:32px;flex:0 0 auto">✕</button>'
+    + '</div>'
+    + '<div id="cabos-'+key+'"></div>'
+    + '<div class="btn-row">'
+    + '<button id="addcabo-btn-'+key+'" class="btn btn-secondary" onclick="addCabo(\''+key+'\')">'
+    + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px"><path d="M12 5v14"/><path d="M5 12h14"/></svg>'
+    + 'Adicionar Cabo</button>'
+    + '<button class="btn btn-primary" onclick="calcCircuito(\''+key+'\')" >Calcular</button>'
+    + '<button class="btn" onclick="limparCircuito(\''+key+'\')" style="background:transparent;color:var(--err);border:1px solid var(--err-line);box-shadow:none">Limpar</button>'
+    + '</div>'
+    + '<div id="res-'+key+'"></div>'
+    + controleModelo3D(key);
+
+  container.appendChild(card);
+  renumberCircuitos();
+  onCircuitoTipoChange(key);
+  addCabo(key);
+}
+
+function removeCircuito(key) {
+  const card = document.getElementById('card-' + key);
+  if (card) { card.remove(); delete circuitResults[key]; renumberCircuitos(); }
+}
+
+function imprimirRelatorio() {
+  window.print();
+}
+
+// Mesma moldura da Calculadora TSR: logo 32 x 22,6 mm, acentos, régua e rodapé.
+function criarMolduraRelatorio(doc, meta) {
+  const logo = "data:image/png;base64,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";
+  const brand = [0,100,168], blue = [0,145,214], navy = [34,42,56];
+  const muted = [84,98,122], line = [223,230,239], surface = [246,249,252];
+  const title = 'Dimensionamento de Entrada de Cabos';
+  const margin = {left:14,right:14,top:37,bottom:20};
+  doc.setProperties({title, subject:meta.modo + ' - ' + meta.nome, author:meta.autor});
+
+  function ensureSpace(y, height) {
+    if (y + height > 277) { doc.addPage(); return 37; }
+    return y;
+  }
+  function table(y, head, body, extra) {
+    doc.autoTable(Object.assign({startY:ensureSpace(y,20), head:head ? [head] : [], body,
+      theme:'plain', margin, rowPageBreak:'avoid',
+      styles:{font:'helvetica',fontSize:8,cellPadding:3,textColor:navy,lineColor:line,lineWidth:0.2,overflow:'linebreak'},
+      headStyles:{fillColor:surface,textColor:muted,fontStyle:'bold',fontSize:7.5}}, extra || {}));
+    return doc.lastAutoTable.finalY + 6;
+  }
+  function groupTitle(y, name, type) {
+    return table(y,null,[[String(name)],['Tipo: ' + type]],{
+      styles:{font:'helvetica',fontSize:10,fontStyle:'bold',cellPadding:3,textColor:navy,fillColor:surface},
+      didParseCell(d) { if(d.row.index === 1) { d.cell.styles.fontStyle='normal'; d.cell.styles.fontSize=7.5; d.cell.styles.textColor=muted; } },
+      didDrawCell(d) { doc.setFillColor(...brand); doc.rect(14,d.cell.y,1,d.cell.height,'F'); }
+    });
+  }
+  function summary(y, ok, recommended, count, area, rate, limit, innerArea) {
+    y = table(y,null,[[ok ? 'Recomendado: ' + recommended : 'SEM OPÇÃO DISPONÍVEL']],{
+      styles:{font:'helvetica',fontSize:11,fontStyle:'bold',cellPadding:4,
+        fillColor:ok ? [236,253,243] : [254,242,242],textColor:ok ? [21,128,61] : [220,38,38]}
+    });
+    if(ok) y = table(y-4,['Condutores','Seção total','Taxa de ocupação','Área interna'],
+      [[String(count),area.toFixed(2)+' mm²',rate.toFixed(1)+'% (lim. '+limit+'%)',innerArea.toFixed(0)+' mm²']]);
+    return y;
+  }
+  function finish() {
+    const total = doc.internal.getNumberOfPages();
+    for(let page=1; page<=total; page++) {
+      doc.setPage(page);
+      doc.setFillColor(...brand); doc.rect(0,11.5,15,7,'F');
+      doc.addImage(logo,'PNG',21,3.7,32,22.6);
+      doc.setDrawColor(...line); doc.setLineWidth(0.5); doc.line(58,6.5,58,23.5);
+      doc.setFont('helvetica','bold'); doc.setFontSize(14.5); doc.setTextColor(...navy);
+      doc.text('Dimensionamento de',63,12);
+      doc.setFont('courier','bold'); doc.setTextColor(...brand);
+      doc.text('Entrada de Cabos',63,18);
+      doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(...muted);
+      doc.text(meta.modo + ' · NBR 5410 / NBR 5597',63,23);
+      doc.setFillColor(...brand); doc.rect(150,11.5,60,7,'F');
+      doc.setFillColor(...blue); doc.rect(150,11.5,2.2,7,'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(6.8);
+      doc.text('EMITIDO EM',156,16.3);
+      doc.setFont('courier','bold'); doc.setFontSize(8.5); doc.text(meta.data,205,16.5,{align:'right'});
+      doc.setDrawColor(...blue); doc.setLineWidth(0.6); doc.line(0,31,210,31);
+      doc.setDrawColor(...line); doc.setLineWidth(0.3); doc.line(14,283,196,283);
+      doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor(...brand);
+      doc.text('Dimensionador',14,288);
+      doc.setFont('helvetica','normal'); doc.setTextColor(...muted);
+      doc.text('Toledo do Brasil · Indústria de Balanças Ltda.',38,288);
+      doc.text('Página '+page,196,288,{align:'right'});
+    }
+  }
+  let y = table(37,null,[['PROJETO',meta.nome],['CT',meta.ct],['AUTOR',meta.autor],['REVISÃO',meta.rev]],{
+    columnStyles:{0:{cellWidth:26,fontStyle:'bold',textColor:muted,fontSize:7.5}},
+    styles:{font:'helvetica',fontSize:9,cellPadding:3,fillColor:surface,textColor:navy,lineColor:line,lineWidth:0.2}
+  });
+  if(meta.obs) y = table(y,['Observação geral'],[[meta.obs]],{rowPageBreak:'auto'});
+  return {startY:y,ensureSpace,groupTitle,summary,cableTable:table,finish};
+}
+
+
+function pdfDisponivel() {
+  const gerador = window.jspdf?.jsPDF;
+  if (typeof gerador === 'function' && typeof gerador.API?.autoTable === 'function') return true;
+  notificar('Os recursos de PDF do portal não carregaram por completo. Atualize a página e tente novamente.', 'error');
+  return false;
+}
+
+function imprimirRelatorioManual() {
+  if (!pdfDisponivel()) return;
+
+  const circKeys = Object.keys(circuitResults);
+  if (circKeys.length === 0) {
+    notificar('Calcule pelo menos um circuito antes de gerar o PDF.', 'warning');
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const nome = document.getElementById('manual-proj-nome').value || 'Sem nome';
+  const ct   = document.getElementById('manual-proj-ct').value || '—';
+  const autor = document.getElementById('manual-proj-autor').value || '—';
+  const rev  = document.getElementById('manual-proj-revisao').value || '—';
+  const obs  = document.getElementById('manual-observacao').value.trim();
+  const data = new Date().toLocaleDateString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric'});
+
+  const W = 210, ML = 14, MR = 14, CW = W - ML - MR;
+  let y = 0;
+
+  // ── Paleta
+  const C_BRAND  = [0, 100, 168];
+  const C_NAVY   = [34, 42, 56];
+  const C_MUTED  = [84, 98, 122];
+  const C_LINE   = [228, 234, 241];
+  const C_OK_BG  = [236, 253, 243];
+  const C_OK     = [21, 128, 61];
+  const C_WHITE  = [255, 255, 255];
+  const C_SURFACE= [246, 249, 252];
+
+  const frame = criarMolduraRelatorio(doc, {nome, ct, autor, rev, obs, data, modo:'Manual'});
+  y = frame.startY;
+
+  // ── Circuitos
+  circKeys.forEach((key, idx) => {
+    const r = circuitResults[key];
+    if (!r) return;
+
+    const isElc = r.tipo === 'elc';
+    const limPct = isElc ? 50 : (r.nCond === 1 ? 53 : r.nCond === 2 ? 31 : 40);
+
+    // Encontrar recomendado
+    let recLabel = '—', recArea = 0, recTaxa = 0;
+    if (isElc) {
+      for (const e of ELETROCALHAS) {
+        if (r.secTotal <= e.area * 0.5) {
+          recLabel = e.larg + ' × ' + e.alt + ' mm';
+          recArea  = e.area;
+          recTaxa  = (r.secTotal / e.area) * 100;
+          break;
+        }
+      }
+    } else {
+      const lista = ELETRODUTOS[r.tipo] || [];
+      const limF  = limPct / 100;
+      for (const e of lista) {
+        if (r.secTotal <= e.area * limF) {
+          recLabel = e.pol;
+          recArea  = e.area;
+          recTaxa  = (r.secTotal / e.area) * 100;
+          break;
+        }
+      }
+    }
+
+    const aprovado = recLabel !== '—';
+
+    // Quebra de página se necessário
+    y = frame.ensureSpace(y, 78);
+
+    y = frame.groupTitle(y, r.nome, r.tipoLabel);
+
+    // ── Prensa-Cabo: bloco especial no PDF
+    if (r.tipo === 'prensacabo') {
+      const _pcDe = r.detalhes[0] ? r.detalhes[0].de : 0;
+      const _available = r.prensaResult || [];
+      const _chosen = _available.find(p => p.sap === r.selectedPrensa?.sap && p.pg === r.selectedPrensa?.pg) || _available[0];
+      const _prs = _chosen ? [_chosen] : [];
+      const _prHead = [['SAP', 'Padrão PG', 'Faixa Ø Diâmetro Externo', 'Descrição', 'Material']];
+      const _prBody = _prs.length > 0
+        ? _prs.map(function(p){ return [p.sap, p.pg, p.dMin + ' - ' + p.dMax + ' mm', p.desc, p.mat]; })
+        : [['—', '—', '—', 'Nenhuma opção compatível para Ø ' + _pcDe + ' mm', '—']];
+      doc.autoTable({
+        startY: y,
+        head: _prHead,
+        body: _prBody,
+        theme: 'plain',
+        styles: { font: 'helvetica', fontSize: 8, cellPadding: 3, textColor: [34,42,56], lineColor: C_LINE, lineWidth: 0.3 },
+        headStyles: { fillColor: C_SURFACE, textColor: C_MUTED, fontStyle: 'bold', fontSize: 7.5 },
+        didParseCell: function(d){ if (d.row.index === 0) d.cell.styles.fontStyle = 'bold'; },
+        margin: { left: ML, right: MR, top:37, bottom:20 },
+        rowPageBreak: 'avoid',
+      });
+      y = frame.cableTable(doc.lastAutoTable.finalY + 4, ['Código SAP do cabo', 'Cabo', 'Ø Externo (mm)'], r.detalhes.map(c => [c.sap || '—', c.nome, c.de]));
+      if (idx < circKeys.length - 1) {
+        doc.setDrawColor(...C_LINE);
+        doc.setLineWidth(0.3);
+        doc.line(ML, y - 4, W - MR, y - 4);
+      }
+      return; // continue forEach
+    }
+    y = frame.summary(y, aprovado, recLabel, r.nCond, r.secTotal, recTaxa, limPct, recArea);
+
+    // ── Tabela de cabos
+    const caboRows = r.detalhes.map(c => [c.sap || '—', c.nome, c.de, c.qt, c.sec, c.secTot]);
+    caboRows.push(['TOTAL', '—', '—', '—', '—', r.secTotal.toFixed(3)]);
+
+    doc.autoTable({
+      startY: y,
+      head: [['Código SAP do cabo', 'Cabo', 'Ø Diâmetro Externo (mm)', 'Qtd', 'Seção unit. (mm²)', 'Seção total (mm²)']],
+      body: caboRows,
+      theme: 'plain',
+      styles: {
+        font: 'helvetica', fontSize: 8, cellPadding: 3,
+        textColor: [34, 42, 56], lineColor: C_LINE, lineWidth: 0.3,
+      },
+      headStyles: {
+        fillColor: C_SURFACE, textColor: C_MUTED, fontStyle: 'bold', fontSize: 7.5,
+      },
+      alternateRowStyles: { fillColor: [250, 252, 254] },
+      didParseCell: (d) => {
+        if (d.section === 'body' && d.row.index === caboRows.length - 1) {
+          d.cell.styles.fontStyle = 'bold';
+          d.cell.styles.fillColor = [228, 234, 241];
+        }
+      },
+      margin: { left: ML, right: MR, top:37, bottom:20 },
+        rowPageBreak: 'avoid',
+    });
+    y = doc.lastAutoTable.finalY + 10;
+
+    // Linha separadora entre circuitos
+    if (idx < circKeys.length - 1) {
+      doc.setDrawColor(...C_LINE);
+      doc.setLineWidth(0.3);
+      doc.line(ML, y - 4, W - MR, y - 4);
+    }
+  });
+
+  frame.finish();
+
+  const nomearq = ('Eletrodutos_' + nome + '_' + rev).replace(/\s+/g, '_').replace(/[^a-zA-Z0-9_\-]/g, '') + '.pdf';
+  doc.save(nomearq);
+}
+
+// ═══════════════════════════════════════════════
+// EPLAN — IMPORTAÇÃO DE LISTA DE CABOS
+// ═══════════════════════════════════════════════
+
+var eplanRawData = [];
+var eplanHeaders = [];
+var eplanCabos   = [];
+var eplanGrupos  = [];
+var eplanGrupoCounter = 0;
+
+// ── Drag & Drop ──
+function eplanDragOver(e) {
+  e.preventDefault();
+  document.getElementById('eplan-dropzone').classList.add('drag-over');
+}
+function eplanDragLeave() {
+  document.getElementById('eplan-dropzone').classList.remove('drag-over');
+}
+function eplanDrop(e) {
+  e.preventDefault();
+  document.getElementById('eplan-dropzone').classList.remove('drag-over');
+  if (e.dataTransfer.files[0]) processEplanFile(e.dataTransfer.files[0]);
+}
+function eplanFileSelected(input) {
+  if (input.files[0]) processEplanFile(input.files[0]);
+}
+
+// Cabeçalhos compartilhados pela detecção da linha e das colunas EPLAN.
+const EPLAN_COLUNAS = ['TAG do cabo','Código SAP','Descrição','Distância Máxima','Diâmetro externo (mm)','Função do cabo'];
+function normalizarColunaEplan(value) {
+  return String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();
+}
+function encontrarColunaEplan(headers, title) {
+  const normalized = Array.from(headers, normalizarColunaEplan);
+  const target = normalizarColunaEplan(title);
+  const exact = normalized.indexOf(target);
+  return exact >= 0 ? exact : normalized.findIndex(h => h.includes(target));
+}
+
+// ── Ler arquivo ──
+function processEplanFile(file) {
+  if (typeof XLSX === 'undefined') {
+    notificar('Biblioteca XLSX não carregada. Verifique a conexão com a internet e recarregue a página.', 'error');
+    return;
+  }
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var wb = XLSX.read(new Uint8Array(ev.target.result), {type:'array', cellDates:true});
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var json = XLSX.utils.sheet_to_json(ws, {header:1, defval:'', raw:false});
+      // Remover linhas completamente vazias
+      json = json.filter(function(row){ return row.some(function(c){ return String(c).trim() !== ''; }); });
+      if (json.length < 2) { notificar('Planilha vazia ou com apenas 1 linha! Linhas lidas: ' + json.length, 'error'); return; }
+
+      // Prefira a linha com mais nomes reconhecidos, mesmo após títulos do projeto.
+      var headerRow = -1, bestScore = 0;
+      json.forEach(function(row, ri) {
+        var score = EPLAN_COLUNAS.filter(function(title){ return encontrarColunaEplan(row,title) >= 0; }).length;
+        if (score > bestScore) { bestScore = score; headerRow = ri; }
+      });
+      if (headerRow < 0) {
+        // Compatibilidade com listas antigas sem os nomes padronizados.
+        headerRow = json.findIndex(function(row){ return row.filter(function(c){ return String(c).trim() !== ''; }).length >= 3; });
+        if (headerRow < 0) headerRow = 0;
+      }
+
+      eplanHeaders = json[headerRow].map(function(h){ return String(h).trim(); });
+      eplanRawData = json.slice(headerRow + 1).filter(function(row){
+        return row.some(function(c){ return String(c).trim() !== ''; });
+      });
+
+      if (eplanRawData.length === 0) {
+        notificar('Nenhum dado apos o cabecalho. Cabecalhos detectados: [' + eplanHeaders.slice(0,8).join(' | ') + ']', 'error');
+        return;
+      }
+
+      document.getElementById('eplan-file-badge').textContent =
+        file.name + ' — ' + eplanRawData.length + ' linhas';
+      document.getElementById('eplan-upload-info').style.display = 'block';
+
+      aplicarMapeamentoFixo();
+    } catch(err) {
+      notificar('Erro ao ler arquivo: ' + err.message, 'error');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+
+// ── Mapeamento EPLAN por nome de coluna (robusto) ──
+function aplicarMapeamentoFixo() {
+  var indexes = EPLAN_COLUNAS.map(function(title){ return encontrarColunaEplan(eplanHeaders,title); });
+  var [iTag, iSap, iDesc, iDist, iDiam, iFunc] = indexes;
+  // Fallback para posicao fixa se nenhum cabecalho reconhecido
+  var usingFallback = (iTag < 0 && iDesc < 0);
+  if (usingFallback) { iTag=0; iSap=1; iDesc=2; iDist=3; iDiam=4; iFunc=5; }
+  function cell(row, i) { return i >= 0 && row[i] !== undefined ? String(row[i] ?? '').trim() : ''; }
+  eplanCabos = eplanRawData.map(function(row, i) {
+    return {
+      id:   i,
+      tag:  cell(row, iTag),
+      sap:  cell(row, iSap),
+      desc: cell(row, iDesc),
+      dist: cell(row, iDist),
+      diam: parseFloat(cell(row, iDiam).replace(',','.')) || 0,
+      func: cell(row, iFunc),
+      grupo: null,
+    };
+  }).filter(function(c){ return c.tag || c.desc; });
+  if (eplanCabos.length === 0) {
+    notificar('Nenhum cabo encontrado. Cabecalhos detectados: [' + eplanHeaders.slice(0,6).join(' | ') + ']. Verifique o formato do arquivo.', 'error');
+    return;
+  }
+  renderEplanTabela();
+  document.getElementById('eplan-step2').style.display = 'block';
+  document.getElementById('eplan-step2').scrollIntoView({behavior:'smooth'});
+  notificar(eplanCabos.length + ' cabo(s) importado(s).' + (usingFallback ? ' (posicao fixa)' : ''), 'success');
+}
+
+// ── Mapeamento de colunas ──
+function buildColMapping() {
+  var fields = [
+    {key:'tag',  label:'TAG do cabo', hints:['TAG do cabo']},
+    {key:'sap',  label:'Código SAP', hints:['Código SAP']},
+    {key:'desc', label:'Descrição',     hints:['Descrição']},
+    {key:'dist', label:'Distância Máxima', hints:['Distância Máxima']},
+    {key:'diam', label:'Diâmetro externo (mm)', hints:['Diâmetro externo (mm)']},
+    {key:'func', label:'Função',   hints:['Função do cabo']},
+  ];
+
+  var html = fields.map(function(f) {
+    var autoIdx = eplanHeaders.findIndex(function(h) {
+      return f.hints.some(function(hint){ return h.toLowerCase().indexOf(hint) >= 0; });
+    });
+    var opts = '<option value="">— Não informado —</option>' +
+      eplanHeaders.map(function(h, i) {
+        return '<option value="' + i + '"' + (i === autoIdx ? ' selected' : '') + '>' + h + '</option>';
+      }).join('');
+    return '<div class="field"><label>' + f.label + '</label>' +
+      '<select id="colmap-' + f.key + '" style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:9px 12px;border-radius:5px;font-family:var(--mono);font-size:13px">' +
+      opts + '</select></div>';
+  }).join('');
+
+  document.getElementById('eplan-col-map').innerHTML = html;
+  document.getElementById('eplan-step2').style.display = 'block';
+  document.getElementById('eplan-step2').scrollIntoView({behavior:'smooth'});
+}
+
+// ── Aplicar mapeamento e carregar cabos ──
+function aplicarMapeamento() {
+  function idx(key) {
+    var v = document.getElementById('colmap-'+key).value;
+    return v !== '' ? parseInt(v) : -1;
+  }
+  var iTag = idx('tag'), iSap = idx('sap'), iDesc = idx('desc'), iDiam = idx('diam'), iFunc = idx('func');
+
+  if (iTag < 0 && iDesc < 0) {
+    eplanShowAlert('eplan-map-alert', 'Mapeie pelo menos TAG ou Descrição do Cabo!');
+    return;
+  }
+  eplanHideAlert('eplan-map-alert');
+
+  function cell(row, i) { return i >= 0 ? String(row[i] || '').trim() : ''; }
+
+  eplanCabos = eplanRawData.map(function(row, i) {
+    return {
+      id:   i,
+      tag:  cell(row, iTag),
+      sap:  cell(row, iSap),
+      desc: cell(row, iDesc),
+      diam: parseFloat(cell(row, iDiam).replace(',', '.')) || 0,
+      func: cell(row, iFunc),
+      grupo: null,
+    };
+  }).filter(function(c){ return c.tag || c.desc; });
+
+  if (eplanCabos.length === 0) {
+    eplanShowAlert('eplan-map-alert', 'Nenhum cabo encontrado! Verifique o mapeamento.');
+    return;
+  }
+
+  renderEplanTabela();
+  document.getElementById('eplan-step3').style.display = 'block';
+  document.getElementById('eplan-step3').scrollIntoView({behavior:'smooth'});
+}
+
+// ── Renderizar tabela de cabos ──
+function renderEplanTabela(lista) {
+  if (lista === undefined) lista = eplanCabos;
+  var tbody = document.getElementById('eplan-cabos-tbody');
+  tbody.innerHTML = lista.map(function(c) {
+    var g = c.grupo !== null ? eplanGrupos.find(function(x){ return x.id === c.grupo; }) : null;
+    var grupoCell = g ? '<span class="badge badge-rec">' + eHtml(g.nome) + '</span>' : '';
+    var diamCell = c.diam > 0
+      ? '<strong>' + c.diam.toFixed(1) + '</strong>'
+      : '<span style="color:var(--red);font-weight:600">?</span>';
+    var disabled = c.grupo !== null ? 'disabled' : '';
+    return '<tr id="etr-' + c.id + '" style="' + (c.grupo !== null ? 'opacity:0.55' : '') + '">' +
+      '<td style="text-align:center" class="eplan-print-hide"><input type="checkbox" class="eplan-cb" data-id="' + c.id + '" ' + disabled + ' onchange="updateEplanSel()"></td>' +
+      '<td style="color:var(--muted)">' + eHtml(c.sap||'—') + '</td>' +
+      '<td style="font-weight:600;color:var(--accent)">' + eHtml(c.tag||'—') + '</td>' +
+      '<td><input type="text" aria-label="Descrição do cabo ' + eHtml(c.tag) + '" value="' + eHtml(c.desc) + '"' +
+      ' oninput="editarDescricaoEPLAN(' + c.id + ',this.value)" style="width:100%;min-width:160px;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink)"></td>' +
+      '<td style="text-align:center">' + diamCell + '</td>' +
+      '<td style="color:var(--muted);font-size:11px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + eHtml(c.func) + '">' + eHtml(c.func||'—') + '</td>' +
+      '<td>' + grupoCell + '</td>' +
+      '</tr>';
+  }).join('');
+}
+
+function editarDescricaoEPLAN(cid, texto) {
+  var cabo = eplanCabos.find(function(c){ return c.id === cid; });
+  if (!cabo) return;
+  cabo.desc = texto;
+  eplanGrupos.forEach(function(g) {
+    if (g.resultado && g.resultado.det) g.resultado.det.forEach(function(c){ if(c.id === cid) c.desc = texto; });
+  });
+  document.querySelectorAll('input[oninput^="editarDescricaoEPLAN(' + cid + ',"]').forEach(function(input){ if(input.value !== texto) input.value = texto; });
+}
+
+function eHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function updateEplanSel() {
+  var n = document.querySelectorAll('.eplan-cb:checked').length;
+  document.getElementById('eplan-sel-count').textContent = n + ' cabo(s) selecionado(s)';
+}
+function eplanSelectAll(cb) {
+  document.querySelectorAll('.eplan-cb:not(:disabled)').forEach(function(c){ c.checked = cb.checked; });
+  updateEplanSel();
+}
+function eplanSelectAll2(val) {
+  document.querySelectorAll('.eplan-cb:not(:disabled)').forEach(function(c){ c.checked = val; });
+  updateEplanSel();
+}
+function eplanFilterCabos() {
+  var q = document.getElementById('eplan-search').value.toLowerCase().trim();
+  if (!q) { renderEplanTabela(); return; }
+  renderEplanTabela(eplanCabos.filter(function(c){
+    return (c.tag+' '+c.sap+' '+c.desc+' '+c.func).toLowerCase().indexOf(q) >= 0;
+  }));
+}
+
+// ── Criar grupo com selecionados ──
+function criarGrupoComSelecionados() {
+  var ids = Array.from(document.querySelectorAll('.eplan-cb:checked')).map(function(cb){ return +cb.dataset.id; });
+  if (ids.length === 0) { notificar('Selecione pelo menos um cabo!', 'warning'); return; }
+
+  eplanGrupoCounter++;
+  var g = {id: eplanGrupoCounter, nome: 'Grupo ' + eplanGrupoCounter, cabosIds: ids, tipo: 'galv', resultado: null};
+  eplanGrupos.push(g);
+  ids.forEach(function(id) {
+    var c = eplanCabos.find(function(x){ return x.id === id; });
+    if (c) c.grupo = g.id;
+  });
+
+  document.querySelectorAll('.eplan-cb').forEach(function(cb){ cb.checked = false; });
+  updateEplanSel();
+  renderEplanTabela();
+  appendGrupoCard(g);
+
+  document.getElementById('eplan-report-area').style.display = 'block';
+  setTimeout(function(){ var el = document.getElementById('grupo-'+g.id); if(el) el.scrollIntoView({behavior:'smooth'}); }, 120);
+}
+
+// ── Card de grupo ──
+function appendGrupoCard(g) {
+  var tipoOpts = [
+    {v:'galv',l:'Eletroduto Galvanizado (NBR 5597)'},
+    {v:'seal',l:'Sealtubo Flexível'},
+    {v:'pead',l:'Corrugado PEAD'},
+    {v:'elc', l:'Eletrocalha / Canaleta'},
+    {v:'prensacabo', l:'Prensa-Cabo'},
+  ];
+  var cabos = eplanCabos.filter(function(c){ return g.cabosIds.indexOf(c.id) >= 0; });
+
+  var div = document.createElement('div');
+  div.id = 'grupo-' + g.id;
+  div.className = 'card';
+  div.style.borderColor = 'var(--accent2)';
+  div.style.marginBottom = '16px';
+
+  div.innerHTML =
+    '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:14px;margin-bottom:14px">' +
+      '<input type="text" value="' + eHtml(g.nome) + '"' +
+        ' onchange="eplanGrupos.find(function(x){return x.id===' + g.id + ';}).nome=this.value; renderEplanTabela();"' +
+        ' style="background:var(--bg);border:1px solid var(--border);color:var(--accent);padding:8px 12px;border-radius:5px;font-family:var(--head);font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;flex:1;min-width:160px;outline:none">' +
+      '<div style="display:flex;align-items:center;gap:8px">' +
+        '<label style="font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;text-transform:uppercase;letter-spacing:0.05em">Tipo:</label>' +
+        '<select id="gtipo-' + g.id + '"' +
+          ' onchange="alterarTipoGrupoEPLAN(' + g.id + ',this.value)"' +
+          ' style="background:var(--bg);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:5px;font-family:var(--mono);font-size:13px">' +
+          tipoOpts.map(function(o){ return '<option value="'+o.v+'">'+o.l+'</option>'; }).join('') +
+        '</select>' +
+      '</div>' +
+      '<div class="eplan-print-hide" style="display:flex;gap:8px">' +
+        '<button class="btn btn-primary" onclick="calcGrupoEPLAN(' + g.id + ')">Calcular</button>' +
+        '<button class="btn btn-danger" onclick="removerGrupoEPLAN(' + g.id + ')">Remover</button>' +
+      '</div>' +
+    '</div>' +
+    '<div style="overflow-x:auto">' +
+      '<table class="eplan-table">' +
+        '<thead><tr>' +
+          '<th>Cód. SAP</th><th>TAG</th><th>Descrição</th>' +
+          '<th>Ø Ext (mm)</th><th>Função</th>' +
+          '<th class="eplan-print-hide"></th>' +
+        '</tr></thead>' +
+        '<tbody id="gtbody-' + g.id + '">' +
+          cabos.map(function(c){ return grupoLinhaHTML(g.id, c); }).join('') +
+        '</tbody>' +
+      '</table>' +
+    '</div>' +
+    '<div id="gresult-' + g.id + '" style="margin-top:16px"></div>' +
+    controleModelo3D('grupo-' + g.id);
+
+  document.getElementById('eplan-grupos').appendChild(div);
+  atualizarVisualGrupo(g.id);
+}
+
+function alterarTipoGrupoEPLAN(gid, tipo) {
+  const grupo = eplanGrupos.find(g => g.id === gid);
+  if (!grupo) return;
+  grupo.tipo = tipo;
+  grupo.resultado = null;
+  const el = document.getElementById('gresult-' + gid);
+  if (el) el.innerHTML = '';
+  atualizarVisualGrupo(gid);
+}
+
+function grupoLinhaHTML(gid, c) {
+  var borderClr = c.diam > 0 ? 'var(--border)' : 'var(--red)';
+  return '<tr id="grow-' + gid + '-' + c.id + '">' +
+    '<td style="color:var(--muted)">' + eHtml(c.sap||'—') + '</td>' +
+    '<td style="font-weight:600;color:var(--accent)">' + eHtml(c.tag||'—') + '</td>' +
+    '<td><input type="text" aria-label="Descrição do cabo ' + eHtml(c.tag) + '" value="' + eHtml(c.desc) + '"' +
+      ' oninput="editarDescricaoEPLAN(' + c.id + ',this.value)" style="width:100%;min-width:160px;padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--ink)"></td>' +
+    '<td style="text-align:center">' +
+      '<input type="number" value="' + (c.diam||'') + '" min="0" step="0.1" placeholder="mm"' +
+        ' onchange="eplanCabos.find(function(x){return x.id===' + c.id + ';}).diam=parseFloat(this.value)||0; invalidarGruposDoCabo(' + c.id + '); this.style.borderColor=parseFloat(this.value)>0?\'var(--border)\':\'var(--red)\';"' +
+        ' style="background:var(--bg);border:1px solid ' + borderClr + ';color:var(--text);padding:4px 8px;border-radius:4px;font-family:var(--mono);font-size:12px;width:72px;outline:none">' +
+    '</td>' +
+    '<td style="color:var(--muted);font-size:11px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + eHtml(c.func) + '">' + eHtml(c.func||'—') + '</td>' +
+    '<td class="eplan-print-hide"><button class="btn-remove" onclick="removerCaboGrupo(' + gid + ',' + c.id + ')" style="font-size:12px;height:26px;padding:0 8px" title="Remover do grupo">✕</button></td>' +
+    '</tr>';
+}
+
+function removerCaboGrupo(gid, cid) {
+  var g = eplanGrupos.find(function(x){ return x.id === gid; });
+  if (!g) return;
+  g.cabosIds = g.cabosIds.filter(function(id){ return id !== cid; });
+  alterarTipoGrupoEPLAN(gid,g.tipo);
+  var c = eplanCabos.find(function(x){ return x.id === cid; });
+  if (c) c.grupo = null;
+  var row = document.getElementById('grow-'+gid+'-'+cid);
+  if (row) row.remove();
+  renderEplanTabela();
+}
+
+function removerGrupoEPLAN(gid) {
+  if (!confirm('Remover este grupo? Os cabos voltarão para a lista disponível.')) return;
+  var g = eplanGrupos.find(function(x){ return x.id === gid; });
+  if (g) g.cabosIds.forEach(function(id) {
+    var c = eplanCabos.find(function(x){ return x.id === id; });
+    if (c) c.grupo = null;
+  });
+  eplanGrupos = eplanGrupos.filter(function(x){ return x.id !== gid; });
+  var el = document.getElementById('grupo-'+gid);
+  if (el) el.remove();
+  renderEplanTabela();
+  if (eplanGrupos.length === 0) document.getElementById('eplan-report-area').style.display = 'none';
+}
+
+// ── Calcular grupo ──
+function calcGrupoEPLAN(gid) {
+  var g = eplanGrupos.find(function(x){ return x.id === gid; });
+  if (!g) return;
+  g.tipo = document.getElementById('gtipo-'+gid).value;
+
+  var todoCabos = eplanCabos.filter(function(c){ return g.cabosIds.indexOf(c.id) >= 0; });
+  var cabosOk   = todoCabos.filter(function(c){ return c.diam > 0; });
+  var semDiam   = todoCabos.filter(function(c){ return c.diam <= 0; });
+
+  if (cabosOk.length === 0) {
+    g.resultado = null;
+    atualizarVisualGrupo(gid);
+    document.getElementById('gresult-'+gid).innerHTML =
+      '<div class="alert alert-error show">Informe o diâmetro externo (Ø) dos cabos antes de calcular.</div>';
+    return;
+  }
+
+  var secTotal = 0;
+  var det = cabosOk.map(function(c) {
+    var s = Math.PI / 4 * c.diam * c.diam;
+    secTotal += s;
+    return Object.assign({}, c, {secUnit: s});
+  });
+
+  var selectedPrensa = null;
+  if (g.tipo === 'prensacabo' && cabosOk.length > 0) {
+    var de = cabosOk[0].diam;
+    var compativeis = PRENSA_CABO.filter(function(p){ return de >= p.dMin && de <= p.dMax; });
+    var prev = g.resultado && g.resultado.selectedPrensa;
+    if (prev && compativeis.some(function(p){ return p.sap === prev.sap && p.pg === prev.pg; })) {
+      selectedPrensa = prev;
+    } else if (compativeis.length > 0) {
+      selectedPrensa = compativeis[0];
+    }
+  }
+
+  g.resultado = {secTotal: secTotal, nCond: cabosOk.length, tipo: g.tipo, det: det, nSemDiam: semDiam.length, selectedPrensa: selectedPrensa};
+  var html = g.tipo === 'prensacabo'
+    ? eplanResPrensaCabo(g, cabosOk, semDiam.length)
+    : g.tipo === 'elc'
+    ? eplanResEletrocalha(det, secTotal, semDiam.length)
+    : eplanResEletroduto(g.tipo, det, secTotal, semDiam.length);
+
+  document.getElementById('gresult-'+gid).innerHTML = html;
+  atualizarVisualGrupo(gid, true);
+}
+
+// ── Resultado Prensa-Cabo (EPLAN) ──
+function eplanSelecionarPrensa(gid, idx) {
+  var g = eplanGrupos.find(function(x){ return x.id === gid; });
+  if (!g) return;
+  var cabo = g.resultado?.det?.[0];
+  if (!cabo) return;
+  var compativeis = PRENSA_CABO.filter(function(p){ return cabo.diam >= p.dMin && cabo.diam <= p.dMax; });
+  var choice = compativeis[Number(idx)];
+  if (!choice) return;
+  g.resultado.selectedPrensa = choice;
+  atualizarSelecaoPrensa(document.getElementById('gresult-' + gid), Number(idx));
+  atualizarVisualGrupo(gid);
+}
+
+function eplanResPrensaCabo(g, cabosOk, nSemDiam) {
+  var aviso = nSemDiam > 0
+    ? '<div class="alert alert-warn show" style="margin-bottom:12px">Atenção: ' + nSemDiam + ' cabo(s) sem diâmetro foram ignorados. Para prensa-cabo, apenas o primeiro cabo com diâmetro é usado.</div>' : '';
+  // Prensa-cabo e para 1 cabo por vez
+  if (cabosOk.length > 1) {
+    aviso += '<div class="alert alert-warn show" style="margin-bottom:12px">Prensa-cabo é individual. Apenas o primeiro cabo será dimensionado. Use eletroduto para grupos.</div>';
+  }
+  var cabo = cabosOk[0];
+  var de = cabo ? cabo.diam : 0;
+  var compativeis = PRENSA_CABO.filter(function(p){ return de >= p.dMin && de <= p.dMax; });
+  var selected = (g && g.resultado && g.resultado.selectedPrensa) || compativeis[0] || null;
+  var selectedIdx = selected ? compativeis.findIndex(function(p){ return p.sap === selected.sap && p.pg === selected.pg; }) : 0;
+  return aviso +
+    '<div class="result-summary" style="margin-bottom:14px">' +
+      '<div class="stat-box"><div class="stat-val">' + de.toFixed(1) + ' mm</div><div class="stat-label">Diâm. Externo</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + compativeis.length + '</div><div class="stat-label">Opções Compatíveis</div></div>' +
+    '</div>' +
+    renderPrensaOpcoes(compativeis, selectedIdx, 'eplan', g.id, de);
+}
+
+function eplanResEletroduto(tipo, det, secTotal, nSemDiam) {
+  var labels = {galv:'Eletroduto Galvanizado',seal:'Sealtubo Flexível',pead:'Corrugado PEAD'};
+  var nCond = det.length;
+  var limPct = nCond === 1 ? 53 : nCond === 2 ? 31 : 40;
+  var limFrac = limPct / 100;
+  var lista = ELETRODUTOS[tipo];
+  var rec = null;
+
+  var aviso = nSemDiam > 0
+    ? '<div class="alert alert-warn show" style="margin-bottom:12px">⚠ ' + nSemDiam + ' cabo(s) sem diâmetro foram ignorados no cálculo.</div>' : '';
+
+  var rows = lista.map(function(e) {
+    var lim = e.area * limFrac;
+    var taxa = secTotal / e.area * 100;
+    var ok = secTotal <= lim;
+    if (ok && !rec) rec = e;
+    var isRec = (rec === e && ok);
+    var clr = taxa <= limPct ? '#22c55e' : '#ef4444';
+    var badge = !ok
+      ? '<span class="badge badge-err">Excede</span>'
+      : isRec
+        ? '<span class="badge badge-warn" style="background:#f59e0b;color:#000">✓ Recomendado</span>'
+        : '<span class="badge badge-ok">OK</span>';
+    return '<tr style="' + (!ok?'opacity:0.4':'') + '">' +
+      '<td><strong>' + e.pol + '</strong></td>' +
+      '<td>' + e.area.toFixed(0) + '</td>' +
+      '<td>' + lim.toFixed(0) + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:6px">' +
+        '<span style="font-weight:600;color:'+clr+'">' + taxa.toFixed(1) + '%</span>' +
+        '<div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:' + Math.min(taxa,100).toFixed(0) + '%;background:'+clr+'"></div></div>' +
+      '</div></td>' +
+      '<td>' + badge + '</td>' +
+      '</tr>';
+  }).join('');
+
+  var recBox = rec
+    ? '<div class="stat-box" style="border-color:var(--accent)"><div class="stat-val" style="color:var(--accent)">' + rec.pol + '</div><div class="stat-label">Recomendado</div></div>'
+    : '<div class="stat-box"><div class="stat-val" style="color:var(--red)">N/A</div><div class="stat-label">Recomendado</div></div>';
+
+  return aviso +
+    '<div class="result-summary" style="margin-bottom:14px">' +
+      '<div class="stat-box"><div class="stat-val">' + nCond + '</div><div class="stat-label">Condutores</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + secTotal.toFixed(2) + '</div><div class="stat-label">Seção Total (mm²)</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + limPct + '%</div><div class="stat-label">Limite NBR 5410</div></div>' +
+      recBox +
+    '</div>' +
+    '<div class="table-scroll"><table class="result-table">' +
+      '<thead><tr><th>' + (labels[tipo]||tipo) + '</th><th>Área Int. (mm²)</th><th>' + limPct + '% da Área</th><th>Taxa Ocup.</th><th>Status</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+    '</table></div>';
+}
+
+function eplanResEletrocalha(det, secTotal, nSemDiam) {
+  var rec = null;
+  var aviso = nSemDiam > 0
+    ? '<div class="alert alert-warn show" style="margin-bottom:12px">⚠ ' + nSemDiam + ' cabo(s) sem diâmetro foram ignorados.</div>' : '';
+
+  var rows = ELETROCALHAS.map(function(e) {
+    var lim = e.area * 0.5;
+    var taxa = secTotal / e.area * 100;
+    var ok = secTotal <= lim;
+    if (ok && !rec) rec = e;
+    var isRec = (rec === e && ok);
+    var clr = taxa <= 50 ? '#22c55e' : '#ef4444';
+    var badge = !ok
+      ? '<span class="badge badge-err">Excede</span>'
+      : isRec
+        ? '<span class="badge badge-warn" style="background:#f59e0b;color:#000">✓ Recomendado</span>'
+        : '<span class="badge badge-ok">OK</span>';
+    return '<tr style="' + (!ok?'opacity:0.4':'') + '">' +
+      '<td><strong>' + e.larg + '×' + e.alt + ' mm</strong></td>' +
+      '<td>' + e.area + '</td>' +
+      '<td>' + lim.toFixed(0) + '</td>' +
+      '<td><div style="display:flex;align-items:center;gap:6px">' +
+        '<span style="font-weight:600;color:'+clr+'">' + taxa.toFixed(1) + '%</span>' +
+        '<div class="progress-bar" style="width:70px"><div class="progress-fill" style="width:' + Math.min(taxa,100).toFixed(0) + '%;background:'+clr+'"></div></div>' +
+      '</div></td>' +
+      '<td>' + badge + '</td>' +
+      '</tr>';
+  }).join('');
+
+  var nCond = det.length;
+  var recBox = rec
+    ? '<div class="stat-box" style="border-color:var(--accent)"><div class="stat-val" style="color:var(--accent)">' + rec.larg + '×' + rec.alt + '</div><div class="stat-label">Recomendada</div></div>'
+    : '';
+
+  return aviso +
+    '<div class="result-summary" style="margin-bottom:14px">' +
+      '<div class="stat-box"><div class="stat-val">' + nCond + '</div><div class="stat-label">Condutores</div></div>' +
+      '<div class="stat-box"><div class="stat-val">' + secTotal.toFixed(2) + '</div><div class="stat-label">Seção Total (mm²)</div></div>' +
+      '<div class="stat-box"><div class="stat-val">50%</div><div class="stat-label">Limite Eletrocalha / Canaleta</div></div>' +
+      recBox +
+    '</div>' +
+    '<div class="table-scroll"><table class="result-table">' +
+      '<thead><tr><th>Eletrocalha / Canaleta (mm)</th><th>Área Útil (mm²)</th><th>50% da Área</th><th>Taxa Ocup.</th><th>Status</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+    '</table></div>';
+}
+
+// ── Helpers de alerta ──
+function eplanShowAlert(id, msg) {
+  var el = document.getElementById(id);
+  el.textContent = msg;
+  el.classList.add('show');
+}
+function eplanHideAlert(id) {
+  document.getElementById(id).classList.remove('show');
+}
+
+// ── Gerar PDF do painel EPLAN ──
+function imprimirRelatorioEPLAN() {
+  if (!pdfDisponivel()) return;
+  var grupos = eplanGrupos.filter(function(g){ return g.resultado; });
+  if (grupos.length === 0) {
+    notificar('Calcule pelo menos um grupo antes de gerar o PDF.', 'warning');
+    return;
+  }
+
+  var nome = document.getElementById('eplan-proj-nome').value || 'Sem nome';
+  var ct   = document.getElementById('eplan-proj-ct').value || '—';
+  var autor = document.getElementById('eplan-proj-autor').value || '—';
+  var rev  = document.getElementById('eplan-proj-revisao').value || '—';
+  var obs  = document.getElementById('eplan-observacao').value.trim();
+  var data = new Date().toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric'});
+
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  var W=210, ML=14, MR=14, CW=W-ML-MR;
+  var y=0;
+
+  var C_BRAND  = [0,100,168];
+  var C_NAVY   = [34,42,56];
+  var C_MUTED  = [84,98,122];
+  var C_LINE   = [228,234,241];
+  var C_OK_BG  = [236,253,243];
+  var C_OK     = [21,128,61];
+  var C_WHITE  = [255,255,255];
+  var C_SURFACE= [246,249,252];
+
+  var frame = criarMolduraRelatorio(doc, {nome, ct, autor, rev, obs, data, modo:'EPLAN'});
+  y = frame.startY;
+
+  grupos.forEach(function(g, gi) {
+    var r = g.resultado;
+    var tipoLabels = {galv:'Eletroduto Galvanizado',seal:'Sealtubo Flexível',pead:'Corrugado PEAD',elc:'Eletrocalha',prensacabo:'Prensa-Cabo'};
+    var tipoLabel = tipoLabels[r.tipo] || r.tipo;
+    var nCond = r.nCond;
+    var isElc = r.tipo === 'elc';
+    var isPrensacabo = r.tipo === 'prensacabo';
+    var limPct = isElc ? 50 : (nCond===1?53:nCond===2?31:40);
+
+    // Encontrar recomendado
+    var recLabel='—', recArea=0, recTaxa=0;
+    if (!isPrensacabo) {
+      if (isElc) {
+        ELETROCALHAS.forEach(function(e){ if (recLabel==='—' && r.secTotal<=e.area*0.5){ recLabel=e.larg+' x '+e.alt+' mm'; recArea=e.area; recTaxa=r.secTotal/e.area*100; }});
+      } else {
+        var lista = ELETRODUTOS[r.tipo]||[];
+        lista.forEach(function(e){ if (recLabel==='—' && r.secTotal<=e.area*(limPct/100)){ recLabel=e.pol; recArea=e.area; recTaxa=r.secTotal/e.area*100; }});
+      }
+    }
+    var aprovado = isPrensacabo ? true : recLabel!=='—';
+
+    y = frame.ensureSpace(y, 24);
+
+    y = frame.ensureSpace(y, 78);
+    y = frame.groupTitle(y, g.nome, tipoLabel);
+
+    // Prensa-cabo
+    if (isPrensacabo) {
+      var cabo = r.det[0];
+      var de = cabo ? cabo.diam : 0;
+      var compativeis = PRENSA_CABO.filter(function(p){ return de>=p.dMin && de<=p.dMax; });
+      var selectedPrensa = g.resultado && g.resultado.selectedPrensa;
+      if (selectedPrensa && de>=selectedPrensa.dMin && de<=selectedPrensa.dMax) {
+        compativeis = [selectedPrensa];
+      } else if (compativeis.length > 0) {
+        compativeis = [compativeis[0]];
+      }
+      doc.autoTable({
+        startY: y,
+        head: [['SAP','Padrão PG','Faixa Ø Diâmetro Externo','Material','Descrição']],
+        body: compativeis.length>0
+          ? compativeis.map(function(p){ return [p.sap, p.pg, p.dMin+'-'+p.dMax+' mm', p.mat, p.desc]; })
+          : [['—','—','—','—','Nenhuma opção compatível para Ø '+de.toFixed(1)+' mm']],
+        theme:'plain',
+        styles:{font:'helvetica',fontSize:7.5,cellPadding:2.5,textColor:C_NAVY,lineColor:C_LINE,lineWidth:0.3},
+        headStyles:{fillColor:C_SURFACE,textColor:C_MUTED,fontStyle:'bold',fontSize:7},
+        margin:{left:ML,right:MR,top:37,bottom:20},
+        rowPageBreak:'avoid',
+      });
+      y = frame.cableTable(doc.lastAutoTable.finalY+4, ['SAP', 'TAG', 'Descrição', 'Ø Externo (mm)'], r.det.map(c => [c.sap, c.tag, c.desc, c.diam]));
+      if (gi<grupos.length-1){ doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.3); doc.line(ML,y-4,W-MR,y-4); }
+      return;
+    }
+
+    y = frame.summary(y, aprovado, recLabel, nCond, r.secTotal, recTaxa, limPct, recArea);
+
+    // Tabela de cabos
+    y = frame.ensureSpace(y, 24);
+    var caboRows = r.det.map(function(c){ return [c.sap||'—', c.tag||'—', c.desc||'—', c.diam>0?c.diam.toFixed(1)+'mm':'?', c.secUnit?(Math.PI/4*c.diam*c.diam).toFixed(2)+' mm²':'—']; });
+    caboRows.push(['TOTAL','','','—', r.secTotal.toFixed(2)+' mm²']);
+    doc.autoTable({
+      startY: y,
+      head: [['SAP','TAG','Descrição','Ø Diâmetro Externo','Seção']],
+      body: caboRows,
+      theme:'plain',
+      styles:{font:'helvetica',fontSize:7.5,cellPadding:2.5,textColor:C_NAVY,lineColor:C_LINE,lineWidth:0.2},
+      headStyles:{fillColor:C_SURFACE,textColor:C_MUTED,fontStyle:'bold',fontSize:7},
+      didParseCell:function(d){ if(d.section==='body' && d.row.index===caboRows.length-1){d.cell.styles.fontStyle='bold'; d.cell.styles.fillColor=C_SURFACE;} },
+      margin:{left:ML,right:MR,top:37,bottom:20},
+        rowPageBreak:'avoid',
+    });
+    y = doc.lastAutoTable.finalY+10;
+    if (gi<grupos.length-1){ doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.3); doc.line(ML,y-4,W-MR,y-4); }
+  });
+
+  frame.finish();
+  doc.save('Dimensionamento_Entrada_de_Cabos_' + nome.replace(/[^a-zA-Z0-9]/g,'_') + '.pdf');
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+(function init() {
+  // Criar 1 circuito inicial na aba manual
+  addCircuito();
+
+  // Popular tabela de cabos
+  renderTabelaCabos(CABOS_DB);
+
+})();
+</script>
+<footer class="rodape">
+  <p>Dimensionamento de Eletrodutos | Autor: Software Elétrica |
+    Suporte: <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a>
+  </p>
+</footer>
+</body>
+</html>

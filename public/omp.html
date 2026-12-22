@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script>document.documentElement.classList.add("fb-locked")</script><style>html.fb-locked body{visibility:hidden}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle de OMP</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<style>
+  /* ============================================================
+     Toledo do Brasil - PRIX  —  design system (brand-skill)
+     Aplicado ao Controle de OMP mantendo IDs/classes originais
+     para preservar 100% da lógica JavaScript.
+     ============================================================ */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --sapger-content-width: 1120px;
+    /* Paleta institucional */
+    --navy: #222A38;
+    --brand: #0091D6;
+    --brand-600: #007CC5;
+    --brand-700: #0064A8;
+    --brand-800: #0B4E86;
+    --brand-050: #E8F4FB;
+    --brand-100: #D3E9F7;
+
+    --ink: #13202F;
+    --muted: #54627A;
+    --faint: #8995A8;
+
+    --line: #E4EAF1;
+    --line-strong: #CFD9E6;
+
+    --surface: #FFFFFF;
+    --surface-2: #F6F9FC;
+    --bg: #E9EEF4;
+    --grid-ink: #0E1726;
+
+    /* Semânticas */
+    --ok: #15803D;
+    --ok-bg: #ECFDF3;
+    --ok-line: #A6F0C6;
+    --warn: #B45309;
+    --warn-bg: #FEF6E7;
+    --warn-line: #F6D38A;
+    --err: #DC2626;
+    --err-bg: #FEF2F2;
+    --err-line: #FCA5A5;
+
+    /* Raios / sombras / foco */
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-xl: 22px;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+    --shadow-md: 0 6px 20px rgba(15,23,42,.06), 0 2px 6px rgba(15,23,42,.04);
+    --shadow-lg: 0 18px 40px rgba(15,23,42,.10), 0 4px 10px rgba(15,23,42,.06);
+    --ring: 0 0 0 3px rgba(0,145,214,.28);
+
+    /* Tipografia */
+    --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, -apple-system, Arial, sans-serif;
+    --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', 'Roboto Mono', 'Cascadia Code', Consolas, monospace;
+
+    /* Aliases retro-compatíveis com o JS/HTML antigo */
+    --text: var(--ink);
+    --border: var(--line);
+    --accent: var(--brand);
+    --success: var(--ok);
+    --danger: var(--err);
+    --warning: var(--warn);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; }
+
+  body {
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 78% -8%, #F1F6FC 0%, rgba(241,246,252,0) 60%),
+      var(--bg);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Container ---------- */
+  .container {
+    width: 95%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 0 96px;
+  }
+  @media (max-width: 900px) {
+    .container { padding-bottom: 88px; }
+  }
+
+  /* ==========================================================
+     HEADER (topbar) — padrão PRIX
+     ========================================================== */
+  #main-header.header {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-xl);
+    padding: 18px 26px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+    margin-bottom: 22px;
+  }
+  #main-header.header::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, var(--brand), var(--brand-700));
+  }
+  .header-info { min-width: 0; flex: 1 1 auto; }
+  .header-info .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    color: var(--brand-700);
+    margin-bottom: 6px;
+  }
+  .header-info h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: -0.6px;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .header-info h1 .mono {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    color: var(--brand);
+  }
+  .header-info .subtitle {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-family: var(--font-sans);
+  }
+  .logo-wrap {
+    flex: 0 1 267px;
+    width: min(267px, 38%);
+    min-width: 190px;
+    display: flex;
+    justify-content: flex-end;
+  }
+  .logo {
+    width: 100%;
+    height: auto;
+    max-height: 142px;
+    object-fit: contain;
+    display: block;
+  }
+  @media (max-width: 600px) {
+    #main-header.header { flex-wrap: wrap; gap: 14px; }
+    .logo-wrap { width: 210px; justify-content: flex-start; }
+  }
+
+  /* ==========================================================
+     PROGRESS BAR
+     ========================================================== */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-sm);
+    padding: 14px 18px;
+    margin-bottom: 22px;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--brand-700);
+    font-family: var(--font-sans);
+    margin-bottom: 8px;
+  }
+  .progress-label span:last-child {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    letter-spacing: 0.4px;
+  }
+  .progress-bar {
+    height: 6px;
+    background: var(--brand-050);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--brand-700));
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* ==========================================================
+     CARD (assinatura visual da marca)
+     ========================================================== */
+  #card-container.card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-md);
+    padding: 26px 28px 28px;
+    position: relative;
+    animation: slideIn 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Step tag (rótulo topo) */
+  .step-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--brand-050);
+    border: 1px solid var(--brand-100);
+    border-radius: 99px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--brand-700);
+    margin-bottom: 18px;
+  }
+  .step-tag .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--brand);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  /* Breadcrumb */
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .crumb {
+    font-size: 11.5px;
+    font-family: var(--font-mono);
+    color: var(--muted);
+    padding: 4px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 220px;
+  }
+
+  /* Question / label do card */
+  .question {
+    position: relative;
+    padding-left: 16px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.2px;
+    color: var(--ink);
+    margin-bottom: 24px;
+  }
+  .question::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 6px; bottom: 6px;
+    width: 7px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, var(--brand), var(--brand-700));
+  }
+
+  /* ==========================================================
+     OPTIONS (radios) — cards clicáveis
+     ========================================================== */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
+    user-select: none;
+  }
+  .option:hover {
+    border-color: var(--brand);
+    background: var(--brand-050);
+  }
+  .option.selected {
+    border-color: var(--brand);
+    background: var(--brand-050);
+    box-shadow: 0 0 0 2px rgba(0,145,214,.14);
+  }
+  .option input[type="radio"] { display: none; }
+
+  .radio-circle {
+    width: 18px; height: 18px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+    background: var(--surface);
+  }
+  .option:hover .radio-circle { border-color: var(--brand); }
+  .option.selected .radio-circle {
+    border-color: var(--brand);
+    background: var(--brand);
+  }
+  .option.selected .radio-circle::after {
+    content: '';
+    width: 6px; height: 6px;
+    background: #fff;
+    border-radius: 50%;
+  }
+  .option-text {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  /* ==========================================================
+     INPUT (nota: .field aqui é INPUT/TEXTAREA, seguindo o JS)
+     ========================================================== */
+  .input-wrap { margin-bottom: 28px; }
+
+  .input-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--brand-700);
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .field {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 11px 14px;
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .field:hover { border-color: #AFC3D8; }
+  .field:focus {
+    border-color: var(--brand);
+    background: var(--surface);
+    box-shadow: var(--ring);
+  }
+  .field::placeholder { color: var(--faint); }
+
+  textarea.field {
+    min-height: 96px;
+    resize: vertical;
+    line-height: 1.4;
+  }
+
+  /* ---------- Input com unidade (R$, dias, unidades, peças/mês) ---------- */
+  .value-unit-control {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .value-unit-control:hover { border-color: #AFC3D8; }
+  .value-unit-control:focus-within {
+    border-color: var(--brand);
+    background: var(--surface);
+    box-shadow: var(--ring);
+  }
+  .value-unit-control .field {
+    border: 0;
+    background: transparent;
+    border-radius: 0;
+    padding: 11px 14px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .value-unit-control .field:hover,
+  .value-unit-control .field:focus {
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+  }
+  .unit-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 14px;
+    background: var(--brand-050);
+    color: var(--brand-800);
+    font-weight: 700;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+  .unit-chip.unit-prefix { border-right: 1px solid var(--brand-100); }
+  .unit-chip.unit-suffix { border-left: 1px solid var(--brand-100); }
+
+  /* ==========================================================
+     BUTTONS
+     ========================================================== */
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 11px 22px;
+    border-radius: var(--r-md);
+    border: 1px solid transparent;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: transform .06s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, color .18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:focus-visible { outline: none; box-shadow: var(--ring); }
+  .btn:active { transform: translateY(1px); }
+
+  /* Voltar → secundário */
+  .btn-back {
+    background: var(--surface-2);
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .btn-back:hover {
+    background: #EEF3F9;
+    border-color: #AFC3D8;
+  }
+
+  /* Próximo → primário PRIX */
+  .btn-next {
+    background: linear-gradient(180deg, var(--brand), var(--brand-700));
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0,100,168,.28);
+    flex: 1;
+    min-width: 160px;
+  }
+  .btn-next:hover {
+    background: linear-gradient(180deg, var(--brand-600), var(--brand-800));
+  }
+  .btn-next:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+    background: var(--line-strong);
+    color: #fff;
+  }
+
+  /* ==========================================================
+     ALERT boxes
+     ========================================================== */
+  .alert {
+    padding: 14px 18px;
+    border-radius: var(--r-md);
+    font-size: 14px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    border: 1px solid transparent;
+  }
+  .alert-warning {
+    background: var(--warn-bg);
+    border-color: var(--warn-line);
+    color: var(--warn);
+  }
+  .alert-danger {
+    background: var(--err-bg);
+    border-color: var(--err-line);
+    color: var(--err);
+  }
+  .alert-info {
+    background: var(--brand-050);
+    border-color: var(--brand-100);
+    color: var(--brand-700);
+  }
+
+  /* ==========================================================
+     RESULT screen
+     ========================================================== */
+  .result-card {
+    text-align: center;
+    padding: 40px 32px 8px;
+  }
+  .result-icon {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, var(--brand), var(--brand-700));
+    color: #fff;
+    margin: 0 auto 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+    font-weight: 700;
+    box-shadow: 0 10px 24px rgba(0,100,168,.28);
+    animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .result-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.4px;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .alcance-badge {
+    display: inline-block;
+    background: linear-gradient(180deg, var(--brand), var(--brand-700));
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 7px 22px;
+    border-radius: 99px;
+    margin-bottom: 24px;
+    font-family: var(--font-mono);
+    box-shadow: 0 6px 16px rgba(0,100,168,.24);
+  }
+
+  .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    margin-bottom: 26px;
+    font-size: 13px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+  }
+  .result-table th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--brand-700);
+    background: var(--surface-2);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .result-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: top;
+  }
+  .result-table tr:last-child td { border-bottom: none; }
+  .result-table td:first-child {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    width: 36px;
+  }
+  .result-table td:last-child {
+    color: var(--brand-700);
+    font-weight: 600;
+  }
+
+  /* Botões finais da result screen */
+  .btn-export {
+    background: linear-gradient(180deg, #16A34A, #15803D);
+    color: #fff;
+    padding: 12px 26px;
+    border-radius: var(--r-md);
+    border: 1px solid transparent;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 6px 16px rgba(21,128,61,.28);
+    transition: background .18s ease, transform .06s ease, box-shadow .18s ease;
+    margin: 4px 6px 8px 0;
+  }
+  .btn-export:hover { background: linear-gradient(180deg, #15803D, #14532D); }
+  .btn-export:active { transform: translateY(1px); }
+  .btn-export:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+    background: var(--line-strong);
+    box-shadow: none;
+  }
+
+  .btn-restart {
+    background: var(--surface-2);
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    padding: 11px 20px;
+    border-radius: var(--r-md);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 4px 8px;
+  }
+  .btn-restart:hover {
+    color: var(--ink);
+    border-color: #AFC3D8;
+    background: #EEF3F9;
+  }
+
+  /* ==========================================================
+     Justificativa / concordância
+     ========================================================== */
+  .justifica-section {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    text-align: left;
+  }
+  .justifica-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .justifica-label strong { color: var(--brand-700); }
+
+  .concordancia-section {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+  }
+  .concordancia-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-concordancia {
+    padding: 10px 26px;
+    border-radius: var(--r-md);
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-concordancia:hover {
+    border-color: var(--brand);
+    color: var(--ink);
+    background: var(--brand-050);
+  }
+  .btn-concordancia.active-sim {
+    background: var(--ok-bg);
+    border-color: var(--ok-line);
+    color: var(--ok);
+  }
+  .btn-concordancia.active-nao {
+    background: var(--err-bg);
+    border-color: var(--err-line);
+    color: var(--err);
+  }
+
+  /* ==========================================================
+     Alcance buttons
+     ========================================================== */
+  .alcance-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+    justify-content: center;
+  }
+  .btn-alcance {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn-alcance:hover {
+    border-color: var(--brand);
+    color: var(--brand-700);
+    background: var(--brand-050);
+  }
+  .btn-alcance.active {
+    background: var(--brand);
+    border-color: var(--brand-700);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,100,168,.28);
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+
+  /* ==========================================================
+     FOOTER fixo (rodape PRIX)
+     ========================================================== */
+  .rodape {
+    position: fixed;
+    left: 0; bottom: 0;
+    width: 100%;
+    padding: 12px 20px;
+    background: linear-gradient(180deg, #28313F, var(--grid-ink));
+    color: #C5D0DE;
+    font-size: 12.5px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    line-height: 1.4;
+  }
+  .rodape a {
+    color: #56C2EE;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ==========================================================
+     TOASTS
+     ========================================================== */
+  .toast-container {
+    position: fixed;
+    top: 20px; right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 100;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    min-width: 260px;
+    max-width: 380px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--brand);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg);
+    padding: 12px 14px 14px;
+    animation: toast-in .18s ease-out;
+  }
+  .toast.ok  { border-left-color: var(--ok); }
+  .toast.warn { border-left-color: var(--warn); }
+  .toast.err  { border-left-color: var(--err); }
+  .toast .title {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: .3px;
+    text-transform: uppercase;
+    color: var(--brand);
+    margin-bottom: 3px;
+  }
+  .toast.ok .title  { color: var(--ok); }
+  .toast.warn .title { color: var(--warn); }
+  .toast.err .title  { color: var(--err); }
+  .toast .msg { font-size: 13px; color: var(--ink); line-height: 1.35; }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==========================================================
+     Responsivo
+     ========================================================== */
+  @media (max-width: 620px) {
+    #card-container.card { padding: 22px 18px 24px; }
+    .question { font-size: 17px; }
+    .two-col { grid-template-columns: 1fr; }
+    .result-card { padding: 32px 18px 6px; }
+    .btn-row { flex-direction: column-reverse; }
+    .btn-next, .btn-back { width: 100%; flex: 1 1 auto; }
+  }
+
+  /* Significado do(s) alcance(s) logo abaixo do resultado. */
+  .alcance-explicacao {
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    margin:-10px auto 24px; max-width:620px;
+  }
+  .alcance-explicacao-item {
+    display:flex; align-items:center; gap:12px; width:100%;
+    padding:10px 14px; border:1px solid var(--brand-100);
+    border-radius:10px; background:var(--brand-050);
+    font-size:13.5px; font-weight:600; text-align:left; line-height:1.4;
+    color:var(--ink);
+  }
+  .alcance-codigo {
+    display:inline-grid; place-items:center; width:30px; height:30px;
+    flex:0 0 30px; border-radius:8px; background:var(--brand-700);
+    color:#fff; font-family:var(--font-mono); font-weight:800;
+  }
+</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/application-theme.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/application-help.css?v=20261207-manual">
+</head>
+<body>
+<script type="module" src="/js/other-app-init.js?v=20261207-manual"></script>
+
+
+<!-- Toasts (opcional — helper disponível via brand-skill) -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="container">
+
+  <!-- ============ HEADER (padrão PRIX) ============ -->
+  <header class="header" id="main-header">
+    <div class="header-info">
+      <div class="eyebrow">Toledo do Brasil - PRIX</div>
+      <h1>Controle de <span class="mono">OMP</span></h1>
+      <div class="subtitle">Fluxograma de Decisão - Ordem de Modificação de Produto</div>
+    </div>
+    <div class="logo-wrap">
+      <img
+        class="logo"
+        src="/omp-assets/logo-prix-header.webp"
+        alt="PRIX · Toledo do Brasil"
+        width="267" height="189"
+        loading="eager" decoding="async"
+      />
+    </div>
+  </header>
+
+  <!-- ============ MAIN ============ -->
+  <main>
+    <div class="progress-wrap" id="main-progress">
+      <div class="progress-label">
+        <span id="step-label">Etapa 1</span>
+        <span id="pct-label">0%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:2%"></div></div>
+    </div>
+
+    <div class="card" id="card-container"></div>
+  </main>
+
+</div>
+
+<!-- ============ FOOTER fixo (rodape PRIX) ============ -->
+<footer class="rodape">
+  <span>
+    Controle de OMP V5.0
+    &nbsp;|&nbsp;
+    Autor: Verificações de Projetos e Automação e Controle
+    &nbsp;|&nbsp;
+    Suporte:
+    <a href="mailto:gestao.sistemas@toledobrasil.com">gestao.sistemas@toledobrasil.com</a>
+  </span>
+</footer>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+const state = {
+  answers: {},
+  history: [],
+  alcance: '',
+  alertMsg: '',
+  justifica: '',
+  concordou: null,
+  novoAlcance: '',
+  revisarSolucao: false,
+  escolhaAlcance: '',
+  justificaEscolha: ''
+};
+
+// ─── Flow Definition (Strictly mapped to provided flowcharts) ─────────────
+const STEPS = {
+
+  /* ── INÍCIO ── */
+  'inicio': {
+    tag: 'Início',
+    question: 'Produtos podem continuar sendo fabricados temporariamente sem a modificação?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.inicio === 'Sim' ? 'tela2a' : 'tela1a'; }
+  },
+
+  'tela2a': {
+    tag: 'Faturamento',
+    question: 'Faturamento e contratos podem ser atendidos sem a implementação da OMP?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela2a === 'Sim' ? 'tela2b' : 'tela1a'; }
+  },
+
+  /* ── CAUSAS DA OMP ── */
+  'tela1a': {
+    tag: 'Causa da OMP',
+    question: 'Qual a causa da OMP?',
+    type: 'radio',
+    options: [
+      'Falha ou mau funcionamento',
+      'Risco de dano físico ao operador',
+      'Risco de dano financeiro',
+      'Risco de violação de norma ou legislação',
+      'PMC',
+      'Problemas de Montagem' 
+    ],
+    next(a) {
+      const c = a.tela1a;
+      if (c === 'Falha ou mau funcionamento') return 'tela1b';
+      if (c === 'Risco de dano físico ao operador') return 'tela1c';
+      if (c === 'Risco de dano financeiro') return 'tela1d';
+      if (c === 'Risco de violação de norma ou legislação') return 'tela1e';
+      if (c === 'PMC') return 'pmc_req_cliente'; 
+      if (c === 'Problemas de Montagem') return 'tela18a';
+    }
+  },
+
+  /* ── RAMO: FALHAS E RISCOS ── */
+  'tela1b': {
+    tag: 'Gravidade da Falha',
+    question: 'Qual a gravidade da falha?',
+    type: 'radio',
+    options: ['Explosão', 'Parada/Peso errado/preço errado/queima do produto', 'Funcionamento intermitente', 'Falha esporádica', 'Precaução'],
+    next(a) {
+      const g = a.tela1b;
+      if (g === 'Explosão') return 'res_A';
+      if (g === 'Parada/Peso errado/preço errado/queima do produto') return 'res_B';
+      if (g === 'Funcionamento intermitente') return 'res_D';
+      if (g === 'Falha esporádica') return 'res_F';
+      if (g === 'Precaução') return 'res_H';
+    }
+  },
+  'tela1c': {
+    tag: 'Dano Físico',
+    question: 'Qual dano físico pode causar?',
+    type: 'radio',
+    options: ['Explosão', 'Queimadura/corte/choque elétrico', 'Superaquecimento', 'Fuga de corrente', 'Precaução'],
+    next(a) {
+      const d = a.tela1c;
+      if (d === 'Explosão') return 'res_A';
+      if (d === 'Queimadura/corte/choque elétrico') return 'res_B';
+      if (d === 'Superaquecimento') return 'res_D';
+      if (d === 'Fuga de corrente') return 'res_F';
+      if (d === 'Precaução') return 'res_H';
+    }
+  },
+  'tela1d': {
+    tag: 'Dano Financeiro',
+    question: 'Qual o nível do dano financeiro?',
+    type: 'radio',
+    options: ['Muito alto', 'Alto', 'Médio', 'Baixo', 'Muito baixo'],
+    next(a) {
+      const d = a.tela1d;
+      if (d === 'Muito alto') return 'res_A';
+      if (d === 'Alto') return 'res_B';
+      if (d === 'Médio') return 'res_D';
+      if (d === 'Baixo') return 'res_F';
+      if (d === 'Muito baixo') return 'res_H';
+    }
+  },
+  'tela1e': {
+    tag: 'Violação de Norma',
+    question: 'Com que frequência pode violar uma norma ou legislação?',
+    type: 'radio',
+    options: ['Sempre', 'A qualquer momento', 'Em condições específicas', 'Esporadicamente', 'Precaução'],
+    next(a) {
+      const d = a.tela1e;
+      if (d === 'Sempre') return 'res_A';
+      if (d === 'A qualquer momento') return 'res_B';
+      if (d === 'Em condições específicas') return 'res_D';
+      if (d === 'Esporadicamente') return 'res_F';
+      if (d === 'Precaução') return 'res_H';
+    }
+  },
+
+  /* ── RAMO: PMC (Totalmente Mapeado ao Diagrama) ── */
+  'pmc_req_cliente': {
+    tag: 'PMC',
+    question: 'Solicitação do cliente?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return 'pmc_melhoria_correcao'; } 
+  },
+  'pmc_melhoria_correcao': {
+    tag: 'PMC',
+    question: 'Melhoria ou correção?',
+    type: 'radio',
+    options: ['Melhoria', 'Correção'],
+    next(a) { return 'pmc_1'; } 
+  },
+
+  'pmc_1': {
+    tag: 'PMC',
+    question: 'Onde está o produto?',
+    type: 'radio',
+    options: [
+      'Produto entregue e instalado', 
+      'Produto na Filial ou aguardando instalação', 
+      'Produto com verificação inicial', 
+      'Produto embalado'
+    ],
+    next(a) {
+      const r = a.pmc_1;
+      if (r === 'Produto entregue e instalado') return 'pmc_custo_entregue';
+      if (r === 'Produto na Filial ou aguardando instalação') return 'pmc_custo_filial';
+      if (r === 'Produto com verificação inicial') return 'pmc_custo_verif';
+      if (r === 'Produto embalado') return 'pmc_custo_emb';
+    }
+  },
+  // 1. Produto Entregue
+  'pmc_custo_entregue': { tag: 'Custo', question: 'Custo do retrabalho:', type: 'text', placeholder: 'Ex: R$ 500,00', next() { return 'pmc_cc_entregue'; } },
+  'pmc_cc_entregue': { tag: 'Centro de Custo', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'pmc_mod_entregue'; } },
+  'pmc_mod_entregue': { 
+    tag: 'Modificação', question: 'Onde a peça será modificada?', type: 'radio', options: ['Peça modificada na Toledo', 'Peça modificada em campo'],
+    next(a) { return a.pmc_mod_entregue === 'Peça modificada na Toledo' ? 'res_A' : 'res_B'; }
+  },
+  // 2. Produto Filial
+  'pmc_custo_filial': { tag: 'Custo', question: 'Custo do retrabalho:', type: 'text', placeholder: 'Ex: R$ 500,00', next() { return 'pmc_cc_filial'; } },
+  'pmc_cc_filial': { tag: 'Centro de Custo', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'pmc_sit_filial'; } },
+  'pmc_sit_filial': { 
+    tag: 'Situação Exata', question: 'Situação exata do produto:', type: 'radio', options: ['Produto na Filial', 'Peça aguardando instalação'],
+    next(a) { return a.pmc_sit_filial === 'Produto na Filial' ? 'res_C' : 'res_B'; }
+  },
+  // 3. Produto com verificação inicial
+  'pmc_custo_verif': { tag: 'Custo', question: 'Custo do retrabalho:', type: 'text', placeholder: 'Ex: R$ 500,00', next() { return 'pmc_cc_verif'; } },
+  'pmc_cc_verif': { tag: 'Centro de Custo', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'pmc_burn_verif'; } },
+  'pmc_burn_verif': { tag: 'BURN-IN', question: 'Precisa repetir BURN-IN?', type: 'radio', options: ['Sim', 'Não'], next(a) { return a.pmc_burn_verif === 'Sim' ? 'al_burn_verif' : 'res_E'; } },
+  'al_burn_verif': { type: 'alert', alertType: 'warning', msg: 'Repetir BURN-IN!', continueId: 'res_E' },
+
+  // 4. Produto embalado
+  'pmc_custo_emb': { tag: 'Custo', question: 'Custo do retrabalho:', type: 'text', placeholder: 'Ex: R$ 500,00', next() { return 'pmc_cc_emb'; } },
+  'pmc_cc_emb': { tag: 'Centro de Custo', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'pmc_burn_emb'; } },
+  'pmc_burn_emb': { tag: 'BURN-IN', question: 'Precisa repetir BURN-IN?', type: 'radio', options: ['Sim', 'Não'], next(a) { return a.pmc_burn_emb === 'Sim' ? 'al_burn_emb' : 'res_D'; } },
+  'al_burn_emb': { type: 'alert', alertType: 'warning', msg: 'Repetir BURN-IN!', continueId: 'res_D' },
+
+  /* ── RAMO ESQUERDO: FALTA DA IMPLEMENTAÇÃO ── */
+  'tela2b': {
+    tag: 'Retrabalhos',
+    question: 'Falta da implementação da OMP pode causar retrabalhos futuros ou garantia dos produtos?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela2b === 'Sim' ? 'tela3a' : 'tela4a'; } 
+  },
+
+  'tela3a': {
+    tag: 'Retrabalho da Peça',
+    question: 'Peça pode ser retrabalhada?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela3a === 'Sim' ? 'tela3b' : 'tela8c'; } 
+  },
+
+  'tela3b': {
+    tag: 'Ferramenta/Dispositivo',
+    question: 'Necessita desenvolver dispositivo/ferramenta para executar a OMP?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela3b === 'Sim' ? 'tela3c' : 'tela3e'; }
+  },
+
+  'tela3c': { tag: 'Prazo Disp', question: 'Prazo de fabricação/compra de dispositivo/ferramenta:', type: 'text', placeholder: 'Ex: 30 dias', next() { return 'tela3d'; } },
+  'tela3d': { tag: 'Custo Disp', question: 'Custo do dispositivo/ferramenta:', type: 'text', placeholder: 'Ex: R$ 1.500,00', next() { return 'tela3e'; } },
+  'tela3d_cc': { tag: 'Centro de Custo', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'res_nao_definido'; } },
+  
+  'tela3e': {
+    tag: 'Modificação em Campo',
+    question: 'Modificação pode ser feita em campo?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela3e === 'Sim' ? 'tela3f' : 'tela3g'; }
+  },
+
+'tela3f': {
+  tag: 'Técnicos Filial',
+  question: 'Técnicos filial tem condições de fazer a modificação?',
+  type: 'radio',
+  options: ['Sim', 'Não'],
+  next(a) {
+    // Se "Sim", vai diretamente para o resultado HeB.
+    // Se "Não", exibe o alerta "Rever solução".
+    return a.tela3f === 'Sim' ? 'res_B' : 'al_rever_ih';
+  }
+},
+
+'al_rever_ih': {
+  type: 'alert',
+  alertType: 'warning',
+  msg: 'Rever solução',
+  // Após o alerta, finaliza com "Alcance não definido".
+  continueId: 'res_nao_definido'
+},
+
+
+
+  
+  'tela3g': {
+  tag: 'Peças Instaladas',
+  question: 'Peças instaladas serão retrabalhadas?',
+  type: 'radio',
+  options: ['Sim', 'Não'],
+  next(a) {
+    // Se "Sim", segue para custo de envio.
+    // Se "Não", vai para "Quem vai executar o retrabalho?"
+    return a.tela3g === 'Sim' ? 'tela3h' : 'tela3j';
+  }
+},
+
+'tela3h': {
+  tag: 'Custo Envio',
+  question: 'Custo do envio da peça para a Toledo:',
+  type: 'text',
+  placeholder: 'Ex: R$ 200,00',
+  next() {
+    return 'tela3i';
+  }
+},
+
+'tela3i': {
+  tag: 'Centro de Custo',
+  question: 'Em que Centro de Custo vai ser locado o custo:',
+  type: 'text',
+  placeholder: 'Ex: CC-1234',
+  next() {
+    return 'res_B';
+  }
+},
+
+'tela3j': {
+  tag: 'Quem Executa',
+  question: 'Quem vai executar o retrabalho?',
+  type: 'text',
+  placeholder: 'Ex: Fornecedor, Técnico',
+  next() {
+    // Após informar quem executará o retrabalho,
+    // o fluxo segue para o resultado de alcance H ou I.
+    return 'res_HouI';
+  }
+},
+
+
+
+
+
+
+
+
+
+
+
+
+  /* ── RAMO DIREITO & CENTRAL: ESTOQUE ADEQUADO ── */
+  'tela4a': {
+    tag: 'Estoque',
+    question: 'Peças do estoque estão adequadas?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela4a === 'Sim' ? 'tela6a' : 'tela4b'; }
+  },
+
+  'tela6a': {
+    tag: 'Fabricação/Compra',
+    question: 'Peça é fabricada na Toledo ou comprada?',
+    type: 'radio',
+    options: ['Fabricada na Toledo', 'Comprada'],
+    next() { return 'tela6b'; }
+  },
+
+  'tela6b': {
+    tag: 'Fornecedor Adequado',
+    question: 'Peças no fornecedor/fabricação interna estão adequadas?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela6b === 'Sim' ? 'bti_n_1' : 'tela6c'; }
+  },
+  'bti_n_1': { tag: 'BTI', question: 'Precisa de BTI?', type: 'radio', options: ['Sim', 'Não'], next() { return 'res_N'; } },
+
+'tela6c': {
+  tag: 'Em Fabricação',
+  question: 'Há peças em fabricação?',
+  type: 'radio',
+  options: ['Sim', 'Não'],
+  next(a) {
+    return a.tela6c === 'Sim' ? 'tela6d' : 'tela6e';
+  }
+},
+
+// Caminho exclusivo quando há peças em fabricação
+'tela6d': {
+  tag: 'Qtd Fabricação',
+  question: 'Quantidade de peças em fabricação:',
+  type: 'text',
+  placeholder: 'Ex: 50 unidades',
+  next() {
+    return 'tela6i_fab';
+  }
+},
+
+'tela6e': {
+  tag: 'Prontas',
+  question: 'Há peças prontas no fornecedor/fabricação interna?',
+  type: 'radio',
+  options: ['Sim', 'Não'],
+  next(a) {
+    return a.tela6e === 'Sim' ? 'tela6f' : 'tela6g';
+  }
+},
+
+'tela6f': {
+  tag: 'Qtd Prontas',
+  question: 'Quantidade de peças prontas:',
+  type: 'text',
+  placeholder: 'Ex: 20 unidades',
+  next() {
+    // Após informar a quantidade de peças prontas,
+    // vai para a tela "A peça é usada em outro produto?"
+    return 'tela6i_fab';
+  }
+},
+
+'tela6g': {
+  tag: 'Pedido',
+  question: 'Há pedido de compra no fornecedor?',
+  type: 'radio',
+  options: ['Sim', 'Não'],
+  next(a) {
+    // Se "Sim", pergunta a quantidade em pedido.
+    // Se "Não", vai direto para a mesma tela final.
+    return a.tela6g === 'Sim' ? 'tela6h' : 'tela6i_fab';
+  }
+},
+
+'tela6h': {
+  tag: 'Qtd Pedido',
+  question: 'Quantidade de peças em pedido:',
+  type: 'text',
+  placeholder: 'Ex: 30 unidades',
+  next() {
+    // Após informar a quantidade em pedido,
+    // vai para a tela "A peça é usada em outro produto?"
+    return 'tela6i_fab';
+  }
+},
+
+
+
+
+  /* ── PEÇA USADA EM OUTRO PRODUTO (Nó Convergente) ── */
+  'tela4b': {
+    tag: 'Outro Produto',
+    question: 'A peça é usada em outro produto?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela4b === 'Sim' ? 'tela5a' : 'tela4c'; }
+  },
+
+  // Sim (Outro Produto)
+  'tela5a': { tag: 'Consumo Outro', question: 'Consumo de peças desse outro produto por mês:', type: 'text', placeholder: 'Ex: 10 peças/mês', next() { return 'tela5b'; } },
+  'tela5b': { tag: 'OMP Outro', question: 'Esse outro produto também precisa dessa OMP?', type: 'radio', options: ['Sim', 'Não'], next(a) { return a.tela5b === 'Sim' ? 'tela4c' : 'tela5c'; } },
+  'tela5c': { 
+    tag: 'Montagem', question: 'A modificação permite que esse outro produto seja montado adequadamente?', type: 'radio', options: ['Sim', 'Não'], 
+    next(a) { return a.tela5c === 'Sim' ? 'tela4c' : 'al_rever_compativel'; } 
+  },
+  'al_rever_compativel': { type: 'alert', alertType: 'warning', msg: 'Rever solução para ser compatível com todos os produtos OU criar novo código para a peça modificada!', reportId: 22, alcance: '' },
+
+  // tela6i — nó compartilhado (vindo de tela6f, tela6g Não, tela6h)
+  'tela6i': {
+    tag: 'Peça em Outro Produto',
+    question: 'A peça é usada em outro produto?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) {
+      if (a.tela6i === 'Sim') return 'tela7a';
+      if (a.tela6i === 'Não') return 'tela4c'; 
+    }
+  },
+
+  // ── CAMINHO EXCLUSIVO: vindo de "Há peças em fabricação? Sim" (tela6d) ──
+  // Não → novo fluxo: Consumo → Podemos consumir sem OMP?
+  'tela6i_fab': {
+    tag: 'Peça em Outro Produto',
+    question: 'A peça é usada em outro produto?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) {
+      if (a.tela6i_fab === 'Sim') return 'tela7a';
+      if (a.tela6i_fab === 'Não') return 'tela6i_fab_consumo';
+    }
+  },
+  'tela6i_fab_consumo': {
+    tag: 'Consumo Peça',
+    question: 'Consumo de peça por mês:',
+    type: 'text',
+    placeholder: 'Ex: 20 peças/mês',
+    next() { return 'tela6i_fab_sem_omp'; }
+  },
+  'tela6i_fab_sem_omp': {
+    tag: 'Consumo Sem OMP',
+    question: 'Podemos consumir a quantidade de peças sem a OMP?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela6i_fab_sem_omp === 'Sim' ? 'tela7c' : 'tela8c'; }
+  },
+
+  // CORREÇÃO TEXTO: "Consumo de peça por mês:"
+  'tela7a': { tag: 'Consumo Outro Produto', question: 'Consumo de peça por mês:', type: 'text', placeholder: 'Ex: 30 peças/mês', next(a) { return 'tela7b'; } },
+  'tela7b': { tag: 'OMP Outro Produto', question: 'Esse outro produto também precisa dessa OMP?', type: 'radio', options: ['Sim', 'Não'], next(a) { return a.tela7b === 'Sim' ? 'tela8c' : 'tela7c'; } },
+  'tela7c': { tag: 'Consumo Adequado', question: 'O consumo dessa peça ocorrerá em tempo adequado?', type: 'radio', options: ['Sim', 'Não'], next(a) { return a.tela7c === 'Sim' ? 'tela4d_via7c' : 'tela8c'; } },
+  'tela4d_via7c': { tag: 'BTI', question: 'Precisa de BTI?', type: 'radio', options: ['Sim', 'Não'], next(a) { return 'res_N'; } },
+
+  /* ── CONSUMO / ESTOQUE ATENDE ── */
+  'tela4c': {
+    tag: 'Estoque Cobre Consumo',
+    question: 'As peças em estoque atendem o consumo até o fornecimento das peças modificadas?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) {
+      if (a.tela4c === 'Sim') return 'tela4d';
+      if (a.tela4c === 'Não') return 'tela4e';
+    }
+  },
+
+  'tela4d': {
+    tag: 'BTI',
+    question: 'Precisa de BTI?',
+    type: 'radio', 
+    options: ['Sim', 'Não'],
+    next(a) { return 'res_ML'; }
+  },
+
+  'tela4e': {
+    tag: 'Prazo Fornecimento',
+    question: 'Qual o prazo para o fornecimento das balanças/contrato?',
+    type: 'text',
+    placeholder: 'Ex: 45 dias',
+    next(a) { return 'tela4f'; }
+  },
+
+  'tela4f': {
+    tag: 'Pedido Sem Modificação',
+    question: 'Pode ser feito pedido de compra do material sem a modificação para atender consumo?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) {
+      if (a.tela4f === 'Sim') return 'tela4g';
+      if (a.tela4f === 'Não') return 'tela4h';
+    }
+  },
+
+  'tela4g': {
+    tag: 'Quantidade',
+    question: 'Estipular a quantidade:',
+    type: 'text',
+    placeholder: 'Ex: 100 unidades',
+    next(a) { return 'res_ML'; }
+  },
+
+  'tela4h': {
+    tag: 'Atraso Faturamento',
+    question: 'O faturamento/contrato pode atrasar até a chegada da peça modificada?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) {
+      if (a.tela4h === 'Sim') return 'alert_alertar_pcp_alcanceML';
+      if (a.tela4h === 'Não') return 'alert_rever_solucao_r24';
+    }
+  },
+  'alert_alertar_pcp_alcanceML': { type: 'alert', alertType: 'warning', msg: 'Alertar PCP / Produção / Vendas!', reportId: 7, alcance: 'M ou L', continueId: 'res_ML' },
+  'alert_rever_solucao_r24': { type: 'alert', alertType: 'danger', msg: 'Rever solução OU rever prazo de fornecimento!', reportId: 24, alcance: '' },
+
+  /* ── INFERIOR: CANCELAR E RETRABALHAR ── */
+  'tela8c': {
+    tag: 'Cancelar Pedido',
+    question: 'É possível cancelar o pedido ou devolver o material?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela8c === 'Sim' ? 'tela8d' : 'tela9a'; }
+  },
+  // CORREÇÃO TEXTO: "Quem fabricou a peça?"
+  'tela8d': {
+    tag: 'Origem (Canc/Dev)',
+    question: 'Quem fabricou a peça?',
+    type: 'radio',
+    options: ['Fabricada na Toledo', 'Fornecida por terceiros'],
+    next(a) { return a.tela8d === 'Fabricadas na Toledo' ? 'res_L' : 'res_M'; }
+  },
+
+  'tela9a': {
+    tag: 'Retrabalho Material',
+    question: 'É possível retrabalhar o material?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela9a === 'Sim' ? 'tela10a' : 'tela9b'; }
+  },
+  'tela9b': { tag: 'Custo Desc.', question: 'Custo do descarte:', type: 'text', placeholder: 'Ex: R$ 300,00', next() { return 'tela9c'; } },
+  'tela9c': { tag: 'CC Desc.', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'res_KJI'; } },
+
+  // Fluxo de Retrabalho
+  'tela10a': {
+    tag: 'Local Retrabalho',
+    question: 'O retrabalho será feito na Toledo ou no fornecedor?',
+    type: 'radio',
+    options: ['Na Toledo', 'No fornecedor'],
+    next() { return 'tela10b'; }
+  },
+  'tela10b': {
+    tag: 'Dispositivo',
+    question: 'Necessita desenvolver dispositivo/ferramenta para executar a OMP?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela10b === 'Sim' ? 'tela10c' : 'tela10f'; }
+  },
+  'tela10c': { tag: 'Prazo Disp', question: 'Prazo de fabricação/compra de dispositivo/ferramenta:', type: 'text', placeholder: 'Ex: 15 dias', next() { return 'tela10d'; } },
+  'tela10d': { tag: 'Custo Disp', question: 'Custo do dispositivo/ferramenta:', type: 'text', placeholder: 'Ex: R$ 1.500,00', next() { return 'tela10e'; } },
+  'tela10e': { tag: 'CC Disp', question: 'Em que Centro de Custo vai ser locado o custo:', type: 'text', placeholder: 'Ex: CC-1234', next() { return 'res_nao_definido'; } },
+
+  'tela10f': { tag: 'Custo Ret.', question: 'Custo do retrabalho:', type: 'text', placeholder: 'Ex: R$ 500,00', next() { return 'tela10g'; } },
+  'tela10g': { tag: 'Quem Executa', question: 'Quem vai executar o retrabalho:', type: 'text', placeholder: 'Ex: Fornecedor XYZ', next() { return 'tela10h'; } },
+  'tela10h': { tag: 'Importada', question: 'Peça é importada?', type: 'radio', options: ['Sim', 'Não'], next() { return 'tela10i'; } },
+  'tela10i': { tag: 'Prazo Mod.', question: 'Qual o prazo para o fornecimento das peças modificadas?', type: 'text', placeholder: 'Ex: 30 dias', next() { return 'tela10j'; } },
+  'tela10j': { tag: 'Prazo Bal.', question: 'Qual o prazo para o fornecimento das balanças/contrato?', type: 'text', placeholder: 'Ex: 45 dias', next() { return 'tela10k'; } },
+  'tela10k': {
+    tag: 'Estoque Retrabalho',
+    question: 'Peças em estoque atendem o consumo até o fornecimento das peças modificadas?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela10k === 'Sim' ? 'bti_n_4' : 'tela10l'; }
+  },
+  'bti_n_4': { tag: 'BTI', question: 'Precisa de BTI?', type: 'radio', options: ['Sim', 'Não'], next() { return 'res_N'; } },
+  'tela10l': {
+    tag: 'Atraso Retrabalho',
+    question: 'Faturamento/contrato pode atrasar até a chegada da peça modificada?',
+    type: 'radio',
+    options: ['Sim', 'Não'],
+    next(a) { return a.tela10l === 'Sim' ? 'al_pcp_lmkji_2' : 'al_rever_prazo_2'; }
+  },
+  'al_pcp_lmkji_2': { type: 'alert', alertType: 'warning', msg: 'Alertar PCP / Produção / Vendas!', continueId: 'bti_lmkji_2' },
+  'bti_lmkji_2': { tag: 'BTI', question: 'Precisa de BTI?', type: 'radio', options: ['Sim', 'Não'], next() { return 'res_LMKJI'; } },
+  'al_rever_prazo_2': { type: 'alert', alertType: 'danger', msg: 'Rever solução OU rever prazo de fornecimento!', reportId: 24, alcance: '' },
+
+  /* ── FLUXO CUSTOM: PROBLEMAS DE MONTAGEM (Mantido conforme solicitado) ── */
+  'tela18a': {
+    tag: 'Problemas de Montagem',
+    question: 'Qual a causa do problema?',
+    type: 'radio',
+    options: ['Falta de Componente', 'Componente incompatível', 'Dimensional'],
+    next(a) {
+      if (a.tela18a === 'Falta de Componente') return 'res_H';
+      if (a.tela18a === 'Componente incompatível') return 'res_H';
+      if (a.tela18a === 'Dimensional') return 'tela18b';
+    }
+  },
+  'tela18b': {
+    tag: 'Origem Dimensional',
+    question: 'Fabricação do Componente?',
+    type: 'radio',
+    options: ['Interno (Toledo do Brasil)', 'Externo (Terceiros)'],
+    next(a) {
+      if (a.tela18b === 'Interno (Toledo do Brasil)') return 'res_L';
+      if (a.tela18b === 'Externo (Terceiros)') return 'res_M';
+    }
+  },
+
+  /* ── RESULTADOS NODES ── */
+  'res_nao_definido': { type: 'result', alcance: 'Não Definido', reportId: 1 },
+  'res_A': { type: 'result', alcance: 'A', reportId: 1 },
+  'res_B': { type: 'result', alcance: 'B', reportId: 1 },
+  'res_C': { type: 'result', alcance: 'C', reportId: 1 },
+  'res_D': { type: 'result', alcance: 'D', reportId: 1 },
+  'res_E': { type: 'result', alcance: 'E', reportId: 1 },
+  'res_F': { type: 'result', alcance: 'F', reportId: 1 },
+  'res_G': { type: 'result', alcance: 'G', reportId: 1 },
+  'res_H': { type: 'result', alcance: 'H', reportId: 1 },
+  'res_I': { type: 'result', alcance: 'I', reportId: 1 },
+  'res_J': { type: 'result', alcance: 'J', reportId: 1 },
+  'res_K': { type: 'result', alcance: 'K', reportId: 1 },
+  'res_L': { type: 'result', alcance: 'L', reportId: 1 },
+  'res_M': { type: 'result', alcance: 'M', reportId: 1 },
+  'res_N': { type: 'result', alcance: 'N', reportId: 1 },
+  'res_ML': { type: 'result', alcance: 'M ou L', reportId: 7 },
+  'res_KJI': { type: 'result', alcance: 'K ou J ou I', reportId: 2 },
+  'res_LMKJI': { type: 'result', alcance: 'L ou M ou K ou J ou I', reportId: 2 },
+  'res_IH': { type: 'result', alcance: 'I ou H', reportId: 4 },
+  'res_HouI': { type: 'result', alcance: 'H ou I', reportId: 6 },
+};
+
+// ─── Engine ───────────────────────────────────────────────────────────────────
+let currentStepId = 'inicio';
+
+function getStep(id) { return STEPS[id]; }
+
+// Detecta a unidade associada ao campo (R$, dias, unidades, peças/mês)
+// olhando o placeholder original de cada STEP. Somente visual — o valor
+// digitado continua sendo lido puro pelo JS (input#text-input).
+function getUnitConfig(step) {
+  const p = step.placeholder || '';
+  let m;
+  // Dinheiro: "Ex: R$ 500,00"
+  if (m = p.match(/^\s*Ex:\s*R\$\s*(.*)$/i)) {
+    return { prefix: 'R$', cleanPh: 'Ex: ' + m[1].trim(), inputMode: 'decimal', labelHint: 'Valor em reais' };
+  }
+  // Prazo em dias: "Ex: 30 dias"
+  if (m = p.match(/^(.*?)\s+dias\s*$/i)) {
+    return { suffix: 'dias', cleanPh: m[1].trim(), inputMode: 'numeric', labelHint: 'Prazo em dias' };
+  }
+  // Consumo mensal: "Ex: 10 peças/mês"
+  if (m = p.match(/^(.*?)\s+pe(ç|c)as?\/m(ê|e)s\s*$/i)) {
+    return { suffix: 'peças/mês', cleanPh: m[1].trim(), inputMode: 'numeric', labelHint: 'Consumo mensal' };
+  }
+  // Quantidade: "Ex: 50 unidades"
+  if (m = p.match(/^(.*?)\s+unidades?\s*$/i)) {
+    return { suffix: 'unidades', cleanPh: m[1].trim(), inputMode: 'numeric', labelHint: 'Quantidade' };
+  }
+  return { cleanPh: p };
+}
+
+// Aplica a unidade ao valor bruto digitado (somente para exibição /
+// exportação). Ex.: "500,00" → "R$ 500,00", "30" → "30 dias".
+// Se o usuário já tiver digitado a unidade, não duplica.
+function formatAnswer(step, raw) {
+  if (raw == null) return '';
+  const val = String(raw).trim();
+  if (!val) return '';
+  if (!step || step.type !== 'text') return val;
+  const u = getUnitConfig(step);
+  if (u.prefix) {
+    const re = new RegExp('^\\s*' + u.prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i');
+    if (re.test(val)) return val;
+    return u.prefix + ' ' + val;
+  }
+  if (u.suffix) {
+    const re = new RegExp('\\s*' + u.suffix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*$', 'i');
+    if (re.test(val)) return val;
+    return val + ' ' + u.suffix;
+  }
+  return val;
+}
+
+function render(stepId) {
+  currentStepId = stepId;
+  const step = getStep(stepId);
+  const container = document.getElementById('card-container');
+  const fill = document.getElementById('progress-fill');
+  const stepLabel = document.getElementById('step-label');
+  const pctLabel = document.getElementById('pct-label');
+
+  const histLen = state.history.length;
+  const pct = Math.min(5 + histLen * 4, 95);
+  fill.style.width = pct + '%';
+  stepLabel.textContent = `Etapa ${histLen + 1}`;
+  pctLabel.textContent = pct + '%';
+
+  if (!step) { container.innerHTML = '<p style="color:red">Etapa não encontrada: ' + stepId + '</p>'; return; }
+
+  if (step.type === 'result') {
+    state.concordou = null;
+    state.novoAlcance = '';
+    state.justifica = '';
+    renderResult(step);
+    return;
+  }
+
+  if (step.type === 'alert') {
+    renderAlert(stepId, step);
+    return;
+  }
+
+  const prevAnswers = buildBreadcrumb();
+  const hasPrev = state.history.length > 0;
+
+  let html = `<div class="step-tag"><div class="dot"></div>${step.tag || stepId}</div>`;
+  if (prevAnswers.length > 0) {
+    html += `<div class="breadcrumb">`;
+    prevAnswers.slice(-4).forEach(b => { html += `<div class="crumb">✓ ${b}</div>`; });
+    html += `</div>`;
+  }
+  html += `<div class="question">${step.question}</div>`;
+
+  if (step.type === 'radio') {
+    html += `<div class="options" id="options">`;
+    step.options.forEach((opt, i) => {
+      const sel = state.answers[stepId] === opt ? 'selected' : '';
+      html += `<label class="option ${sel}" onclick="selectOption(this, '${stepId}', ${i})">
+        <input type="radio" name="opt" value="${opt}">
+        <div class="radio-circle"></div>
+        <span class="option-text">${opt}</span>
+      </label>`;
+    });
+    html += `</div>`;
+  } else if (step.type === 'text') {
+    const u = getUnitConfig(step);
+    const val = state.answers[stepId] || '';
+    const ph  = u.cleanPh;
+    const labelText = u.labelHint || 'Informe o valor';
+    html += `<div class="input-wrap">
+      <span class="input-label">${labelText}</span>`;
+    if (u.prefix || u.suffix) {
+      html += `<div class="value-unit-control">`;
+      if (u.prefix) html += `<span class="unit-chip unit-prefix">${u.prefix}</span>`;
+      html += `<input class="field" id="text-input" type="text" inputmode="${u.inputMode || 'text'}" placeholder="${ph}" value="${val}">`;
+      if (u.suffix) html += `<span class="unit-chip unit-suffix">${u.suffix}</span>`;
+      html += `</div>`;
+    } else {
+      html += `<input class="field" id="text-input" type="text" placeholder="${ph}" value="${val}">`;
+    }
+    html += `</div>`;
+  }
+
+  html += `<div class="btn-row">`;
+  if (hasPrev) html += `<button class="btn btn-back" onclick="goBack()">← Voltar</button>`;
+  html += `<button class="btn btn-next" id="btn-next" onclick="goNext('${stepId}')">Próximo →</button>`;
+  html += `</div>`;
+
+  container.innerHTML = html;
+
+  if (step.type === 'text') {
+    document.getElementById('text-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') goNext(stepId);
+    });
+  }
+}
+
+function selectOption(label, stepId, idx) {
+  document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+  label.classList.add('selected');
+  state.answers[stepId] = STEPS[stepId].options[idx];
+}
+
+function goNext(stepId) {
+  const step = getStep(stepId);
+  if (step.type === 'radio') {
+    if (!state.answers[stepId]) { shake(); return; }
+  } else if (step.type === 'text') {
+    const val = document.getElementById('text-input').value.trim();
+    if (!val) { shake(); return; }
+    state.answers[stepId] = val;
+  }
+
+  const nextId = step.next(state.answers);
+  if (!nextId) { console.error('No next for', stepId); return; }
+  state.history.push(stepId);
+  render(nextId);
+}
+
+function goBack() {
+  if (state.history.length === 0) return;
+  state.concordou = null;
+  state.novoAlcance = '';
+  state.justifica = '';
+  state.escolhaAlcance = '';
+  state.justificaEscolha = '';
+  const prev = state.history.pop();
+  render(prev);
+}
+
+function shake() {
+  const card = document.getElementById('card-container');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'shake 0.3s ease';
+  setTimeout(() => card.style.animation = '', 400);
+}
+
+function buildBreadcrumb() {
+  return state.history.map(id => {
+    const s = STEPS[id];
+    if (!s || s.type !== 'radio' && s.type !== 'text') return null;
+    const ans = state.answers[id];
+    if (!ans) return null;
+    const q = s.question.length > 30 ? s.question.substring(0, 30) + '…' : s.question;
+    return `${q}: ${formatAnswer(s, ans)}`;
+  }).filter(Boolean);
+}
+
+function renderAlert(stepId, step) {
+  const container = document.getElementById('card-container');
+  const typeClass = step.alertType === 'danger' ? 'alert-danger' : step.alertType === 'warning' ? 'alert-warning' : 'alert-info';
+  const icon = step.alertType === 'danger' ? '⚠️' : '⚠️';
+
+  let html = `<div class="step-tag"><div class="dot"></div>Aviso</div>`;
+  html += `<div class="alert ${typeClass}" style="font-size:15px;font-weight:600;margin-bottom:24px;">${icon} ${step.msg}</div>`;
+
+  if (step.continueId) {
+    html += `<p style="font-size:13px;color:var(--muted);margin-bottom:24px;">Após ciência, o fluxo continuará normalmente.</p>`;
+    html += `<div class="btn-row">
+      <button class="btn btn-back" onclick="goBack()">← Voltar</button>
+      <button class="btn btn-next" onclick="continueAfterAlert('${step.continueId}')">Ciente → Continuar</button>
+    </div>`;
+  } else {
+    html += `<p style="font-size:13px;color:var(--muted);margin-bottom:24px;">Este caminho gera um relatório de revisão.</p>`;
+    html += `<div class="btn-row">
+      <button class="btn btn-back" onclick="goBack()">← Voltar</button>
+      <button class="btn btn-next" onclick="generateAlertReport(${step.reportId}, '${step.alcance || ''}')">Gerar Relatório →</button>
+    </div>`;
+  }
+
+  container.innerHTML = html;
+}
+
+function continueAfterAlert(nextId) {
+  state.history.push(currentStepId);
+  render(nextId);
+}
+
+function generateAlertReport(reportId, alcance) {
+  state.alcance = alcance || 'Revisão necessária';
+  state.concordou = null;
+  state.novoAlcance = '';
+  state.justifica = '';
+  renderResult({ type: 'result', alcance: state.alcance, reportId });
+}
+
+function getAlcanceOpcoes(alcance) {
+  const matches = alcance.match(/\b[A-N]\b/g);
+  return (matches && matches.length > 1) ? matches : [];
+}
+
+const DESCRICOES_ALCANCE = {
+  N: 'PCP',
+  M: 'Fornecedor / Subcontratação',
+  L: 'Fabricação de Peças',
+  K: 'QA/Lote piloto',
+  J: 'LAB',
+  I: 'Componente no ALM',
+  H: 'Componente na linha de produção',
+  G: 'Componente na filial',
+  F: 'Produto montado na linha de produção',
+  E: 'Produto com verificação inicial',
+  D: 'Produto embalado',
+  C: 'Produto na filial',
+  B: 'Produto e peças em campo, quando aplicável',
+  A: 'Produto e peças em campo'
+};
+
+function explicarAlcance(alcance) {
+  const letras = (String(alcance || '').match(/\b[A-N]\b/g) || []);
+  const unicas = [...new Set(letras)];
+  if (!unicas.length) return '';
+  return `<div class="alcance-explicacao" aria-label="Significado do alcance">
+    ${unicas.map(letra => `<div class="alcance-explicacao-item"><span class="alcance-codigo">${letra}</span><span>${DESCRICOES_ALCANCE[letra]}</span></div>`).join('')}
+  </div>`;
+}
+
+function renderResult(step) {
+  state.alcance = step.alcance;
+  const fill = document.getElementById('progress-fill');
+  fill.style.width = '100%';
+  document.getElementById('pct-label').textContent = '100%';
+  document.getElementById('step-label').textContent = 'Concluído';
+
+  const rows = buildResultRows();
+  const container = document.getElementById('card-container');
+
+  const opcoes = getAlcanceOpcoes(step.alcance);
+  const isMulti = opcoes.length > 1;
+  const alcanceFinal = (isMulti && state.escolhaAlcance) ? state.escolhaAlcance : step.alcance;
+  const escolhaFeita = !isMulti || state.escolhaAlcance !== '';
+
+  let html = `<div class="result-card">
+    <div class="result-icon">✓</div>
+    <div class="result-title">Fluxo Concluído!</div>
+    <div class="alcance-badge">Alcance: ${alcanceFinal}</div>
+    ${explicarAlcance(alcanceFinal)}
+    <table class="result-table">
+      <thead><tr><th>#</th><th>Pergunta</th><th>Resposta</th></tr></thead>
+      <tbody>`;
+
+  rows.forEach((r, i) => {
+    html += `<tr><td>${i+1}</td><td>${r.q}</td><td>${r.a}</td></tr>`;
+  });
+
+  html += `</tbody></table>`;
+
+  if (isMulti) {
+    html += `<div class="concordancia-section">
+      <p class="justifica-label">O sistema sugeriu o alcance <strong>${step.alcance}</strong>. Selecione qual se aplica:</p>
+      <div class="alcance-btns" style="margin-top:10px;">
+        ${opcoes.map(opt => `<button class="btn-alcance${state.escolhaAlcance === opt ? ' active' : ''}" onclick="setEscolhaAlcance('${opt}')">${opt}</button>`).join('')}
+      </div>
+      ${state.escolhaAlcance ? `<div style="margin-top:16px;text-align:left;">
+        <p class="justifica-label">Por que o alcance <strong>${state.escolhaAlcance}</strong> se aplica?</p>
+        <textarea class="field" id="justifica-escolha-input" oninput="updateJustificaEscolha()" placeholder="Ex: O produto se encontra na situação X, portanto o alcance ${state.escolhaAlcance} é o mais adequado...">${state.justificaEscolha}</textarea>
+      </div>` : ''}
+    </div>`;
+  }
+
+  if (escolhaFeita) {
+    html += `<div class="concordancia-section">
+      <p class="justifica-label">Você concorda com o alcance sugerido pelo sistema?</p>
+      <div class="concordancia-btns">
+        <button class="btn-concordancia${state.concordou === true ? ' active-sim' : ''}" onclick="setConcordancia(true)">✓ Sim</button>
+        <button class="btn-concordancia${state.concordou === false ? ' active-nao' : ''}" onclick="setConcordancia(false)">✗ Não</button>
+      </div>
+    </div>`;
+
+    if (state.concordou === false) {
+      const alcanceOpts = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N'];
+      html += `<div class="justifica-section">
+        <div style="margin-bottom:16px;">
+          <p class="justifica-label">Novo alcance sugerido:</p>
+          <div class="alcance-btns">
+            ${alcanceOpts.map(opt => `<button class="btn-alcance${state.novoAlcance === opt ? ' active' : ''}" onclick="setNovoAlcance('${opt}')">${opt}</button>`).join('')}
+          </div>
+        </div>
+        <div>
+          <p class="justifica-label">Justificativa:</p>
+          <textarea class="field" id="justifica-input" oninput="updateJustifica()" placeholder="Digite aqui sua justificativa...">${state.justifica}</textarea>
+        </div>
+      </div>`;
+    }
+  }
+
+  const canExport = escolhaFeita && (!isMulti || state.justificaEscolha.trim() !== '') &&
+    state.concordou !== null &&
+    (state.concordou === true || (state.concordou === false && state.novoAlcance !== '' && state.justifica.trim() !== ''));
+  html += `<div style="margin-top:24px;">
+    <button class="btn-export"${canExport ? ' onclick="exportExcel()"' : ' disabled'}>⬇ Exportar Excel</button>
+    <button class="btn-restart" onclick="goBack()">← Voltar</button>
+    <button class="btn-restart" onclick="restart()">↺ Novo Fluxo</button>
+  </div>`;
+  html += `</div>`;
+
+  container.innerHTML = html;
+}
+
+function setConcordancia(val) {
+  const justificaEl = document.getElementById('justifica-input');
+  if (justificaEl) state.justifica = justificaEl.value.trim();
+  state.concordou = val;
+  if (val === true) {
+    state.novoAlcance = '';
+    state.justifica = '';
+  }
+  renderResult({ type: 'result', alcance: state.alcance });
+}
+
+function setNovoAlcance(val) {
+  const justificaEl = document.getElementById('justifica-input');
+  if (justificaEl) state.justifica = justificaEl.value.trim();
+  state.novoAlcance = val;
+  renderResult({ type: 'result', alcance: state.alcance });
+}
+
+function setEscolhaAlcance(val) {
+  state.escolhaAlcance = val;
+  state.justificaEscolha = '';
+  state.concordou = null;
+  state.novoAlcance = '';
+  state.justifica = '';
+  renderResult({ type: 'result', alcance: state.alcance });
+}
+
+function updateJustifica() {
+  const el = document.getElementById('justifica-input');
+  if (el) state.justifica = el.value.trim();
+  const btn = document.querySelector('.btn-export');
+  if (!btn) return;
+  const opcoes = getAlcanceOpcoes(state.alcance);
+  const isMulti = opcoes.length > 1;
+  const escolhaFeita = !isMulti || state.escolhaAlcance !== '';
+  const canExport = escolhaFeita && (!isMulti || state.justificaEscolha !== '') &&
+    state.concordou !== null &&
+    (state.concordou === true || (state.concordou === false && state.novoAlcance !== '' && state.justifica !== ''));
+  if (canExport) {
+    btn.removeAttribute('disabled');
+    btn.setAttribute('onclick', 'exportExcel()');
+  } else {
+    btn.setAttribute('disabled', '');
+    btn.removeAttribute('onclick');
+  }
+}
+
+function updateJustificaEscolha() {
+  const el = document.getElementById('justifica-escolha-input');
+  if (el) state.justificaEscolha = el.value.trim();
+  const btn = document.querySelector('.btn-export');
+  if (!btn) return;
+  const opcoes = getAlcanceOpcoes(state.alcance);
+  const isMulti = opcoes.length > 1;
+  const escolhaFeita = !isMulti || state.escolhaAlcance !== '';
+  const canExport = escolhaFeita && (!isMulti || state.justificaEscolha !== '') &&
+    state.concordou !== null &&
+    (state.concordou === true || (state.concordou === false && state.novoAlcance !== '' && state.justifica !== ''));
+  if (canExport) {
+    btn.removeAttribute('disabled');
+    btn.setAttribute('onclick', 'exportExcel()');
+  } else {
+    btn.setAttribute('disabled', '');
+    btn.removeAttribute('onclick');
+  }
+}
+
+function buildResultRows() {
+  const rows = [];
+  const questionMap = {};
+  Object.keys(STEPS).forEach(id => {
+    const s = STEPS[id];
+    if (s && s.question) questionMap[id] = s.question;
+  });
+
+  state.history.forEach(id => {
+    const s = STEPS[id];
+    if (!s || (s.type !== 'radio' && s.type !== 'text')) return;
+    const ans = state.answers[id];
+    if (!ans) return;
+    rows.push({ q: s.question, a: formatAnswer(s, ans) });
+  });
+
+  return rows;
+}
+
+// ─── EXPORTAÇÃO EXCEL COM A NOVA ABA MATRIZ E HIGHLIGHT VERMELHO CORRIGIDO ───
+async function exportExcel() {
+  const justificaEl = document.getElementById('justifica-input');
+  if (justificaEl) state.justifica = justificaEl.value.trim();
+
+  // Determine the final single-letter alcance chosen by the user
+  const opcoes = getAlcanceOpcoes(state.alcance);
+  const alcanceFinal = (opcoes.length > 1 && state.escolhaAlcance) ? state.escolhaAlcance : state.alcance;
+
+  const rows = buildResultRows();
+
+  // --- PLANILHA 1: RELATÓRIO PADRÃO ---
+  const wsData = [['Item', 'Pergunta', 'Resposta']];
+  rows.forEach((r, i) => wsData.push([i + 1, r.q, r.a]));
+
+  const emptyRowIndex = wsData.length;
+  wsData.push(['', '', '']);
+  wsData.push(['', 'Resultado do Fluxo:', '']);
+  wsData.push(['Alcance Sugerido:', alcanceFinal, '']);
+  let resultOffset = 0;
+  if (opcoes.length > 1 && state.escolhaAlcance) {
+    wsData.push(['Alcance Original\n(sistema):', state.alcance, '']);
+    wsData.push(['Justificativa\nda Escolha:', state.justificaEscolha || '', '']);
+    resultOffset = 2;
+  }
+
+  if (state.concordou === false) {
+    wsData.push(['', '', '']);
+    wsData.push(['', 'Novo Alcance:', '']);
+    wsData.push(['Alcance Sugerido\npelo usuário:', state.novoAlcance || '', '']);
+    wsData.push(['Justificativa:', state.justifica || '', '']);
+  }
+
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  ws['!cols'] = [{ wch: 18 }, { wch: 90 }, { wch: 15 }];
+  const borderAll = {
+    top: { style: "thin", color: { rgb: "CCCCCC" } },
+    bottom: { style: "thin", color: { rgb: "CCCCCC" } },
+    left: { style: "thin", color: { rgb: "CCCCCC" } },
+    right: { style: "thin", color: { rgb: "CCCCCC" } }
+  };
+
+  const range = XLSX.utils.decode_range(ws['!ref']);
+  for (let R = range.s.r; R <= range.e.r; ++R) {
+    for (let C = range.s.c; C <= range.e.c; ++C) {
+      const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+      if (!ws[cellAddress]) ws[cellAddress] = { t: 's', v: '' };
+
+      ws[cellAddress].s = {
+        font: { name: "Arial", sz: 11, color: { rgb: "000000" } },
+        alignment: { vertical: "center", horizontal: "center", wrapText: true },
+        border: borderAll,
+        fill: { fgColor: { rgb: "FFFFFF" } }
+      };
+
+      if (R === 0) {
+        ws[cellAddress].s.fill = { fgColor: { rgb: "17203A" } };
+        ws[cellAddress].s.font = { name: "Arial", sz: 12, bold: true, color: { rgb: "FFFFFF" } };
+      } else if (R > 0 && R < emptyRowIndex) {
+        if (C === 1) ws[cellAddress].s.font.bold = true;
+      }
+    }
+  }
+
+  const resultTitleRow = emptyRowIndex + 1;
+  const alcanceRow = emptyRowIndex + 2;
+
+  if(!ws['!merges']) ws['!merges'] = [];
+  ws['!merges'].push({ s: { r: resultTitleRow, c: 1 }, e: { r: resultTitleRow, c: 2 } });
+  ws['!merges'].push({ s: { r: alcanceRow, c: 1 }, e: { r: alcanceRow, c: 2 } });
+
+  ws[XLSX.utils.encode_cell({ r: resultTitleRow, c: 0 })].s.fill = { fgColor: { rgb: "E1E5F8" } };
+  ws[XLSX.utils.encode_cell({ r: resultTitleRow, c: 1 })].s = {
+    font: { name: "Arial", sz: 14, bold: true, color: { rgb: "000000" } },
+    alignment: { horizontal: "center", vertical: "center" },
+    fill: { fgColor: { rgb: "E1E5F8" } },
+    border: borderAll
+  };
+  ws[XLSX.utils.encode_cell({ r: resultTitleRow, c: 2 })].s.fill = { fgColor: { rgb: "E1E5F8" } };
+
+  ws[XLSX.utils.encode_cell({ r: alcanceRow, c: 0 })].s.font.bold = true;
+  ws[XLSX.utils.encode_cell({ r: alcanceRow, c: 1 })].s.font = { name: "Arial", bold: true, color: { rgb: "24408E" }, sz: 12 };
+    ws[XLSX.utils.encode_cell({ r: alcanceRow, c: 1 })].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+
+  if (opcoes.length > 1 && state.escolhaAlcance) {
+    const alcOrigRow     = emptyRowIndex + 3;
+    const justEscolhaRow = emptyRowIndex + 4;
+    ws['!merges'].push({ s: { r: alcOrigRow, c: 1 }, e: { r: alcOrigRow, c: 2 } });
+    ws['!merges'].push({ s: { r: justEscolhaRow, c: 1 }, e: { r: justEscolhaRow, c: 2 } });
+    ws[XLSX.utils.encode_cell({ r: alcOrigRow, c: 0 })].s.font.bold = true;
+    ws[XLSX.utils.encode_cell({ r: alcOrigRow, c: 1 })].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+    ws[XLSX.utils.encode_cell({ r: justEscolhaRow, c: 0 })].s.font.bold = true;
+    ws[XLSX.utils.encode_cell({ r: justEscolhaRow, c: 1 })].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+  }
+
+  if (state.concordou === false) {
+    const novoTitleRow   = emptyRowIndex + 4 + resultOffset;
+    const novoAlcanceRow = emptyRowIndex + 5 + resultOffset;
+    const justificaRow   = emptyRowIndex + 6 + resultOffset;
+
+    ws['!merges'].push({ s: { r: novoTitleRow, c: 1 }, e: { r: novoTitleRow, c: 2 } });
+    ws['!merges'].push({ s: { r: novoAlcanceRow, c: 1 }, e: { r: novoAlcanceRow, c: 2 } });
+    ws['!merges'].push({ s: { r: justificaRow, c: 1 }, e: { r: justificaRow, c: 2 } });
+
+    ws[XLSX.utils.encode_cell({ r: novoTitleRow, c: 0 })].s.fill = { fgColor: { rgb: "E1E5F8" } };
+    ws[XLSX.utils.encode_cell({ r: novoTitleRow, c: 1 })].s = {
+      font: { name: "Arial", sz: 14, bold: true, color: { rgb: "000000" } },
+      alignment: { horizontal: "center", vertical: "center" },
+      fill: { fgColor: { rgb: "E1E5F8" } },
+      border: borderAll
+    };
+    ws[XLSX.utils.encode_cell({ r: novoTitleRow, c: 2 })].s.fill = { fgColor: { rgb: "E1E5F8" } };
+
+    ws[XLSX.utils.encode_cell({ r: novoAlcanceRow, c: 0 })].s.font.bold = true;
+    ws[XLSX.utils.encode_cell({ r: novoAlcanceRow, c: 1 })].s.font = { name: "Arial", bold: true, color: { rgb: "1D4ED8" }, sz: 12 };
+    ws[XLSX.utils.encode_cell({ r: novoAlcanceRow, c: 1 })].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+
+    ws[XLSX.utils.encode_cell({ r: justificaRow, c: 0 })].s.font.bold = true;
+    ws[XLSX.utils.encode_cell({ r: justificaRow, c: 1 })].s.alignment = { horizontal: 'center', vertical: 'center', wrapText: true };
+  }
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
+
+  // --- PLANILHA 2: TABELA ORIENTATIVA (MATRIZ) ---
+
+  // Mapa de alcance para índice de coluna
+  const colMap2 = {'N':1,'M':2,'L':3,'K':4,'J':5,'I':6,'H':7,'G':8,'F':9,'E':10,'D':11,'C':12,'B':13,'A':14};
+
+  // Colunas com contorno vermelho: Alcance sugerido pelo sistema (letra final escolhida)
+  const targetCols2 = [];
+  const alcanceMatch = alcanceFinal.match(/\b[A-N]\b/g);
+  if (alcanceMatch) alcanceMatch.forEach(m => { if (colMap2[m] && !targetCols2.includes(colMap2[m])) targetCols2.push(colMap2[m]); });
+
+  // Colunas com contorno azul: Alcance sugerido pelo usuário (sempre letra única)
+  const userCols2 = [];
+  if (state.concordou === false && state.novoAlcance) {
+    const userLetters = [state.novoAlcance];
+    userLetters.forEach(m => { if (colMap2[m] && !userCols2.includes(colMap2[m])) userCols2.push(colMap2[m]); });
+  }
+
+  const wsData2 = [
+    ['Tabela Orientativa para Definição do Alcance da OMP', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['', 'Responsável pela Implantação', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Motivo da OMP', 'LOG', '', 'MAN', 'EQ', 'MAN', 'LOG', 'LOG/MAN', 'LOG/MVS', 'LOG/MAN', '', '', 'LOG/MVS', 'MVS', ''],
+    ['', 'PCP', 'Fornecedor / Subcontratação', 'Fabricação de Peças', 'QA/Lote piloto', 'LAB', 'Componente no ALM', 'Componente na linha de produção', 'Componente na filial', 'Produto montado na linha de produção', 'Produto com verificação inicial', 'Produto embalado', 'Produto na filial', 'Produto e peças em campo, quando aplicável', 'Produto e peças em campo'],
+    ['Violação legal', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Integridade física', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Financeiro', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Interrupção ou prejuízo da operação no cliente', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Necessidade legal', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Necessidade do cliente', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Necessidade da toledo', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Alcance', 'N', 'M', 'L', 'K', 'J', 'I', 'H', 'G', 'F', 'E', 'D', 'C', 'B', 'A'],
+    ['', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['Legenda:', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+    ['', 'Alcance sugerido pelo sistema', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+  ];
+  if (userCols2.length > 0) {
+    wsData2.push(['', 'Alcance sugerido pelo usuário', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+  }
+
+  const legendaTitRow = 13;
+  const legendaSisRow = 14;
+  const legendaUsrRow = 15;
+
+  const ws2 = XLSX.utils.aoa_to_sheet(wsData2);
+
+  // Mesclagens da Tabela
+  ws2['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 14 } },  // Título Principal
+    { s: { r: 1, c: 1 }, e: { r: 1, c: 14 } },  // Responsável
+    { s: { r: 2, c: 0 }, e: { r: 3, c: 0 } },   // Motivo OMP
+    { s: { r: 2, c: 1 }, e: { r: 2, c: 2 } },   // LOG (spans PCP + Fornecedor)
+    { s: { r: 2, c: 9 }, e: { r: 2, c: 11 } },  // LOG/MAN (spans 3 cols)
+    { s: { r: 2, c: 13 }, e: { r: 2, c: 14 } }, // MVS (spans 2 cols)
+    { s: { r: legendaTitRow, c: 0 }, e: { r: legendaTitRow, c: 14 } }, // Legenda: título
+    { s: { r: legendaSisRow, c: 1 }, e: { r: legendaSisRow, c: 14 } }, // Legenda: sistema texto
+  ];
+  if (userCols2.length > 0) {
+    ws2['!merges'].push({ s: { r: legendaUsrRow, c: 1 }, e: { r: legendaUsrRow, c: 14 } });
+  }
+
+  // Largura das Colunas da Matriz
+  ws2['!cols'] = [
+    { wch: 22 }, { wch: 6 }, { wch: 14 }, { wch: 14 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, 
+    { wch: 16 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 12 }, { wch: 16 }, { wch: 14 }
+  ];
+
+  // Aplicar estilos na Matriz
+  const range2 = XLSX.utils.decode_range(ws2['!ref']);
+  for (let R = range2.s.r; R <= range2.e.r; ++R) {
+    for (let C = range2.s.c; C <= range2.e.c; ++C) {
+      const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+      if (!ws2[cellAddress]) ws2[cellAddress] = { t: 's', v: '' };
+
+      let bgColor = "FFFFFF";
+      let isBold = false;
+      let alignH = "center";
+
+      // Formatação de Textos (Cabeçalhos e Linhas Chave)
+      if (R === 0 || R === 1 || R === 2 || R === 3 || R === 11 || R === legendaTitRow) isBold = true;
+      if (C === 0 && R >= 4 && R <= 10) isBold = false;
+      if (R === 11 && C === 0) isBold = true;
+
+      // Lógica de Pintura da Matriz Cinza Escura (#666666)
+      if ((R === 4 || R === 5) && C >= 1 && C <= 14) bgColor = "666666";
+      if ((R === 6 || R === 7) && C >= 1 && C <= 11) bgColor = "666666";
+      if ((R === 8 || R === 9) && C >= 1 && C <= 7)  bgColor = "666666";
+      if (R === 10 && C >= 1 && C <= 6) bgColor = "666666";
+
+      // Bordas padrão
+      let cellBorder = {
+        top:    { style: "thin", color: { rgb: "000000" } },
+        bottom: { style: "thin", color: { rgb: "000000" } },
+        left:   { style: "thin", color: { rgb: "000000" } },
+        right:  { style: "thin", color: { rgb: "000000" } }
+      };
+
+      // Linhas de legenda: remover bordas na quebra
+      if (R === 12) cellBorder = { top: {}, bottom: {}, left: {}, right: {} };
+
+      const isTargetCol  = targetCols2.includes(C);
+      const isLeftTarget = targetCols2.includes(C - 1);
+      const isRightTarget = targetCols2.includes(C + 1);
+      const isUserCol   = userCols2.includes(C);
+      const isLeftUser  = userCols2.includes(C - 1);
+      const isRightUser = userCols2.includes(C + 1);
+
+      // Aplica contornos coloridos nas linhas 3 a 11
+      if (R >= 3 && R <= 11) {
+        if (isTargetCol) {
+          // Vermelho: Alcance sugerido pelo sistema (prioridade maior)
+          cellBorder.left  = { style: "thick", color: { rgb: "FF0000" } };
+          cellBorder.right = { style: "thick", color: { rgb: "FF0000" } };
+          if (R === 3)  cellBorder.top    = { style: "thick", color: { rgb: "FF0000" } };
+          if (R === 11) cellBorder.bottom = { style: "thick", color: { rgb: "FF0000" } };
+        } else if (isUserCol) {
+          // Azul: Alcance sugerido pelo usuário
+          cellBorder.left  = { style: "thick", color: { rgb: "0000FF" } };
+          cellBorder.right = { style: "thick", color: { rgb: "0000FF" } };
+          if (R === 3)  cellBorder.top    = { style: "thick", color: { rgb: "0000FF" } };
+          if (R === 11) cellBorder.bottom = { style: "thick", color: { rgb: "0000FF" } };
+        } else {
+          if (isLeftTarget)     cellBorder.left  = { style: "thick", color: { rgb: "FF0000" } };
+          else if (isLeftUser)  cellBorder.left  = { style: "thick", color: { rgb: "0000FF" } };
+          if (isRightTarget)    cellBorder.right = { style: "thick", color: { rgb: "FF0000" } };
+          else if (isRightUser) cellBorder.right = { style: "thick", color: { rgb: "0000FF" } };
+        }
+      } else if (R === 2) {
+        if (isTargetCol)    cellBorder.bottom = { style: "thick", color: { rgb: "FF0000" } };
+        else if (isUserCol) cellBorder.bottom = { style: "thick", color: { rgb: "0000FF" } };
+      }
+
+      // Caixas indicadoras da legenda (col 0 – preenchimento sólido colorido -> agora com fundo branco e borda)
+      if (R === legendaSisRow && C === 0) {
+        bgColor = "FFFFFF";
+        cellBorder = { top: { style: "thick", color: { rgb: "FF0000" } }, bottom: { style: "thick", color: { rgb: "FF0000" } }, left: { style: "thick", color: { rgb: "FF0000" } }, right: { style: "thick", color: { rgb: "FF0000" } } };
+      }
+      if (userCols2.length > 0 && R === legendaUsrRow && C === 0) {
+        bgColor = "FFFFFF";
+        cellBorder = { top: { style: "thick", color: { rgb: "0000FF" } }, bottom: { style: "thick", color: { rgb: "0000FF" } }, left: { style: "thick", color: { rgb: "0000FF" } }, right: { style: "thick", color: { rgb: "0000FF" } } };
+      }
+
+      ws2[cellAddress].s = {
+        font: { name: "Arial", sz: 10, color: { rgb: "000000" }, bold: isBold },
+        alignment: { vertical: "center", horizontal: alignH, wrapText: true },
+        border: cellBorder,
+        fill: { fgColor: { rgb: bgColor } }
+      };
+    }
+  }
+
+  // Alinhamento à esquerda para textos da legenda
+  const legTit = ws2[XLSX.utils.encode_cell({ r: legendaTitRow, c: 0 })];
+  const legSis = ws2[XLSX.utils.encode_cell({ r: legendaSisRow, c: 1 })];
+  if (legTit) legTit.s.alignment.horizontal = "left";
+  if (legSis) legSis.s.alignment.horizontal = "left";
+  if (userCols2.length > 0) {
+    const legUsr = ws2[XLSX.utils.encode_cell({ r: legendaUsrRow, c: 1 })];
+    if (legUsr) legUsr.s.alignment.horizontal = "left";
+  }
+
+  // Correção da Célula LOG para fechar a linha horizontal acima de PCP
+  ws2[XLSX.utils.encode_cell({ r: 2, c: 2 })].s.border.left = { style: "thin", color: { rgb: "000000" } };
+
+  XLSX.utils.book_append_sheet(wb, ws2, 'Tabela Orientativa');
+
+
+  // --- SALVAMENTO DO ARQUIVO ---
+  const fileName = `Relatorio_OMP_${new Date().toLocaleDateString('pt-BR').replace(/\//g,'-')}.xlsx`;
+
+  try {
+    if (window.showSaveFilePicker) {
+      const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+      const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{
+          description: 'Arquivo Excel',
+          accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+        }]
+      });
+      
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+    } else {
+      XLSX.writeFile(wb, fileName);
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      console.error('Erro ao usar a janela de salvar. Utilizando método padrão.', err);
+      XLSX.writeFile(wb, fileName);
+    }
+  }
+}
+
+function restart() {
+  state.answers = {};
+  state.history = [];
+  state.alcance = '';
+  state.justifica = '';
+  state.concordou = null;
+  state.novoAlcance = '';
+  state.escolhaAlcance = '';
+  state.justificaEscolha = '';
+  render('inicio');
+}
+
+// Shake animation
+const style = document.createElement('style');
+style.textContent = `@keyframes shake {
+  0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)}
+}`;
+document.head.appendChild(style);
+
+// ─── Start ────────────────────────────────────────────────────────────────────
+render('inicio');
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestão de usuários | Portal Automação</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('fb-locked')</script>
+<style>html.fb-locked body{visibility:hidden}</style>
+<link rel="stylesheet" href="/static/app-bridge.css">
+<link rel="stylesheet" href="/static/fonts/roboto.css">
+<link rel="stylesheet" href="/static/profile-photo.css">
+<link rel="stylesheet" href="/static/admin-access.css?v=users-20261104">
+</head>
+<body>
+<section class="admin-hero">
+ <div class="admin-hero-inner"><div><p class="admin-eyebrow">ADMINISTRAÇÃO</p><h1>Gestão de <strong>usuários</strong></h1><p>Controle de acessos e perfis do Portal Toledo do Brasil.</p></div><span class="restricted-badge">Acesso restrito</span></div>
+</section>
+<main class="admin-main">
+ <section class="workspace" aria-labelledby="team-title">
+  <div class="workspace-header"><div><p class="admin-eyebrow">CONTROLE DE ACESSO</p><h2 id="team-title">Equipe do portal</h2><p>Visualize usuários, status, permissões e fotos, como na versão anterior.</p></div><button class="btn btn-soft" data-edit-my-photo type="button">Minha foto</button></div>
+  <section class="panel" aria-labelledby="create-title">
+   <header class="panel-head"><div><h3 id="create-title">Novo usuário</h3><p>Cadastre o usuário e a senha de acesso diretamente pelo portal.</p></div><span class="panel-number">01</span></header>
+   <form class="new-user-form" id="create">
+    <label class="field">Usuário<input id="name" name="name" required maxlength="64" autocomplete="off" placeholder="Ex.: joao.silva" autocapitalize="none" spellcheck="false"></label>
+    <label class="field">Senha inicial<input id="password" name="password" type="password" required minlength="6" maxlength="128" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"></label>
+    <label class="field">Perfil<select id="role"><option value="user">Usuário</option><option value="admin">Administrador</option></select></label>
+    <label class="field">Status<select id="active"><option value="true">Ativo</option><option value="false">Inativo</option></select></label>
+    <button class="btn btn-primary" type="submit">Criar usuário</button>
+   </form>
+   <p class="step-help">Use letras sem acentos, números, ponto, hífen ou sublinhado no usuário. O funcionário entra com esse usuário e a senha definida aqui.</p>
+   <p id="create-status" role="status" aria-live="polite" class="status"></p>
+  </section>
+  <section class="panel" aria-labelledby="users-title">
+   <header class="panel-head"><div><h3 id="users-title">Usuários cadastrados <span id="user-count" class="count-pill">0</span></h3><p>Fotos centralizadas, perfil, status e permissões de cada usuário.</p></div><span class="panel-number">02</span></header>
+   <div class="table-wrap"><table><thead><tr><th>Usuário</th><th>Identificador</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody id="users"><tr><td colspan="5" class="empty-row">Carregando usuários...</td></tr></tbody></table></div>
+   <p class="list-note">Como administrador, clique em Alterar foto ou no avatar para escolher ou remover a foto de qualquer usuário. Cada pessoa também pode alterar a própria foto pelo cabeçalho do portal.</p>
+   <p id="status" role="status" aria-live="polite" class="status"></p>
+  </section>
+ </section>
+ <details class="migration"><summary>Migrar cadastros do SQLite antigo (opcional)</summary><div class="migration-content"><p>Este recurso importa somente cadastros técnicos, não contas nem senhas. O arquivo JSON nunca deve ser publicado na pasta do site.</p><div class="migration-row"><input id="importFile" type="file" accept=".json,application/json"><button id="importData" class="btn btn-soft" type="button">Importar para Firestore</button></div><p id="importStatus" role="status"></p></div></details>
+</main>
+<script type="module" src="/js/admin-init.js?v=users-20261104"></script>
+</body></html>
